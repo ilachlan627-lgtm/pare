@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from pare import cli
+from pare.github import GitHubError
 from pare.report import render_html, render_markdown, render_terminal
 from pare.scan import Options, lint, scan
 
@@ -190,6 +191,37 @@ class OrgScan(unittest.TestCase):
             code, _, err = run_cli("org", "acme")
         self.assertEqual(code, 3)
         self.assertIn("Pare Pro", err)
+
+
+class ServerErrors(unittest.TestCase):
+    def test_one_failed_job_list_does_not_sink_the_scan(self):
+        gh = scenario()
+        broken = gh.runs[0]["id"]
+        original = gh.paginate
+
+        def paginate(path, params, key, limit, ttl=None):
+            if path.endswith(f"/runs/{broken}/jobs"):
+                raise GitHubError("GitHub API 502: Server Error", 502)
+            return original(path, params, key, limit, ttl=ttl)
+
+        gh.paginate = paginate
+        report = scan("acme/shop", gh, Options(now=NOW))
+        self.assertEqual(report.coverage["sampled_runs"], 15)
+        self.assertGreater(report.monthly_usd, 0)
+        self.assertTrue(any("server error for 1 of the 16" in n for n in report.notes))
+
+    def test_other_api_errors_still_stop_the_scan(self):
+        gh = scenario()
+        original = gh.paginate
+
+        def paginate(path, params, key, limit, ttl=None):
+            if path.endswith("/jobs"):
+                raise GitHubError("GitHub API 403: Resource not accessible", 403)
+            return original(path, params, key, limit, ttl=ttl)
+
+        gh.paginate = paginate
+        with self.assertRaises(GitHubError):
+            scan("acme/shop", gh, Options(now=NOW))
 
 
 class CommandLine(unittest.TestCase):

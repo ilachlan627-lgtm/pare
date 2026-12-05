@@ -355,7 +355,7 @@ def rule_reruns(wf: Workflow, ctx: Context) -> list[Finding]:
         kind="estimate", workflow=wf.path, fix="manual", line=1,
         monthly_usd=hist.monthly(waste["usd"]), monthly_minutes=hist.monthly(waste["minutes"]),
         evidence=waste["evidence"],
-        detail=f"{waste['count']} re-run attempts in the last {hist.window_days:.0f} days. Each one is somebody "
+        detail=f"{waste['count']} re-run attempt{'' if waste['count'] == 1 else 's'} in the last {hist.window_days:.0f} days. Each one is somebody "
                f"clicking “Re-run” on a failure they did not trust. Estimate assumes each earlier attempt cost what "
                f"the final one did; re-running only failed jobs costs less.",
         remedy="Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests "

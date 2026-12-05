@@ -255,6 +255,7 @@ def scan(repo: str, gh: GitHub, opts: Options | None = None, local_root: str | o
                          + ("" if gh.token else " Set GITHUB_TOKEN for a full-depth scan."))
     say(f"Sampling job-level billing for {len(chosen)} of {len(runs)} runs")
     samples: dict[int, list[JobSample]] = {}
+    server_errors = 0
     for run in chosen:
         try:
             jobs = list(gh.paginate(f"/repos/{owner}/{name}/actions/runs/{run.id}/jobs", {"filter": "latest"},
@@ -265,9 +266,15 @@ def scan(repo: str, gh: GitHub, opts: Options | None = None, local_root: str | o
         except GitHubError as exc:
             if exc.status in (404, 410) or gh.offline:
                 continue
+            if exc.status is not None and exc.status >= 500:
+                server_errors += 1  # GitHub's fault, and only this run's; keep the scan
+                continue
             raise
         parsed = [s for s in (JobSample.from_api(j, opts.rates) for j in jobs) if s]
         samples[run.id] = parsed
+    if server_errors:
+        notes.append(f"GitHub returned a server error for {server_errors} of the {len(chosen)} sampled runs; "
+                     "those runs are priced from their wall-clock time instead of job by job.")
 
     artifact_bytes = None
     try:
