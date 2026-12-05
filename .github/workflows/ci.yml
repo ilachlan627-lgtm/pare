@@ -34,6 +34,20 @@ jobs:
       # Pare checks its own workflows.
       - run: pare lint . --strict
 
+  # The licence server (a Cloudflare Worker) under Node, with Paddle mocked.
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - run: npm test
+
   # Run the Action itself, the way a user's workflow would.
   action:
     runs-on: ubuntu-latest
