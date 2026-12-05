@@ -428,6 +428,15 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       }).then(function () { btn.removeAttribute("aria-busy"); });
     });
   });
+
+  // Buy links used elsewhere (README, Marketplace, PyPI): ?buy=team or ?buy=business opens that
+  // plan's checkout straight away. The parameter is dropped so a reload doesn't reopen checkout.
+  var wanted = (location.search.match(/[?&]buy=(team|business)(?:&|$)/) || [])[1];
+  if (wanted) {
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + "#pricing");
+    document.getElementById("pricing").scrollIntoView();
+    document.querySelector('button[data-plan="' + wanted + '"]').click();
+  }
 })();
 </script>
 </body>
