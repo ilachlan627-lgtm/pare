@@ -60,7 +60,7 @@ def terms(v: dict) -> str:
 <li><strong>Team</strong>, $99 per month: Pro features on up to 25 private repositories in one organisation.</li>
 <li><strong>Business</strong>, $499 per month: Pro features on unlimited private repositories in one organisation, plus organisation-wide scans.</li>
 </ul>
-<p>After you subscribe we send a licence key to the email address used at checkout. The key is checked on your own machine or CI runner. It does not contact us.</p>
+<p>As soon as checkout finishes, our website shows your licence key. Keep it safe: if you lose it, email us from the address you bought with. The key is checked on your own machine or CI runner and renews itself while your subscription is active. Shortly before it expires, Pare exchanges it with our licence server for a fresh key. If the licence server can't be reached, Pare keeps using the key it has, and once that key has expired, paid steps in GitHub Actions are skipped with a warning instead of failing your build.</p>
 
 <h2>3. Payment and renewal</h2>
 <p>Our order process is conducted by our online reseller Paddle.com. Paddle is the merchant of record for all orders: it takes the payment, issues the invoice and collects any sales tax, VAT or GST that applies. Prices are in US dollars and exclude those taxes. Paddle's own <a href="https://www.paddle.com/legal/checkout-buyer-terms">buyer terms</a> also apply to your purchase.</p>
@@ -98,17 +98,19 @@ def terms(v: dict) -> str:
 
 def privacy(v: dict) -> str:
     return f"""
-<div class="short"><p><strong>In short.</strong> Pare runs on your machine or your CI runner and sends us nothing: no telemetry, no licence server, no analytics. We only hold personal data about people who buy a plan or contact us.</p></div>
+<div class="short"><p><strong>In short.</strong> Pare runs on your machine or your CI runner. It sends us nothing about your code or how you use it: no telemetry, no analytics. The only thing it ever sends us is a paid licence key, to renew it. We only hold personal data about people who buy a plan or contact us.</p></div>
 
 <h2>1. Who is responsible</h2>
 <p>{v['controller']} is responsible for the personal data described here. Contact: {v['contact_link']}.</p>
 
 <h2>2. The software</h2>
-<p>Pare runs where you run it. It talks to the GitHub API using the token you give it, to read workflow files and run history, and it keeps a cache of those responses on your own disk. None of that is sent to us. Pare has no telemetry and does not "phone home". Licence keys are verified offline against a public key built into the software.</p>
+<p>Pare runs where you run it. It talks to the GitHub API using the token you give it, to read workflow files and run history, and it keeps a cache of those responses on your own disk. None of that is sent to us, and Pare has no telemetry. Licence keys are verified on your machine against a public key built into the software.</p>
+<p>The one exception is renewal. When a subscription's licence key is a few days from expiring, or has expired, Pare sends that key and its own version number to our licence server, which checks the subscription with Paddle and replies with a fresh key. Our licence server keeps no record of the request. It runs on Cloudflare, which, like any web host, sees your IP address in order to deliver it, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>. Keys that aren't tied to a subscription never contact the licence server.</p>
 
 <h2>3. This website</h2>
 <p>This site is static and hosted on GitHub Pages. We set no cookies and run no analytics or tracking scripts. GitHub, as the host, may log technical details such as your IP address for security purposes, as described in <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
 <p>If you click a Buy button, the page loads Paddle's checkout from paddle.com. From that point Paddle handles your details under its own privacy policy (see below). Until you click, the page sends nothing to Paddle.</p>
+<p>When checkout finishes, the page sends the transaction ID and the email address you entered at checkout to our licence server, which checks them with Paddle and returns your licence key. The licence server keeps no record of either.</p>
 
 <h2>4. If you buy a plan</h2>
 <p>Payments are handled by Paddle.com, our reseller and merchant of record. Paddle collects your payment details and handles them under <a href="https://www.paddle.com/legal/privacy">its own privacy policy</a>. We never see your card number.</p>
@@ -117,13 +119,13 @@ def privacy(v: dict) -> str:
 <li>your name, email address, company name and country;</li>
 <li>which plan you bought, and the status and dates of your subscription.</li>
 </ul>
-<p>We use this to issue and send your licence key, to provide support, to tell you about changes to your plan, and to keep the business records the law requires. Your licence key itself contains your organisation's name, your plan and its expiry date.</p>
+<p>We use this to issue your licence key, to provide support, to tell you about changes to your plan, and to keep the business records the law requires. Your licence key itself contains the name on your Paddle account (or, if there is none, your email address), your plan, its expiry date and your subscription's ID.</p>
 
 <h2>5. If you contact us</h2>
 <p>If you email us or open an issue on GitHub, we keep the message and your contact details so we can reply. Issues on GitHub are public.</p>
 
 <h2>6. Sharing</h2>
-<p>We do not sell personal data or use it for advertising. We share it only with the providers needed to run Pare (Paddle for payments, our email provider for correspondence) and when the law requires it.</p>
+<p>We do not sell personal data or use it for advertising. We share it only with the providers needed to run Pare (Paddle for payments, Cloudflare to host our licence server, our email provider for correspondence) and when the law requires it.</p>
 
 <h2>7. How long we keep it</h2>
 <p>We keep customer records while your subscription is active and for as long afterwards as tax and accounting law requires, then delete them. We delete support correspondence when it is no longer needed.</p>
@@ -150,7 +152,7 @@ def refunds(v: dict) -> str:
 <p>Our payments are handled by Paddle.com, our reseller and merchant of record, so Paddle issues the refund to your original payment method. It usually shows on your statement within 5 to 10 business days, depending on your bank.</p>
 
 <h2>What happens to your plan</h2>
-<p>When a payment is refunded, the subscription it paid for is cancelled and its licence key stops unlocking Pro features on private repositories. The free features keep working, and you are welcome to subscribe again later.</p>
+<p>When a payment is refunded, the subscription it paid for is cancelled and its licence key stops renewing. Once the key expires, it no longer unlocks Pro features on private repositories. The free features keep working, and you are welcome to subscribe again later.</p>
 
 <h2>Cancelling without a refund</h2>
 <p>You can cancel at any time. Outside the {v['days']}-day window, cancelling stops future renewals and your plan stays active until the end of the period you have already paid for.</p>

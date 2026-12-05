@@ -31,6 +31,7 @@ def main() -> int:
     ap.add_argument("--plan", choices=sorted(PLANS), default="team")
     ap.add_argument("--days", type=int, default=365)
     ap.add_argument("--repos", type=int, help="repository cap written into the key")
+    ap.add_argument("--sub", help="Paddle subscription ID (sub_...): the key then renews itself while it is active")
     ap.add_argument("--key-file", default=".secrets/pare-signing-key")
     ap.add_argument("--new-keypair", action="store_true", help="create a signing key at --key-file and print its public half")
     args = ap.parse_args()
@@ -58,7 +59,7 @@ def main() -> int:
     secret = bytes.fromhex(raw.strip())
     expires = time.strftime("%Y-%m-%d", time.gmtime(time.time() + args.days * 86400))
     key = issue(secret, customer=args.customer, plan=args.plan, expires=expires,
-                key_id=secrets.token_hex(6), repos=args.repos)
+                key_id=secrets.token_hex(6), repos=args.repos, sub=args.sub)
     lic = parse(key, ed25519.public_key(secret))
     print(key)
     print(f"# {lic.describe()}", file=sys.stderr)

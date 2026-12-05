@@ -165,7 +165,9 @@ The Action runs on Linux and macOS runners. Outputs: `monthly-spend`, `measured-
 | Private repositories | | 25 | unlimited |
 | Org-wide scan and ranking | | | ✓ |
 
-A licence is a signed key checked offline (`PARE_LICENSE`). No licence server, no telemetry, nothing in your CI that can go down with ours.
+Your licence key appears on [the website](https://ilachlan627-lgtm.github.io/pare/#pricing) as soon as checkout finishes. Save it as the `PARE_LICENSE` secret for the Action, or run `pare license <KEY>` on your own machine. The key is checked locally and renews itself while you're subscribed: when it is a few days from expiring, Pare sends it (and nothing else) to the licence server, which checks your subscription with Paddle and returns a fresh one. In CI, where nothing is kept between runs, that means one small request per run once the saved key is a month old. You never need to replace the secret.
+
+If the licence server is down, Pare keeps using the key it has. If that key has expired, paid steps in GitHub Actions are skipped with a warning instead of failing your build. There is no telemetry.
 
 ## Development
 
@@ -173,5 +175,7 @@ A licence is a signed key checked offline (`PARE_LICENSE`). No licence server, n
 python -m venv .venv && .venv/bin/pip install -e .
 .venv/bin/python -m unittest discover -s tests -t .
 ```
+
+The licence server is a Cloudflare Worker in [`worker/`](https://github.com/ilachlan627-lgtm/pare/tree/main/worker). `npm test` there runs its tests, and `npm run dev` runs the whole purchase flow on your machine: the website with a fake checkout, and the licence server talking to a fake Paddle.
 
 The core (`pare/`) is MIT. `pare/pro/` (auto-fix, guard, org scans, licensing) is under the [Pare Commercial License](https://github.com/ilachlan627-lgtm/pare/blob/main/pare/pro/LICENSE): free on public repositories, paid on private ones.

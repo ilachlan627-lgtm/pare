@@ -10,6 +10,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#141311;--card:#1c1b18;--ink:#eeeae0;--muted:#a09a8c;--rule:#33312b;--waste:#ff8a80;--ok:#7bd4a2;--link:#8ab4ff;--code:#26241f}}
 :root[data-theme="dark"]{color-scheme:dark;--paper:#141311;--card:#1c1b18;--ink:#eeeae0;--muted:#a09a8c;--rule:#33312b;--waste:#ff8a80;--ok:#7bd4a2;--link:#8ab4ff;--code:#26241f}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
 .mono,code,pre,.receipt,nav,.eyebrow,table,.btn{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
@@ -79,6 +80,15 @@ tfoot td{border-bottom:0;padding-top:18px}
 .buy.primary:hover{background:none;color:var(--ink)}
 .buy:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .buy[aria-busy=true]{opacity:.6;cursor:progress}
+dialog.key{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);padding:26px 26px 22px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55)}
+dialog.key::backdrop{background:rgba(20,19,17,.6)}
+dialog.key h2{margin:0 0 6px;font-size:24px;line-height:1.2}
+dialog.key [role=status]{margin:0;color:var(--muted)}
+dialog.key textarea{display:block;width:100%;margin:16px 0 10px;padding:12px;font:12.5px/1.5 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);color:var(--ink);border:1px solid var(--rule);border-radius:6px;resize:none;word-break:break-all}
+dialog.key ol{margin:18px 0 0;padding-left:22px;font-size:16px}
+dialog.key li{margin:8px 0}
+dialog.key .row{justify-content:flex-start;align-items:center;flex-wrap:wrap}
+dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
 </style>
 </head>
 <body>
@@ -189,59 +199,219 @@ tfoot td{border-bottom:0;padding-top:18px}
     </table>
     </div>
     <p class="under" id="checkout-note" role="status" aria-live="polite">Monthly, cancel any time, 14-day refund. Tax is added at checkout where it applies. Payments are handled by Paddle, our reseller.</p>
-    <p class="under">A licence is a signed key checked offline. No licence server, no telemetry, nothing in your CI that goes down when we do.</p>
+    <button type="button" class="btn buy primary" id="licence-reopen" hidden>Show my licence key again</button>
+    <p class="under">Your licence key appears on this page as soon as you've paid, and renews itself every month while you're subscribed. To renew, Pare sends our licence server the key and nothing else: no code, no telemetry. If that server is ever down, paid steps are skipped with a warning instead of failing your build.</p>
   </section>
 
   <section>
     <p class="eyebrow">Questions</p>
     <div class="faq">
-      <div><h3>Does my code leave my machine?</h3><p>No. Pare runs locally or in your own runner and talks only to the GitHub API. There is no Pare server.</p></div>
+      <div><h3>Does my code leave my machine?</h3><p>No. Pare runs locally or in your own runner and reads from the GitHub API. The only other thing it ever contacts is our licence server, to renew a paid key, and it sends just the key.</p></div>
       <div><h3>What access does it need?</h3><p>A token that can read Actions and repository contents. Pare never writes to GitHub; patches are files you review and commit.</p></div>
       <div><h3>How accurate are the dollars?</h3><p>They are GitHub's list prices applied to your real job durations. Pare does not know your discount or your plan's included minutes, so read them as list-price exposure, not an invoice.</p></div>
       <div><h3>My repo is public. Is any of this real money?</h3><p>Standard runners are free for public repositories, so Pare shows what the usage would cost in a private one, and says so. The wasted time is real either way.</p></div>
       <div><h3>What about self-hosted runners?</h3><p>Their minutes are counted and priced at $0 until you give Pare a rate for them.</p></div>
       <div><h3>Will a fix break my pipeline?</h3><p>Automatic fixes only add cancellation for superseded pull request runs, timeouts above anything a successful run has needed, and caches where the lockfile is confirmed. Everything else waits for your say-so.</p></div>
+      <div><h3>How do I get my licence key?</h3><p>It appears on this page the moment checkout finishes. Save it as a GitHub Actions secret named <code>PARE_LICENSE</code>. It renews itself, so you never have to replace it.</p></div>
+      <div><h3>What happens if I cancel?</h3><p>Your key keeps working until a week after the last month you paid for. Then the paid features stop and everything free carries on. There is nothing to delete: Pare never stored anything of yours.</p></div>
     </div>
     <a class="btn" href="https://github.com/ilachlan627-lgtm/pare">Get Pare on GitHub →</a>
   </section>
 
   <footer><span>Pare · prices as published by GitHub on 5 Dec 2026</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · Not affiliated with GitHub.</span></footer>
 </div>
+<dialog class="key" id="licence" aria-labelledby="licence-title" aria-describedby="licence-status">
+  <h2 id="licence-title">Your licence key</h2>
+  <p id="licence-status" role="status" aria-live="polite"></p>
+  <div id="licence-ready" hidden>
+    <textarea id="licence-key" rows="5" readonly spellcheck="false" autocomplete="off" aria-label="Licence key"></textarea>
+    <div class="row"><button type="button" class="btn buy primary" id="licence-copy">Copy key</button><span class="under" id="licence-copied" role="status"></span></div>
+    <ol>
+      <li>In GitHub, open your repository's or organisation's <b>Settings → Secrets and variables → Actions</b> and add a secret named <code>PARE_LICENSE</code> holding this key.</li>
+      <li>Give it to the Pare Action with <code>license: ${{ secrets.PARE_LICENSE }}</code>. On your own machine, run <code>pare license</code> followed by the key.</li>
+      <li>That's all. The key renews itself every month while you're subscribed, so you never need to update the secret.</li>
+    </ol>
+    <p class="under">Save it now: once you leave this page we can't show it again. If you lose it, email <a class="contact"></a> from the address you bought with.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn buy" id="licence-retry" hidden>Try again</button>
+    <button type="button" class="btn buy" id="licence-close">Close</button>
+  </div>
+</dialog>
 <script>
 // Paddle checkout. Paddle.js is only fetched when someone clicks a Buy button,
-// so ordinary visits make no third-party requests.
+// so ordinary visits make no third-party requests. When a checkout completes, the
+// page collects the licence key from our licence server (worker/ in the repository),
+// which checks the purchase with Paddle and signs a key that renews itself.
 (function () {
   var TOKEN = "live_cfc648ddd3c3003c800598234ba"; // Paddle client-side token: public by design
   var PRICES = { team: "pri_01m92fdqhrvfcf2t2z014fxvzs", business: "pri_01m92ffr3a6780krcb11939w26" };
+  var CLAIM_URL = "https://pare-licence.SUBDOMAIN.workers.dev/v1/claim";
   var CONTACT = "ilachlan627@gmail.com";
+  var PATIENCE_MS = 90000; // how long to wait for Paddle to finish setting up a new subscription
   var note = document.getElementById("checkout-note");
+  var reopen = document.getElementById("licence-reopen");
   var loading = null;
+  var initialized = false;
 
   function say(text) { note.textContent = text; }
 
+  function ready(Paddle) {
+    if (!initialized) {
+      Paddle.Initialize({ token: TOKEN, eventCallback: onPaddleEvent });
+      initialized = true;
+    }
+    return Paddle;
+  }
+
   function loadPaddle() {
-    if (window.Paddle && window.Paddle.Checkout) return Promise.resolve(window.Paddle);
+    if (window.Paddle && window.Paddle.Initialize) return Promise.resolve(ready(window.Paddle));
     if (!loading) {
       loading = new Promise(function (resolve, reject) {
         var s = document.createElement("script");
         s.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
-        s.onload = function () {
-          window.Paddle.Initialize({
-            token: TOKEN,
-            eventCallback: function (e) {
-              if (e && e.name === "checkout.completed") {
-                say("Thank you. We'll email your licence key to the address you used at checkout.");
-              }
-            }
-          });
-          resolve(window.Paddle);
-        };
+        s.onload = function () { resolve(ready(window.Paddle)); };
         s.onerror = function () { loading = null; reject(new Error("paddle.js did not load")); };
         document.head.appendChild(s);
       });
     }
     return loading;
   }
+
+  function onPaddleEvent(e) {
+    if (!e || e.name !== "checkout.completed") return;
+    var data = e.data || {};
+    try { window.Paddle.Checkout.close(); } catch (err) { /* already closed */ }
+    licence.open({ transaction_id: data.transaction_id, email: data.customer && data.customer.email });
+  }
+
+  // The licence key dialog: asks the licence server for the key until Paddle has
+  // finished setting up the subscription, then shows it with setup steps.
+  var licence = (function () {
+    var dlg = document.getElementById("licence");
+    var status = document.getElementById("licence-status");
+    var readyBox = document.getElementById("licence-ready");
+    var keyBox = document.getElementById("licence-key");
+    var copyBtn = document.getElementById("licence-copy");
+    var copiedMsg = document.getElementById("licence-copied");
+    var retryBtn = document.getElementById("licence-retry");
+    var closeBtn = document.getElementById("licence-close");
+    var contact = dlg.querySelector("a.contact");
+    var purchase = null, haveKey = false, copied = false;
+    var run = 0, timer = null, started = 0, attempt = 0;
+
+    contact.href = "mailto:" + CONTACT;
+    contact.textContent = CONTACT;
+
+    function open(p) {
+      if (p) { purchase = p; haveKey = false; copied = false; keyBox.value = ""; copiedMsg.textContent = ""; }
+      reopen.hidden = true;
+      if (typeof dlg.showModal !== "function") dlg.setAttribute("open", "");
+      else if (!dlg.open) dlg.showModal();
+      if (haveKey) { copyBtn.focus(); return; }
+      readyBox.hidden = true;
+      retryBtn.hidden = true;
+      closeBtn.textContent = "Close";
+      status.textContent = "Payment received. Getting your licence key…";
+      if (!purchase.transaction_id || !purchase.email) {
+        fail("We couldn't read your purchase details from the checkout.", false);
+        return;
+      }
+      start();
+    }
+
+    function start() {
+      run++;
+      started = Date.now();
+      attempt = 0;
+      claim(run);
+    }
+
+    function claim(mine) {
+      attempt++;
+      fetch(CLAIM_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(purchase)
+      }).then(function (res) {
+        return res.json().then(
+          function (body) { return { status: res.status, body: body || {} }; },
+          function () { return { status: res.status, body: {} }; });
+      }, function () {
+        return { status: 0, body: {} };   // offline, blocked, or the server is unreachable
+      }).then(function (r) {
+        if (mine !== run) return;   // the dialog was closed, or restarted, meanwhile
+        if (r.status === 200 && r.body.key) return show(r.body);
+        var waiting = r.status === 0 || r.status === 409 || r.status === 429 || r.status >= 500;
+        if (waiting && Date.now() - started < PATIENCE_MS) {
+          if (r.status === 409) status.textContent = "Payment received. Paddle is finishing setting up your subscription…";
+          timer = setTimeout(function () { claim(mine); }, Math.min(1000 * attempt, 5000));
+          return;
+        }
+        fail(r.body.error || (waiting ? "This is taking longer than it should." : "Something went wrong."), waiting);
+      });
+    }
+
+    function show(result) {
+      haveKey = true;
+      keyBox.value = result.key;
+      readyBox.hidden = false;
+      keyBox.style.height = "auto";   // show the whole key, however the width wraps it
+      keyBox.style.height = keyBox.scrollHeight + 2 + "px";
+      closeBtn.textContent = "Done";
+      status.textContent = "Thank you. Your " + (result.plan === "business" ? "Business" : "Team") + " licence is ready.";
+      say("Thank you for subscribing. If you lose your licence key, email " + CONTACT + ".");
+      copyBtn.focus();
+    }
+
+    function fail(message, canRetry) {
+      var link = document.createElement("a");
+      link.href = "mailto:" + CONTACT;
+      link.textContent = CONTACT;
+      status.textContent = message + " Your payment went through: email ";
+      status.appendChild(link);
+      status.appendChild(document.createTextNode(" from the address you bought with and we'll send your key."));
+      retryBtn.hidden = !canRetry;
+      say("Thank you for subscribing. If your licence key didn't appear, email " + CONTACT + ".");
+    }
+
+    function copy() {
+      function done() { copied = true; copiedMsg.textContent = "Copied."; }
+      function selectIt() {
+        keyBox.focus();
+        keyBox.setSelectionRange(0, keyBox.value.length);
+        try { if (document.execCommand("copy")) return done(); } catch (err) { /* fall through */ }
+        copiedMsg.textContent = "Selected: press Ctrl+C (⌘C on a Mac) to copy.";
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(keyBox.value).then(done, selectIt);
+      else selectIt();
+    }
+
+    copyBtn.addEventListener("click", copy);
+    keyBox.addEventListener("copy", function () { copied = true; });
+    keyBox.addEventListener("focus", function () { keyBox.setSelectionRange(0, keyBox.value.length); });
+    retryBtn.addEventListener("click", function () {
+      retryBtn.hidden = true;
+      status.textContent = "Trying again…";
+      start();
+    });
+    closeBtn.addEventListener("click", function () {
+      if (typeof dlg.close === "function") dlg.close();
+      else { dlg.removeAttribute("open"); dlg.dispatchEvent(new Event("close")); }
+    });
+    dlg.addEventListener("close", function () {   // the Close button, or Escape
+      run++;
+      clearTimeout(timer);
+      reopen.textContent = haveKey ? "Show my licence key again" : "Get my licence key";
+      reopen.hidden = false;
+    });
+    reopen.addEventListener("click", function () { open(null); });
+    window.addEventListener("beforeunload", function (e) {
+      if (haveKey && !copied) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    return { open: open };
+  })();
 
   Array.prototype.forEach.call(document.querySelectorAll("button[data-plan]"), function (btn) {
     btn.addEventListener("click", function () {

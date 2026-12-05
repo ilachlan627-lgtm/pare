@@ -5,7 +5,7 @@ Written 5 December 2026. Numbers marked *assumption* have not been tested with c
 ## What is true today
 
 - The product works. `pare scan` has priced real public repositories end to end from the GitHub API. Two measured findings have been checked by hand against raw API data: a job in encode/httpx that hung for 2 h 55 min (correct), and superseded wheel builds in psf/black, where the check exposed two bugs that inflated the figure about twenty-fold on busy repositories. Both are fixed; the corrected figure ($11.75/month from a 600-run sample) is within a few dollars of the job-level truth.
-- 81 automated tests pass on Python 3.9 and 3.14, covering the cost model, every rule, the patcher, licence keys, the org scan and the CLI.
+- 103 automated tests pass on Python 3.9 and 3.14, covering the cost model, every rule, the patcher, licence keys and their renewal, the org scan and the CLI. 20 more cover the licence server.
 - It has no users, no revenue and no listing anywhere. Nothing here is evidence that anyone will pay.
 
 ## Who pays, and why
@@ -34,7 +34,7 @@ A customer with $3,600/month of spend and 15% waste saves $540/month for $99. Be
 | Team | $99/month | `fix --write` and PR guard, up to 25 private repos |
 | Business | $499/month | unlimited repos, org-wide scan and ranking |
 
-Licences are Ed25519-signed keys verified offline. `tools/issue_license.py` mints them. The check is honour-system for anyone willing to edit the source, as with most open-core tools; the paying customer is a company that wants to be licensed.
+Licences are Ed25519-signed keys, verified on the customer's machine. Delivery is automatic: when checkout completes, the website asks the licence server (`worker/`, a Cloudflare Worker that stores nothing) for a key, and the server checks the purchase with Paddle and signs one that expires a week after the paid month. Pare renews it from the same server near expiry for as long as the subscription is active, so cancelled and refunded subscriptions lapse on their own and nobody has to send keys by hand. `tools/issue_license.py` still mints keys manually, for invoiced contracts or a lost key (`--sub` makes such a key renew too). The check is honour-system for anyone willing to edit the source, as with most open-core tools; the paying customer is a company that wants to be licensed.
 
 ## What $100,000 a month requires
 
