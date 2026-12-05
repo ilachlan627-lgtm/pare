@@ -64,3 +64,10 @@ command people run is still `pare`.
 release made on those tags would not upload to PyPI. `pare/__init__.py` is
 already at `0.1.3`: once this is merged, the first release is simply
 `v0.1.3` following the steps above.
+
+Until that first upload succeeds, the README installs from GitHub
+(`pipx install git+https://github.com/ilachlan627-lgtm/pare`) and says Pare
+is not on PyPI, so nobody installs a look-alike package. Once
+`pipx install pare-ci && pare --version` works, change the README's Install
+section to `pipx install pare-ci`, keep the GitHub command as the way to get
+the latest commit, and remove the "not on PyPI yet" sentence.
