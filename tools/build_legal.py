@@ -67,7 +67,7 @@ def terms(v: dict) -> str:
 <p>Plans renew automatically each month until cancelled. If we change a plan's price, we will tell you by email at least 30 days before the change applies to you.</p>
 
 <h2>4. Cancelling and refunds</h2>
-<p>You can cancel at any time from the link in your Paddle receipt or by emailing us. Your plan stays active until the end of the period you have paid for and does not renew. Refunds are covered by our <a href="refunds.html">refund policy</a>.</p>
+<p>You can cancel at any time in <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Paddle's customer portal</a> (sign in with the email address you bought with), from the link in your Paddle receipt, or by emailing us. Your plan stays active until the end of the period you have paid for and does not renew. Refunds are covered by our <a href="refunds.html">refund policy</a>.</p>
 
 <h2>5. Your responsibilities</h2>
 <ul>
@@ -155,7 +155,7 @@ def refunds(v: dict) -> str:
 <p>When a payment is refunded, the subscription it paid for is cancelled and its licence key stops renewing. Once the key expires, it no longer unlocks Pro features on private repositories. The free features keep working, and you are welcome to subscribe again later.</p>
 
 <h2>Cancelling without a refund</h2>
-<p>You can cancel at any time. Outside the {v['days']}-day window, cancelling stops future renewals and your plan stays active until the end of the period you have already paid for.</p>
+<p>You can cancel at any time in <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Paddle's customer portal</a>. Outside the {v['days']}-day window, cancelling stops future renewals and your plan stays active until the end of the period you have already paid for.</p>
 
 <h2>Your legal rights</h2>
 <p>This policy is in addition to any refund or cancellation rights you have under the law where you live.</p>

@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pare">
+<meta property="og:title" content="Pare: the itemised bill for your GitHub Actions waste">
+<meta property="og:description" content="Pare prices every job in your GitHub Actions run history and shows the minutes you paid for and nobody used. Free to scan.">
+<meta property="og:url" content="https://ilachlan627-lgtm.github.io/pare/">
+<meta property="og:image" content="https://ilachlan627-lgtm.github.io/pare/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pare: an itemised receipt of wasted GitHub Actions minutes">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ilachlan627-lgtm.github.io/pare/">
 <title>Pare — the itemised bill for your GitHub Actions waste</title>
 <meta name="description" content="Pare reads your GitHub Actions run history, prices every job, and shows the minutes you paid for and nobody used. Then it writes the patch.">
 <style>
@@ -214,12 +225,12 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       <div><h3>What about self-hosted runners?</h3><p>Their minutes are counted and priced at $0 until you give Pare a rate for them.</p></div>
       <div><h3>Will a fix break my pipeline?</h3><p>Automatic fixes only add cancellation for superseded pull request runs, timeouts above anything a successful run has needed, and caches where the lockfile is confirmed. Everything else waits for your say-so.</p></div>
       <div><h3>How do I get my licence key?</h3><p>It appears on this page the moment checkout finishes. Save it as a GitHub Actions secret named <code>PARE_LICENSE</code>. It renews itself, so you never have to replace it.</p></div>
-      <div><h3>What happens if I cancel?</h3><p>Your key keeps working until a week after the last month you paid for. Then the paid features stop and everything free carries on. There is nothing to delete: Pare never stored anything of yours.</p></div>
+      <div><h3>What happens if I cancel?</h3><p>Cancel any time in <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Paddle's customer portal</a>, signing in with the email you bought with. Your key keeps working until a week after the last month you paid for. Then the paid features stop and everything free carries on. There is nothing to delete: Pare never stored anything of yours.</p></div>
     </div>
     <a class="btn" href="https://github.com/ilachlan627-lgtm/pare">Get Pare on GitHub →</a>
   </section>
 
-  <footer><span>Pare · prices as published by GitHub on 5 Dec 2026</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · <a href="mailto:ilachlan627@gmail.com">Contact</a> · Not affiliated with GitHub.</span></footer>
+  <footer><span>Pare · prices as published by GitHub on 5 Dec 2026</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Manage subscription</a> · <a href="mailto:ilachlan627@gmail.com">Contact</a> · Not affiliated with GitHub.</span></footer>
 </div>
 <dialog class="key" id="licence" aria-labelledby="licence-title" aria-describedby="licence-status">
   <h2 id="licence-title">Your licence key</h2>
@@ -232,7 +243,7 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       <li>Give it to the Pare Action with <code>license: ${{ secrets.PARE_LICENSE }}</code>. On your own machine, run <code>pare license</code> followed by the key.</li>
       <li>That's all. The key renews itself every month while you're subscribed, so you never need to update the secret.</li>
     </ol>
-    <p class="under">Save it now: once you leave this page we can't show it again. If you lose it, email <a class="contact"></a> from the address you bought with.</p>
+    <p class="under">Save it now: once you leave this page we can't show it again. If you lose it, email <a class="contact"></a> from the address you bought with. To change your card, download invoices or cancel, use <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Paddle's customer portal</a>.</p>
   </div>
   <div class="actions">
     <button type="button" class="btn buy" id="licence-retry" hidden>Try again</button>
