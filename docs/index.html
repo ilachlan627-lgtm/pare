@@ -73,6 +73,12 @@ td.y{color:var(--ok);font-weight:700}
 footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .btn{display:inline-block;margin-top:24px;padding:11px 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;border-radius:6px;font-size:14px}
 .btn:hover{background:var(--ink);color:var(--paper)}
+tfoot td{border-bottom:0;padding-top:18px}
+.buy{margin-top:0;background:none;cursor:pointer;line-height:1.2;white-space:nowrap}
+.buy.primary{background:var(--ink);color:var(--paper)}
+.buy.primary:hover{background:none;color:var(--ink)}
+.buy:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.buy[aria-busy=true]{opacity:.6;cursor:progress}
 </style>
 </head>
 <body>
@@ -171,8 +177,14 @@ footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);f
         <tr><td>Private repositories</td><td></td><td>25</td><td>unlimited</td></tr>
         <tr><td>Org-wide scan, every repo ranked by waste</td><td></td><td></td><td class="y">✓</td></tr>
       </tbody>
+      <tfoot><tr><td></td>
+        <td><a class="btn buy" href="https://github.com/ilachlan627-lgtm/pare">Get it free</a></td>
+        <td><button type="button" class="btn buy primary" data-plan="team">Buy Team</button></td>
+        <td><button type="button" class="btn buy primary" data-plan="business">Buy Business</button></td>
+      </tr></tfoot>
     </table>
     </div>
+    <p class="under" id="checkout-note" role="status" aria-live="polite">Monthly, cancel any time, 14-day refund. Tax is added at checkout where it applies. Payments are handled by Paddle, our reseller.</p>
     <p class="under">A licence is a signed key checked offline. No licence server, no telemetry, nothing in your CI that goes down when we do.</p>
   </section>
 
@@ -191,5 +203,57 @@ footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);f
 
   <footer><span>Pare · prices as published by GitHub on 5 Dec 2026</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · Not affiliated with GitHub.</span></footer>
 </div>
+<script>
+// Paddle checkout. Paddle.js is only fetched when someone clicks a Buy button,
+// so ordinary visits make no third-party requests.
+(function () {
+  var TOKEN = "live_cfc648ddd3c3003c800598234ba"; // Paddle client-side token: public by design
+  var PRICES = { team: "pri_01m92fdqhrvfcf2t2z014fxvzs", business: "pri_01m92ffr3a6780krcb11939w26" };
+  var CONTACT = "ilachlan627@gmail.com";
+  var note = document.getElementById("checkout-note");
+  var loading = null;
+
+  function say(text) { note.textContent = text; }
+
+  function loadPaddle() {
+    if (window.Paddle && window.Paddle.Checkout) return Promise.resolve(window.Paddle);
+    if (!loading) {
+      loading = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+        s.onload = function () {
+          window.Paddle.Initialize({
+            token: TOKEN,
+            eventCallback: function (e) {
+              if (e && e.name === "checkout.completed") {
+                say("Thank you. We'll email your licence key to the address you used at checkout.");
+              }
+            }
+          });
+          resolve(window.Paddle);
+        };
+        s.onerror = function () { loading = null; reject(new Error("paddle.js did not load")); };
+        document.head.appendChild(s);
+      });
+    }
+    return loading;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-plan]"), function (btn) {
+    btn.addEventListener("click", function () {
+      btn.setAttribute("aria-busy", "true");
+      loadPaddle().then(function (Paddle) {
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        Paddle.Checkout.open({
+          settings: { displayMode: "overlay", theme: dark ? "dark" : "light", locale: "en" },
+          items: [{ priceId: PRICES[btn.getAttribute("data-plan")], quantity: 1 }]
+        });
+      }).catch(function () {
+        say("Checkout couldn't load. A content blocker may be stopping it. To buy, email " + CONTACT + ".");
+      }).then(function () { btn.removeAttribute("aria-busy"); });
+    });
+  });
+})();
+</script>
 </body>
 </html>
