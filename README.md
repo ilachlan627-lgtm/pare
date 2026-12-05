@@ -25,7 +25,7 @@ Findings (4)
     ...
 ```
 
-That is real output from a real public repository, scanned on 5 December 2026. The numbers are small because httpx is a small, quiet project on cheap Linux runners. The pattern is the point: one test job hung for 2 hours 55 minutes while its four siblings finished in under a minute, and 42% of that month's CI minutes went to it. The same hang on a macOS runner costs ten times as much. The full report is in [docs/sample-report.html](docs/sample-report.html).
+That is real output from a real public repository, scanned on 5 December 2026. The numbers are small because httpx is a small, quiet project on cheap Linux runners. The pattern is the point: one test job hung for 2 hours 55 minutes while its four siblings finished in under a minute, and 42% of that month's CI minutes went to it. The same hang on a macOS runner costs ten times as much. [See the full report](https://ilachlan627-lgtm.github.io/pare/sample-report.html), or the [overview page](https://ilachlan627-lgtm.github.io/pare/).
 
 ## Install
 
