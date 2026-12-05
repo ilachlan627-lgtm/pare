@@ -22,19 +22,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          r=psf/black; n=psf_black
-          pare scan "$r" --max-runs 5000 --sample 250 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" -v
-          pare fix "$r" --include-review --max-runs 5000 --sample 250 --cache-dir cache > out/fix.txt 2>&1 || true
+          r=psf/black
+          python - <<'PY'
+          import json, os, subprocess, time
+          def api(path):
+              return json.loads(subprocess.check_output(["gh", "api", path]))
+          since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 31 * 86400))
+          runs = []
+          for page in range(1, 11):
+              b = api(f"repos/psf/black/actions/workflows/pypi_upload.yml/runs?event=pull_request&created=>={since}&per_page=100&page={page}")
+              runs += b["workflow_runs"]
+              if len(b["workflow_runs"]) < 100: break
+          keep = ["id","head_branch","head_sha","event","status","conclusion","run_attempt","created_at","run_started_at","updated_at","html_url"]
+          out = {"runs": [{k: r.get(k) for k in keep} for r in runs], "jobs": {}}
+          for r in runs:
+              attempts = []
+              for a in range(1, (r.get("run_attempt") or 1) + 1):
+                  try:
+                      js = api(f"repos/psf/black/actions/runs/{r['id']}/attempts/{a}/jobs?per_page=100")["jobs"]
+                  except subprocess.CalledProcessError:
+                      js = []
+                  attempts.append([{k: j.get(k) for k in ["name","labels","conclusion","started_at","completed_at","run_attempt"]} for j in js])
+              out["jobs"][r["id"]] = attempts
+          json.dump(out, open("out/pypi_runs.json", "w"))
+          print(len(runs), "runs")
+          PY
           gh api rate_limit --jq .rate || true
-          echo "=====TXT"; cat out/$n.txt
-          echo "=====FIX"; cat out/fix.txt
-          echo "=====CHECK"
-          for id in $(python -c "import json;d=json.load(open('out/$n.json'));print(' '.join(u.rsplit('/',1)[1] for f in d['findings'] if f['kind']=='measured' for u in f['evidence']))"); do
-            gh api repos/$r/actions/runs/$id --jq '[.id,.name,.event,.head_branch,.head_sha[0:7],.status,.conclusion,.run_started_at,.updated_at]|@tsv'
-            gh api "repos/$r/actions/runs/$id/jobs?filter=latest&per_page=100" --jq '.jobs[]|["  ",.name,(.labels|join(",")),.conclusion,.started_at,.completed_at]|@tsv'
-          done
-          echo "=====JSON"; cat out/$n.json
-          echo "=====HTML"; gzip -c out/$n.html | base64 -w0; echo; echo "=====END"
+          echo "=====DATA"; gzip -c out/pypi_runs.json | base64 -w0; echo; echo "=====END"
       - uses: actions/upload-artifact@v5
         if: always()
         with:
