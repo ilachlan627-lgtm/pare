@@ -146,6 +146,7 @@ class GitHub:
             except urllib.error.HTTPError as exc:
                 self._note_limits(exc.headers)
                 body = exc.read().decode("utf-8", "replace")
+                exc.close()
                 if exc.code in (403, 429) and ("rate limit" in body.lower() or self.remaining == 0):
                     raise RateLimited(self.reset_epoch, bool(self.token)) from None
                 if exc.code == 404:

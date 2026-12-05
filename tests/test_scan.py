@@ -241,6 +241,12 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("pare lint", err)
 
+    def test_scan_local_folder_uses_the_runner_repository(self):
+        with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "acme/shop"}):
+            code, out, _ = run_cli("scan", str(self.root), "--now", str(NOW), "-f", "json", "-q", gh=scenario())
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["repo"], "acme/shop")
+
     def test_fix_preview_is_free_and_write_is_gated(self):
         self.write("ci.yml", CI_YML)
         env = {"XDG_CONFIG_HOME": self.tmp.name, "NO_COLOR": "1"}
