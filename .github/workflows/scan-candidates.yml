@@ -9,7 +9,7 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -22,12 +22,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          for r in psf/black pypa/pip python-poetry/poetry BurntSushi/ripgrep sharkdp/bat; do
-            n=${r//\//_}
-            pare scan "$r" --sample 120 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" || echo "scan failed: $r"
-            gh api rate_limit --jq .rate || true
-          done
-          head -n 8 out/*.txt
+          r=psf/black; n=psf_black
+          pare scan "$r" --max-runs 4000 --sample 250 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" -v
+          gh api rate_limit --jq .rate || true
+          echo "=====TXT"; cat out/$n.txt
+          echo "=====JSON"; cat out/$n.json
+          echo "=====HTML"; gzip -c out/$n.html | base64 -w0; echo; echo "=====END"
       - uses: actions/upload-artifact@v5
         if: always()
         with:
