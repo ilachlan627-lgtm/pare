@@ -1,0 +1,1700 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "PostHog/posthog",
+  "generated_at": "2026-12-05T22:59:24Z",
+  "public": true,
+  "default_branch": "master",
+  "window_days": 1.0,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 1500,
+    "sampled_runs": 80,
+    "sampled_jobs": 188,
+    "truncated": true,
+    "authenticated": true,
+    "api_requests": 387,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 500.8,
+    "monthly_minutes": 112783.5,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/pr-housekeeping.yml",
+        "name": "PR housekeeping",
+        "runs_per_month": 1740.0,
+        "monthly_usd": 109.3,
+        "monthly_minutes": 18216.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-security.yaml",
+        "name": "Security",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 30.89,
+        "monthly_minutes": 7207.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-dagster.yml",
+        "name": "Dagster CI",
+        "runs_per_month": 1080.0,
+        "monthly_usd": 27.34,
+        "monthly_minutes": 4556.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-frontend.yml",
+        "name": "Frontend CI",
+        "runs_per_month": 1110.0,
+        "monthly_usd": 23.06,
+        "monthly_minutes": 7685.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-rust.yml",
+        "name": "Rust CI",
+        "runs_per_month": 1080.0,
+        "monthly_usd": 23.02,
+        "monthly_minutes": 3836.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-python.yml",
+        "name": "Python CI",
+        "runs_per_month": 1110.0,
+        "monthly_usd": 22.19,
+        "monthly_minutes": 6779.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-mcp.yml",
+        "name": "MCP CI",
+        "runs_per_month": 1110.0,
+        "monthly_usd": 17.78,
+        "monthly_minutes": 2964.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-agent-proxy.yml",
+        "name": "Agent Proxy CI",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 17.39,
+        "monthly_minutes": 2898.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-storybook.yml",
+        "name": "Storybook",
+        "runs_per_month": 1020.0,
+        "monthly_usd": 17.23,
+        "monthly_minutes": 5744.3,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-mcp-ui-apps.yml",
+        "name": "MCP UI Apps CI",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 17.09,
+        "monthly_minutes": 2848.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-oauth-proxy.yml",
+        "name": "OAuth Proxy CI",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 16.59,
+        "monthly_minutes": 2764.3,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-e2e-playwright.yml",
+        "name": "E2E CI Playwright",
+        "runs_per_month": 1020.0,
+        "monthly_usd": 16.58,
+        "monthly_minutes": 2763.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/container-images-ci.yml",
+        "name": "Container Images CI",
+        "runs_per_month": 990.0,
+        "monthly_usd": 16.35,
+        "monthly_minutes": 2725.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-proto.yml",
+        "name": "Proto CI",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 16.21,
+        "monthly_minutes": 2702.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-nodejs.yml",
+        "name": "Node.js CI",
+        "runs_per_month": 1080.0,
+        "monthly_usd": 12.69,
+        "monthly_minutes": 15865.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/semgrep-package-managers.yml",
+        "name": "Semgrep Package Managers",
+        "runs_per_month": 990.0,
+        "monthly_usd": 11.39,
+        "monthly_minutes": 1898.2,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/ci-hoglang.yml",
+        "name": "HogLang CI",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 11.36,
+        "monthly_minutes": 1893.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-agent-skills.yml",
+        "name": "Agent Skills",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 9.79,
+        "monthly_minutes": 1631.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/auto-assign-labels.yml",
+        "name": "Auto Assign Labels",
+        "runs_per_month": 1590.0,
+        "monthly_usd": 9.43,
+        "monthly_minutes": 1571.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-ml-mirror-image-scrub-container.yml",
+        "name": "Build and deploy ml-mirror-image-scrub container image",
+        "runs_per_month": 1050.0,
+        "monthly_usd": 9.09,
+        "monthly_minutes": 1515.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-hobby.yml",
+        "name": "E2E Hobby CI",
+        "runs_per_month": 1290.0,
+        "monthly_usd": 8.28,
+        "monthly_minutes": 1380.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-posthog-js-reviewer.yml",
+        "name": "Sync client libraries review for posthog-js updates",
+        "runs_per_month": 1560.0,
+        "monthly_usd": 7.74,
+        "monthly_minutes": 1290.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/semgrep.yml",
+        "name": "Semgrep",
+        "runs_per_month": 990.0,
+        "monthly_usd": 6.64,
+        "monthly_minutes": 1106.9,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/shellcheck.yml",
+        "name": "shellcheck",
+        "runs_per_month": 990.0,
+        "monthly_usd": 6.41,
+        "monthly_minutes": 1068.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-clickhouse-multinode-migrations.yml",
+        "name": "ClickHouse Multinode Migration Smoke",
+        "runs_per_month": 90.0,
+        "monthly_usd": 3.5,
+        "monthly_minutes": 583.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-warehouse-destinations.yml",
+        "name": "Warehouse destinations CI",
+        "runs_per_month": 30.0,
+        "monthly_usd": 3.06,
+        "monthly_minutes": 510.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/private-sync.yml",
+        "name": "PostHog Private Sync",
+        "runs_per_month": 270.0,
+        "monthly_usd": 2.89,
+        "monthly_minutes": 481.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-alerts-devex.yml",
+        "name": "Master CI Alerts",
+        "runs_per_month": 390.0,
+        "monthly_usd": 2.46,
+        "monthly_minutes": 410.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/cd-sandbox-base-image.yml",
+        "name": "Tasks Sandbox Container Image CD",
+        "runs_per_month": 150.0,
+        "monthly_usd": 2.43,
+        "monthly_minutes": 405.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-lint-workflows.yml",
+        "name": "Lint workflows",
+        "runs_per_month": 150.0,
+        "monthly_usd": 2.25,
+        "monthly_minutes": 375.3,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-cli.yml",
+        "name": "CI CLI",
+        "runs_per_month": 150.0,
+        "monthly_usd": 2.18,
+        "monthly_minutes": 362.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-hog-release-check.yml",
+        "name": "hog release check",
+        "runs_per_month": 150.0,
+        "monthly_usd": 1.88,
+        "monthly_minutes": 312.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-nodejs-container.yml",
+        "name": "Build and deploy node container image",
+        "runs_per_month": 240.0,
+        "monthly_usd": 1.72,
+        "monthly_minutes": 858.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-recording-rasterizer-container.yml",
+        "name": "Build and deploy recording-rasterizer container image",
+        "runs_per_month": 240.0,
+        "monthly_usd": 1.49,
+        "monthly_minutes": 742.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-backend-schema-mirror.yml",
+        "name": "Backend schema mirror",
+        "runs_per_month": 270.0,
+        "monthly_usd": 1.26,
+        "monthly_minutes": 210.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/dependency-proof.yml",
+        "name": "Dependency proof",
+        "runs_per_month": 60.0,
+        "monthly_usd": 1.1,
+        "monthly_minutes": 182.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-hog-release-check-comment.yml",
+        "name": "hog release check comment",
+        "runs_per_month": 120.0,
+        "monthly_usd": 0.96,
+        "monthly_minutes": 160.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/monitor-github-rate-limit.yml",
+        "name": "Monitor GitHub Rate Limit",
+        "runs_per_month": 150.0,
+        "monthly_usd": 0.94,
+        "monthly_minutes": 156.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-mcp-agent-api-diff.yml",
+        "name": "MCP agent API diff",
+        "runs_per_month": 90.0,
+        "monthly_usd": 0.93,
+        "monthly_minutes": 155.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-dev-setup.yml",
+        "name": "Dev Setup (Flox)",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.9,
+        "monthly_minutes": 150.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/foss-sync.yml",
+        "name": "PostHog FOSS Sync",
+        "runs_per_month": 60.0,
+        "monthly_usd": 0.73,
+        "monthly_minutes": 121.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-hog.yml",
+        "name": "hog CI",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.72,
+        "monthly_minutes": 120.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/dependency-scan.yml",
+        "name": "Dependency scan",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.54,
+        "monthly_minutes": 90.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/timing-manifest-proof.yml",
+        "name": "Timing manifest proof",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.54,
+        "monthly_minutes": 90.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-merge-queue-run-traces.yml",
+        "name": "Merge queue run traces",
+        "runs_per_month": 90.0,
+        "monthly_usd": 0.54,
+        "monthly_minutes": 90.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/inkeep-agent.yml",
+        "name": "Inkeep Agent",
+        "runs_per_month": 2340.0,
+        "monthly_usd": 0.45,
+        "monthly_minutes": 75.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/dependency-proof-trigger.yml",
+        "name": "Dependency proof trigger",
+        "runs_per_month": 60.0,
+        "monthly_usd": 0.45,
+        "monthly_minutes": 75.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/container-images-cd.yml",
+        "name": "Container Images CD",
+        "runs_per_month": 60.0,
+        "monthly_usd": 0.43,
+        "monthly_minutes": 71.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-closed.yml",
+        "name": "Closed PR",
+        "runs_per_month": 90.0,
+        "monthly_usd": 0.42,
+        "monthly_minutes": 70.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-openapi-codegen.yml",
+        "name": "OpenAPI Codegen",
+        "runs_per_month": 60.0,
+        "monthly_usd": 0.38,
+        "monthly_minutes": 63.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-geoip-canary.yml",
+        "name": "GeoIP database canary",
+        "runs_per_month": 60.0,
+        "monthly_usd": 0.37,
+        "monthly_minutes": 61.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-clickhouse-hcl-schema.yml",
+        "name": "ClickHouse HCL Schema Guard",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.36,
+        "monthly_minutes": 60.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-master-run-traces.yml",
+        "name": "Master run traces",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.36,
+        "monthly_minutes": 60.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-backend-hoglint-facts-mirror.yml",
+        "name": "Backend Hoglint facts mirror",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.18,
+        "monthly_minutes": 30.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-scripts.yml",
+        "name": "Script tests",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.18,
+        "monthly_minutes": 30.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/timing-manifest-proof-trigger.yml",
+        "name": "Timing manifest proof trigger",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.18,
+        "monthly_minutes": 30.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/docs-preview-trigger.yml",
+        "name": "Trigger Docs Preview Build",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.18,
+        "monthly_minutes": 30.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-backend-update-test-timing.yml",
+        "name": "Backend & Dagster CI - Update test timing",
+        "runs_per_month": 60.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 241.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/hogbox-preview-env.yml",
+        "name": "[Optional] Hogbox Preview Environment",
+        "runs_per_month": 990.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/revert-proof-trigger.yml",
+        "name": "Revert proof trigger",
+        "runs_per_month": 1500.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-duplication.yml",
+        "name": "Duplication lint",
+        "runs_per_month": 960.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 2405.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/canary-flags-enable.yml",
+        "name": "Enable Feature Flags PR Canary",
+        "runs_per_month": 1530.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/revert-proof.yml",
+        "name": "Revert proof",
+        "runs_per_month": 1500.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/desktop-backend-coupling-rerun.yml",
+        "name": "Desktop backend coupling rerun",
+        "runs_per_month": 330.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/container-images-label-ci.yml",
+        "name": "Container image label build",
+        "runs_per_month": 240.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-priority-review.yml",
+        "name": "Priority Review Slack Notifications",
+        "runs_per_month": 1200.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/depot-retry-on-comment.yml",
+        "name": "Retry Depot CI from a comment",
+        "runs_per_month": 870.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-rebuild-notify.yml",
+        "name": "Notify Mobile App about rebuilds",
+        "runs_per_month": 1680.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ordered-image-alias-alerts.yml",
+        "name": "Ordered image alias alerts",
+        "runs_per_month": 120.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/cd-llm-analytics-image.yml",
+        "name": "LLM Analytics Container Image CD",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/auto-assign-reviewers.yml",
+        "name": "Auto Assign Reviewers",
+        "runs_per_month": 360.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/cd-aeo-image.yml",
+        "name": "AEO Container Image CD",
+        "runs_per_month": 330.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/cd-mcp-image.yml",
+        "name": "MCP Container Image CD",
+        "runs_per_month": 150.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      }
+    ],
+    "by_os": {
+      "linux": 500.78,
+      "unknown": 0.0
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 0,
+    "estimated_monthly_usd": 90.61,
+    "auto_fixable": 12
+  },
+  "findings": [
+    {
+      "rule": "artifact-storage",
+      "title": "Artifact storage is adding up",
+      "kind": "estimate",
+      "workflow": null,
+      "detail": "The repository currently holds 342.9 GB of unexpired artifacts. At list price that is $85.72 a month before your plan's included storage.",
+      "remedy": "Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
+      "fix": "manual",
+      "job": null,
+      "line": null,
+      "monthly_usd": 85.72,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/ci-python.yml",
+      "detail": "4 re-run attempts in the last 1 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 3.61,
+      "monthly_minutes": 1102.5,
+      "evidence": [
+        "https://github.com/PostHog/posthog/actions/runs/47576531913"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "stale-scheduled-runs",
+      "title": "Scheduled runs re-test commits that were already tested",
+      "kind": "estimate",
+      "workflow": ".github/workflows/private-sync.yml",
+      "detail": "4 of 7 scheduled runs in the last 1 days ran against a commit the previous scheduled run had already tested. Scheduled CI does catch upstream dependency drift, so treat this as a ceiling, not a certainty.",
+      "remedy": "Run the schedule less often, or skip it when the default branch has no new commits since the last run.",
+      "fix": "manual",
+      "job": null,
+      "line": 8,
+      "monthly_usd": 1.28,
+      "monthly_minutes": 213.4,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/auto-assign-reviewers.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 13,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/auto-assign-reviewers.yml",
+      "detail": "`assign-reviewers` uses `actions/setup-node@v6.5.0` without its built-in cache, then installs dependencies with npm. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: npm` to the `actions/setup-node` step.",
+      "fix": "review",
+      "job": "assign-reviewers",
+      "line": 47,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "npm",
+        "input": "cache",
+        "lockfile_verified": false
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-deltalite.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build-wheels",
+      "line": 179,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build-wheels",
+            4
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-deltalite.yml",
+      "detail": "macOS runners bill at 10.3x the Linux rate. Running the full OS matrix on every PR push pays that premium for commits that usually pass or fail on Linux first.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "build-wheels",
+      "line": 110,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hogql-parser-npm.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build-wasm",
+      "line": 100,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build-wasm",
+            4
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hogql-parser-rs.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build-wheels",
+      "line": 172,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build-wheels",
+            4
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hogql-parser-rs.yml",
+      "detail": "macOS runners bill at 10.3x the Linux rate. Running the full OS matrix on every PR push pays that premium for commits that usually pass or fail on Linux first.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "build-wheels",
+      "line": 106,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hogql-parser.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build-wheels",
+      "line": 148,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build-wheels",
+            5
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hogql-parser.yml",
+      "detail": "macOS runners bill at 10.3x the Linux rate. Running the full OS matrix on every PR push pays that premium for commits that usually pass or fail on Linux first.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "build-wheels",
+      "line": 97,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hogql-parser.yml",
+      "detail": "`build-wheels` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "auto",
+      "job": "build-wheels",
+      "line": 127,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/cd-llm-analytics-image.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 9,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/cd-mcp-image.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 9,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/cd-sandbox-base-image.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "sandbox_base_build",
+      "line": 676,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "sandbox_base_build",
+            7
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-clickhouse-multinode-migrations.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "multinode-migration-smoke",
+      "line": 157,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "multinode-migration-smoke",
+            10
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-clickhouse-multinode-migrations.yml",
+      "detail": "`multinode-migration-smoke` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them. The install step averages 18s across 2 sampled jobs. At that size a cache rarely moves a job across a billed-minute boundary, so it buys faster feedback rather than a smaller bill.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "multinode-migration-smoke",
+      "line": 78,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-dagster.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "dagster",
+      "line": 917,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "dagster",
+            28
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-e2e-playwright.yml",
+      "detail": "2 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "select-specs",
+      "line": 633,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "select-specs",
+            3
+          ],
+          [
+            "playwright",
+            37
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-hobby.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "hobby-test",
+      "line": 483,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "hobby-test",
+            17
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-hoglang.yml",
+      "detail": "`hoglang-tests` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "hoglang-tests",
+      "line": 114,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-inbox-ranking.yml",
+      "detail": "`network` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "network",
+      "line": 46,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-lint-workflows.yml",
+      "detail": "`lint-workflows` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them. The install step averages 2s across 1 sampled jobs. At that size a cache rarely moves a job across a billed-minute boundary, so it buys faster feedback rather than a smaller bill.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "lint-workflows",
+      "line": 57,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-ml-mirror-image-scrub-container.yml",
+      "detail": "`test` uses `actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38` without its built-in cache, then installs dependencies with pnpm. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pnpm` to the `actions/setup-node` step.",
+      "fix": "auto",
+      "job": "test",
+      "line": 70,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "pnpm",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-owners-live-lint.yml",
+      "detail": "`owners-live-lint` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "owners-live-lint",
+      "line": 51,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-paths-filter.yml",
+      "detail": "`verify` uses `actions/setup-node@v6.5.0` without its built-in cache, then installs dependencies with npm. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: npm` to the `actions/setup-node` step.",
+      "fix": "review",
+      "job": "verify",
+      "line": 40,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "npm",
+        "input": "cache",
+        "lockfile_verified": false
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-python.yml",
+      "detail": "3 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "code-quality",
+      "line": 626,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "code-quality",
+            16
+          ],
+          [
+            "code-quality",
+            17
+          ],
+          [
+            "code-quality",
+            18
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-python.yml",
+      "detail": "`code-quality` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "code-quality",
+      "line": 378,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-python.yml",
+      "detail": "`api-ratchet` uses `actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "api-ratchet",
+      "line": 782,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-rust.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "personhog-gate",
+      "line": 885,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "personhog-gate",
+            29
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/container-images-cd.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "shared_image_channels",
+      "line": 986,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "shared_image_channels",
+            8
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/desktop-agent-release-verify.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 6,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/desktop-build-test.yml",
+      "detail": "macOS runners bill at 10.3x the Linux rate. Running the full OS matrix on every PR push pays that premium for commits that usually pass or fail on Linux first.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "smoke-macos-x64",
+      "line": 233,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/dev-sandbox-selftest.yml",
+      "detail": "macOS runners bill at 10.3x the Linux rate. Running the full OS matrix on every PR push pays that premium for commits that usually pass or fail on Linux first.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "selftest",
+      "line": 30,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/docs-preview-trigger.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/hogbox-preview-env.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 64,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/inkeep-agent.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 2,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/mobile-release.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "publish",
+      "line": 141,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "publish",
+            10
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/pnpm-store-cache.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "manual",
+      "job": null,
+      "line": 34,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/pr-closed.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/pr-posthog-js-reviewer.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 8,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/pr-priority-review.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release-cli.yml",
+      "detail": "5 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "plan-release",
+      "line": 673,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "plan-release",
+            2
+          ],
+          [
+            "plan-release",
+            5
+          ],
+          [
+            "build-local-artifacts",
+            15
+          ],
+          [
+            "build-global-artifacts",
+            11
+          ],
+          [
+            "host-release",
+            6
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release-hog.yml",
+      "detail": "3 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build",
+      "line": 1241,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build",
+            11
+          ],
+          [
+            "build-worker",
+            3
+          ],
+          [
+            "publish",
+            10
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release.yml",
+      "detail": "4 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "plan",
+      "line": 88,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "plan",
+            3
+          ],
+          [
+            "plan",
+            4
+          ],
+          [
+            "build-local-artifacts",
+            15
+          ],
+          [
+            "build-global-artifacts",
+            11
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/terragrunt-posthog.yaml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "manual",
+      "job": null,
+      "line": 20,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/weekly-flaky-report.yml",
+      "detail": "`report` uses `actions/setup-node@v6.5.0` without its built-in cache, then installs dependencies with npm. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: npm` to the `actions/setup-node` step.",
+      "fix": "review",
+      "job": "report",
+      "line": 63,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "npm",
+        "input": "cache",
+        "lockfile_verified": false
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/weekly-mcp-tool-health-report.yml",
+      "detail": "`report` uses `actions/setup-node@v6.5.0` without its built-in cache, then installs dependencies with npm. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: npm` to the `actions/setup-node` step.",
+      "fix": "review",
+      "job": "report",
+      "line": 69,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "npm",
+        "input": "cache",
+        "lockfile_verified": false
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/weekly-slow-tests-report.yml",
+      "detail": "`report` uses `actions/setup-node@v6.5.0` without its built-in cache, then installs dependencies with npm. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: npm` to the `actions/setup-node` step.",
+      "fix": "review",
+      "job": "report",
+      "line": 59,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 1,
+        "manager": "npm",
+        "input": "cache",
+        "lockfile_verified": false
+      }
+    }
+  ],
+  "notes": [
+    "Run list capped at 1,500 runs; the window was shortened to match and monthly figures are scaled from it. Raise --max-runs to cover the full 30 days.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices.",
+    "Some jobs run on runners GitHub does not bill (third-party (86 sampled min)). Their minutes are counted but priced at $0; pass --rate to price them."
+  ],
+  "errors": []
+}
