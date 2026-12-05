@@ -8,3 +8,4 @@ dist/
 .DS_Store
 pare-report.*
 LAUNCH-NOTES.md
+.claude/
