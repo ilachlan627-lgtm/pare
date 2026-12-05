@@ -14,14 +14,18 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.9", "3.14"]
+        include:
+          # 3.9 is the oldest supported Python (it is what macOS ships); GitHub only builds it up to Ubuntu 24.04.
+          - { python: "3.9", os: ubuntu-24.04 }
+          - { python: "3.14", os: ubuntu-latest }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -38,7 +42,7 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: pare
         uses: ./
       - name: Check outputs

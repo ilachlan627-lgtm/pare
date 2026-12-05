@@ -10,7 +10,7 @@ inputs:
     description: "`scan` prices the repository and reports waste. `guard` checks a pull request for new waste (Pro; free on public repos)."
     default: scan
   github-token:
-    description: Token used to read workflow runs. Needs `actions: read` and `contents: read`.
+    description: "Token used to read workflow runs. Needs `actions: read` and `contents: read`."
     default: ${{ github.token }}
   license:
     description: Pare licence key. Not needed for scans, or for anything on public repositories.
