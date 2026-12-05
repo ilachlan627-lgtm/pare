@@ -30,10 +30,10 @@ That is real output from a real public repository, scanned on 5 December 2026. T
 ## Install
 
 ```bash
-pipx install git+https://github.com/ilachlan627-lgtm/pare
+pipx install pare-ci
 ```
 
-Python 3.9 or newer. One dependency (PyYAML). Nothing leaves your machine except calls to the GitHub API. Plain `pip install git+https://github.com/ilachlan627-lgtm/pare` works too.
+The package is `pare-ci` on PyPI (the name `pare` belongs to an unrelated project); the command it installs is `pare`. Python 3.9 or newer. One dependency (PyYAML). Nothing leaves your machine except calls to the GitHub API. Plain `pip install pare-ci` works too, and so does installing the latest commit with `pipx install git+https://github.com/ilachlan627-lgtm/pare`.
 
 ## Use
 
@@ -172,4 +172,4 @@ python -m venv .venv && .venv/bin/pip install -e .
 .venv/bin/python -m unittest discover -s tests -t .
 ```
 
-The core (`pare/`) is MIT. `pare/pro/` (auto-fix, guard, org scans, licensing) is under the [Pare Commercial License](pare/pro/LICENSE): free on public repositories, paid on private ones.
+The core (`pare/`) is MIT. `pare/pro/` (auto-fix, guard, org scans, licensing) is under the [Pare Commercial License](https://github.com/ilachlan627-lgtm/pare/blob/main/pare/pro/LICENSE): free on public repositories, paid on private ones.
