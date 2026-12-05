@@ -32,10 +32,10 @@ That is real output from a real public repository, scanned on 5 December 2026. B
 ## Install
 
 ```bash
-pipx install git+https://github.com/ilachlan627-lgtm/pare
+pipx install pare-ci
 ```
 
-The command it installs is `pare`. Python 3.9 or newer. One dependency (PyYAML). Nothing leaves your machine except calls to the GitHub API. Plain `pip install git+https://github.com/ilachlan627-lgtm/pare` works too. Pare is not on PyPI yet: a package there called `pare` or `pare-ci` is not this project until this README says so.
+The package is `pare-ci` (`pare` on PyPI is an unrelated project); the command it installs is `pare`. Python 3.9 or newer. One dependency (PyYAML). Scans send nothing anywhere except calls to the GitHub API; a paid subscription key also asks the licence server for a fresh copy about once a month. Plain `pip install pare-ci` works too, and `pipx install git+https://github.com/ilachlan627-lgtm/pare` installs the latest unreleased commit.
 
 ## Use
 

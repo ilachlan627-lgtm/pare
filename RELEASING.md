@@ -29,7 +29,7 @@ command people run is still `pare`.
 
 ## Every release
 
-1. Bump `__version__` in `pare/__init__.py` (for example to `0.1.3`) and
+1. Bump `__version__` in `pare/__init__.py` (for example to `0.1.4`) and
    merge it to `main`. `pyproject.toml` reads the version from there.
 2. On GitHub, open `action.yml` on `main` and click **Draft a release** in the
    banner (or go to Releases → Draft a new release).
@@ -40,9 +40,9 @@ command people run is still `pare`.
    try again.
 5. Choose categories. Suggested: primary **Continuous integration**,
    secondary **Utilities**.
-6. Tag: `v0.1.3` (must be `v` + the exact version in `pare/__init__.py`, or
+6. Tag: `v0.1.4` (must be `v` + the exact version in `pare/__init__.py`, or
    the PyPI upload stops before publishing). Target: `main`.
-7. Title `Pare 0.1.3`, write short notes, click **Publish release**, and
+7. Title `Pare 0.1.4`, write short notes, click **Publish release**, and
    confirm with 2FA.
 8. Watch the **Release** workflow under Actions. If you set required
    reviewers, approve the `publish` job.
@@ -51,23 +51,19 @@ command people run is still `pare`.
 
    ```bash
    git fetch --tags
-   git tag -f v1 v0.1.3
+   git tag -f v1 v0.1.4
    git push -f origin v1
    ```
 
 10. Check: `pipx install pare-ci && pare --version` shows the new version,
     and the Marketplace page shows it.
 
-## First release
+## History
 
-`v0.1.2` and `v1` point at a commit from before `release.yml` existed, so a
-release made on those tags would not upload to PyPI. `pare/__init__.py` is
-already at `0.1.3`: once this is merged, the first release is simply
-`v0.1.3` following the steps above.
-
-Until that first upload succeeds, the README installs from GitHub
-(`pipx install git+https://github.com/ilachlan627-lgtm/pare`) and says Pare
-is not on PyPI, so nobody installs a look-alike package. Once
-`pipx install pare-ci && pare --version` works, change the README's Install
-section to `pipx install pare-ci`, keep the GitHub command as the way to get
-the latest commit, and remove the "not on PyPI yet" sentence.
+0.1.3 (5 December 2026) was the first release uploaded to PyPI. Its first
+upload attempt failed with `invalid-publisher` because the pending publisher
+(setup step 4) had not been added yet; after adding it, "Re-run failed jobs"
+on the Release run uploaded the already-built package. The `pypi` environment
+was created automatically by that run, without required reviewers. The
+Marketplace checkbox and categories (Continuous integration, Reporting) are
+remembered between releases.
