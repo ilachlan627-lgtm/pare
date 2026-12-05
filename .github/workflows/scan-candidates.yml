@@ -1,0 +1,37 @@
+# Temporary: scans public repositories for a new landing-page example. Removed before merge.
+name: Scan candidates
+on:
+  push:
+    branches: [claude/project-thread-unv7py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - name: Scan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          for r in psf/black pypa/pip python-poetry/poetry BurntSushi/ripgrep sharkdp/bat; do
+            n=${r//\//_}
+            pare scan "$r" --sample 120 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" || echo "scan failed: $r"
+            gh api rate_limit --jq .rate || true
+          done
+          head -n 8 out/*.txt
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: scans
+          path: |
+            out
+            cache
