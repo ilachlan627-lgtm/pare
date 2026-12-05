@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of service · Pare</title>
+<style>
+:root{color-scheme:light;--paper:#f4f1ea;--card:#fffdf8;--ink:#1b1a17;--muted:#6b675e;--rule:#d9d4c7;--waste:#b3261e;--link:#1d4ed8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#141311;--card:#1c1b18;--ink:#eeeae0;--muted:#a09a8c;--rule:#33312b;--waste:#ff8a80;--link:#8ab4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+a{color:var(--link)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 72px}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;padding:20px 0;font:14px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+nav .brand{font-weight:700;font-size:18px;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+nav .links{display:flex;flex-wrap:wrap;gap:6px 18px}
+nav .links a{color:var(--muted);text-decoration:none}
+nav .links a:hover,nav .links a[aria-current]{color:var(--ink)}
+h1{font-size:34px;line-height:1.15;margin:28px 0 4px;text-wrap:balance}
+h2{font-size:20px;margin:36px 0 8px}
+.updated{color:var(--muted);font-size:14px;margin:0 0 28px}
+.short{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:16px 20px;margin:0 0 8px}
+.short p{margin:0}
+.draft{border:1px solid var(--waste);color:var(--waste);border-radius:6px;padding:10px 14px;font-size:14px;margin:16px 0}
+.todo{background:var(--waste);color:var(--paper);padding:0 6px;border-radius:3px;font-size:.9em}
+li{margin:6px 0}
+footer{border-top:1px solid var(--rule);margin-top:48px;padding-top:16px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./">pare</a>
+    <div class="links"><a href="terms.html" aria-current="page">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refund</a><a href="./#pricing">Pricing</a></div>
+  </nav>
+  <h1>Terms of service</h1>
+  <p class="updated">Last updated 5 December 2026</p>
+  
+
+<div class="short"><p><strong>In short.</strong> Pare's core is free and open source. Paid plans unlock its Pro features on private repositories, billed monthly through Paddle. You can cancel at any time. The dollar figures Pare reports are estimates from list prices, not an invoice.</p></div>
+
+<h2>1. Who we are</h2>
+<p>These terms are between you and Pare ("we", "us"), an independent software business. You can reach us at <a href="mailto:ilachlan627@gmail.com">ilachlan627@gmail.com</a>. These terms apply when you buy or use a paid Pare plan. By buying a plan you agree to them.</p>
+
+<h2>2. What you get</h2>
+<p>Pare is a command-line tool and GitHub Action that analyses GitHub Actions usage. Its core is open source under the MIT licence and is free to use. The Pro features (applying fixes, the pull request guard and organisation-wide scans) are covered by the <a href="https://github.com/ilachlan627-lgtm/pare/blob/main/pare/pro/LICENSE">Pare Commercial License</a>. They are free on public repositories and need a paid plan on private ones.</p>
+<ul>
+<li><strong>Team</strong>, $99 per month: Pro features on up to 25 private repositories in one organisation.</li>
+<li><strong>Business</strong>, $499 per month: Pro features on unlimited private repositories in one organisation, plus organisation-wide scans.</li>
+</ul>
+<p>After you subscribe we send a licence key to the email address used at checkout. The key is checked on your own machine or CI runner. It does not contact us.</p>
+
+<h2>3. Payment and renewal</h2>
+<p>Our order process is conducted by our online reseller Paddle.com. Paddle is the merchant of record for all orders: it takes the payment, issues the invoice and collects any sales tax, VAT or GST that applies. Prices are in US dollars and exclude those taxes. Paddle's own <a href="https://www.paddle.com/legal/checkout-buyer-terms">buyer terms</a> also apply to your purchase.</p>
+<p>Plans renew automatically each month until cancelled. If we change a plan's price, we will tell you by email at least 30 days before the change applies to you.</p>
+
+<h2>4. Cancelling and refunds</h2>
+<p>You can cancel at any time from the link in your Paddle receipt or by emailing us. Your plan stays active until the end of the period you have paid for and does not renew. Refunds are covered by our <a href="refunds.html">refund policy</a>.</p>
+
+<h2>5. Your responsibilities</h2>
+<ul>
+<li>Use your licence key only for the organisation it was issued to, and keep it out of public repositories and logs.</li>
+<li>Do not remove or bypass the licence check, resell Pare Pro, or offer it to others as a hosted service.</li>
+<li>Review the changes Pare proposes before you merge them. You remain responsible for your own workflows and for what you deploy.</li>
+</ul>
+
+<h2>6. What Pare's numbers are</h2>
+<p>Pare prices your usage from GitHub's published list prices and your run history. It does not know your negotiated rates or your plan's included minutes, and some figures are extrapolated from a sample. Treat its output as an estimate to guide engineering decisions, not as a statement of what GitHub has billed or will bill you.</p>
+
+<h2>7. No warranty and limits on liability</h2>
+<p>Pare is provided "as is", without warranties of any kind, to the fullest extent the law allows. We are not liable for indirect or consequential losses, lost profits, or lost data. Our total liability for any claim relating to Pare is limited to the amount you paid us for it in the 12 months before the claim arose. Nothing in these terms limits liability that cannot be limited by law, or removes rights you have as a consumer under the law where you live.</p>
+
+<h2>8. Ending a licence</h2>
+<p>We may end your licence if you seriously or repeatedly break these terms. If we do, we will tell you why by email. When a licence ends or expires, the free features keep working and the Pro features stop working on private repositories.</p>
+
+<h2>9. Changes to these terms</h2>
+<p>We may update these terms. The date at the top shows the latest version, and we will email subscribers before a change that materially affects them takes effect.</p>
+
+<h2>10. Governing law</h2>
+<p>These terms are governed by the laws of Australia.</p>
+
+<h2>11. Not affiliated with GitHub</h2>
+<p>Pare is an independent product. It is not affiliated with, endorsed by or sponsored by GitHub.</p>
+
+  <footer>Pare · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · Not affiliated with GitHub.</footer>
+</div>
+</body>
+</html>
