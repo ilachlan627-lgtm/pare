@@ -1,0 +1,10 @@
+.venv/
+.secrets/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.DS_Store
+pare-report.*
+LAUNCH-NOTES.md

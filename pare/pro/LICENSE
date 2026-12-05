@@ -1,0 +1,20 @@
+Pare Commercial License, version 0.1 (draft)
+
+Copyright (c) 2026 Pare. All rights reserved.
+
+This licence covers the contents of the `pare/pro/` directory ("Pare Pro").
+
+1. Free use. You may use Pare Pro at no charge (a) on public repositories, and
+   (b) to preview changes without applying them.
+
+2. Paid use. Any other use of Pare Pro in connection with private
+   repositories requires a valid, unexpired Pare licence key covering your
+   organisation, for the plan you purchased.
+
+3. You may read and modify this code for your own internal use under a valid
+   licence. You may not redistribute Pare Pro, offer it to third parties as a
+   service, or remove or bypass the licence check.
+
+4. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT
+   SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+   ARISING FROM ITS USE.

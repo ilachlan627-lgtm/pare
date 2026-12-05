@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pare — the itemised bill for your GitHub Actions waste</title>
+<meta name="description" content="Pare reads your GitHub Actions run history, prices every job, and shows the minutes you paid for and nobody used. Then it writes the patch.">
+<style>
+:root{color-scheme:light;--paper:#f4f1ea;--card:#fffdf8;--ink:#1b1a17;--muted:#6b675e;--rule:#d9d4c7;--waste:#b3261e;--ok:#1f6f43;--link:#1d4ed8;--code:#ebe7dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#141311;--card:#1c1b18;--ink:#eeeae0;--muted:#a09a8c;--rule:#33312b;--waste:#ff8a80;--ok:#7bd4a2;--link:#8ab4ff;--code:#26241f}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#141311;--card:#1c1b18;--ink:#eeeae0;--muted:#a09a8c;--rule:#33312b;--waste:#ff8a80;--ok:#7bd4a2;--link:#8ab4ff;--code:#26241f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+.mono,code,pre,.receipt,nav,.eyebrow,table,.btn{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--link)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:14px}
+nav .brand{font-weight:700;font-size:18px;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+nav .links a{margin-left:20px;color:var(--muted);text-decoration:none}
+nav .links a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:48px 0 72px}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:32px;padding-top:24px}}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:0 0 20px;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+h1 em{font-style:normal;color:var(--waste)}
+.lede{font-size:19px;color:var(--muted);max-width:34em;margin:0 0 28px}
+.cmd{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);padding:14px 18px;border-radius:6px;font-size:14.5px;overflow-x:auto;white-space:nowrap}
+.cmd::before{content:"$";opacity:.5}
+.under{font-size:14px;color:var(--muted);margin-top:12px}
+.receipt{background:var(--card);border:1px solid var(--rule);padding:26px 24px 22px;font-size:13.5px;line-height:1.75;position:relative;box-shadow:0 1px 0 var(--rule),0 18px 40px -24px rgba(0,0,0,.35);transform:rotate(.6deg)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;background:linear-gradient(135deg,var(--card) 5px,transparent 0) 0 0/10px 10px,linear-gradient(-135deg,var(--card) 5px,transparent 0) 0 0/10px 10px}
+.receipt h2{font:inherit;font-weight:700;text-align:center;margin:0;letter-spacing:.12em}
+.receipt .meta{text-align:center;color:var(--muted);margin-bottom:10px}
+.receipt hr{border:0;border-top:1px dashed var(--rule);margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row span:first-child{min-width:0}
+.row .n{white-space:nowrap}
+.row.sub{color:var(--muted);padding-left:14px}
+.row.total{font-weight:700}
+.row.waste .n,.row.waste span:first-child{color:var(--waste);font-weight:700}
+.receipt .fine{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px;font-family:Charter,Georgia,serif}
+section{padding:56px 0;border-top:1px solid var(--rule)}
+.eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h2.big{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:0 0 16px;letter-spacing:-.01em;text-wrap:balance;max-width:20em}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
+@media (max-width:860px){.three{grid-template-columns:1fr}}
+.three h3{font-size:19px;margin:0 0 8px}
+.three p{margin:0;color:var(--muted);font-size:16px}
+.three .k{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--waste);margin-bottom:10px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;font-size:13px;line-height:1.6;overflow-x:auto;margin:0}
+pre .add{color:var(--ok)}
+pre .ctx{color:var(--muted)}
+code{background:var(--code);padding:1px 5px;border-radius:3px;font-size:.88em}
+ul.rules{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+@media (max-width:860px){ul.rules{grid-template-columns:1fr}}
+ul.rules li{padding:14px 0;border-top:1px dashed var(--rule);font-size:16px}
+ul.rules b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:600;margin-bottom:2px}
+ul.rules span{color:var(--muted)}
+.tablewrap{overflow-x:auto;margin-top:28px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--rule);text-align:center}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:15px;vertical-align:bottom}
+thead th small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+td.y{color:var(--ok);font-weight:700}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px;margin-top:20px}
+@media (max-width:860px){.faq{grid-template-columns:1fr}}
+.faq h3{font-size:18px;margin:20px 0 6px}
+.faq p{margin:0;color:var(--muted);font-size:16px}
+footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;margin-top:24px;padding:11px 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;border-radius:6px;font-size:14px}
+.btn:hover{background:var(--ink);color:var(--paper)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#">pare</a>
+    <div class="links"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a></div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>You paid for these CI minutes. <em>Nobody used them.</em></h1>
+      <p class="lede">Pare reads your GitHub Actions run history, prices every job at GitHub's rates, and itemises the waste: which workflow, which runs, how many dollars a month. Then it writes the patch.</p>
+      <div class="cmd">pipx install git+https://github.com/ilachlan627-lgtm/pare &amp;&amp; pare scan your-org/your-repo</div>
+      <p class="under">Free to scan. Runs on your machine. Read-only token. <a href="sample-report.html">See a real report</a></p>
+    </div>
+    <aside class="receipt" aria-label="Itemised result of a real scan of encode/httpx">
+      <h2>PARE</h2>
+      <div class="meta">encode/httpx · 30 days · scanned 5 Dec 2026</div>
+      <hr>
+      <div class="row"><span>Runs read</span><span class="n">89</span></div>
+      <div class="row"><span>Jobs priced one by one</span><span class="n">129</span></div>
+      <div class="row total"><span>CI spend / month</span><span class="n">$2.41</span></div>
+      <hr>
+      <div class="row"><span>Job hung 2h55m, no timeout</span><span class="n">$0.98</span></div>
+      <div class="row sub"><span>4 sibling jobs finished in &lt;1 min</span><span class="n"></span></div>
+      <div class="row"><span>Runs replaced by a newer commit</span><span class="n">$0.03</span></div>
+      <hr>
+      <div class="row total waste"><span>MEASURED WASTE</span><span class="n">$1.01 · 42%</span></div>
+      <div class="row"><span>Fixable by patch</span><span class="n">2 of 2</span></div>
+      <p class="fine">A real scan of a small public project, at private-repository list prices. A small bill; the same two patterns scale with yours, and a macOS runner bills ten times the Linux rate.</p>
+    </aside>
+  </header>
+
+  <section id="how">
+    <p class="eyebrow">How it works</p>
+    <h2 class="big">Measured from your run history, not guessed from your YAML.</h2>
+    <p class="lede">Linters tell you a workflow <i>could</i> waste money. Pare tells you how much it did, and links every line to the runs that prove it.</p>
+    <div class="three">
+      <div><div class="k">01 · scan</div><h3>Price what actually ran</h3><p>Every run in the last 30 days is read from the GitHub API. A sample per workflow is priced job by job, each rounded up to a whole minute at its runner's rate, the way GitHub bills.</p></div>
+      <div><div class="k">02 · fix</div><h3>Patch it without a rewrite</h3><p>Pare inserts the missing lines and touches nothing else: your comments, quoting and layout stay. Each patch is checked to change only the keys it declared, or it is thrown away.</p></div>
+      <div><div class="k">03 · guard</div><h3>Keep it fixed</h3><p>Waste returns one pull request at a time. The guard fails the PR that removes a timeout or adds a second trigger, with the fix in the annotation.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <p class="eyebrow">The patch</p>
+        <h2 class="big">Five added lines. Zero reformatting.</h2>
+        <p class="lede">This is the patch Pare wrote for the scan above. The timeout was learned from history: twice the slowest successful job, never under ten minutes, so it cannot cut a run that would have passed.</p>
+        <p class="lede">Fixes that change behaviour you should think about are held back until you ask for them. Release jobs are never told to restore a cache.</p>
+      </div>
+<pre><span class="ctx">   pull_request:
+     branches: ["master", "version-*"]
+</span>
+<span class="add">+concurrency:
++  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
++  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
++</span>
+<span class="ctx"> jobs:
+   tests:
+     name: "Python ${{ matrix.python-version }}"
+     runs-on: "ubuntu-latest"</span>
+<span class="add">+    timeout-minutes: 10</span></pre>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">What it finds</p>
+    <h2 class="big">Three kinds of finding, never blurred.</h2>
+    <p class="lede"><b>Measured</b> waste happened and is in your history. <b>Estimates</b> name their one assumption. <b>Hygiene</b> gets no invented dollars.</p>
+    <ul class="rules">
+      <li><b>superseded-runs</b><span>Old runs keep billing after a newer commit replaces them.</span></li>
+      <li><b>duplicate-runs</b><span>One commit built twice, for <code>push</code> and for <code>pull_request</code>.</span></li>
+      <li><b>missing-timeout</b><span>Hung jobs billing toward GitHub's six-hour limit.</span></li>
+      <li><b>uncached-dependencies</b><span>Installs from scratch on every run, counted only where a cache would cross a billed minute.</span></li>
+      <li><b>expensive-os-on-prs</b><span>macOS and Windows matrix legs on every pull request commit.</span></li>
+      <li><b>rerun-tax</b><span>Minutes spent clicking “Re-run” on flaky workflows.</span></li>
+      <li><b>stale-scheduled-runs</b><span>Scheduled CI re-testing a commit that has not changed.</span></li>
+      <li><b>artifact-retention</b><span>Build artifacts held in billed storage for 90 days.</span></li>
+    </ul>
+  </section>
+
+  <section id="pricing">
+    <p class="eyebrow">Pricing</p>
+    <h2 class="big">The scan is free. Pay when it has shown you the number.</h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>Free<small>$0</small></th><th>Team<small>$99 / month</small></th><th>Business<small>$499 / month</small></th></tr></thead>
+      <tbody>
+        <tr><td>Scan, lint, HTML / JSON / Markdown reports</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Fix preview</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Apply fixes and PR guard, public repositories</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Apply fixes and PR guard, private repositories</td><td></td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Private repositories</td><td></td><td>25</td><td>unlimited</td></tr>
+        <tr><td>Org-wide scan, every repo ranked by waste</td><td></td><td></td><td class="y">✓</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="under">A licence is a signed key checked offline. No licence server, no telemetry, nothing in your CI that goes down when we do.</p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Questions</p>
+    <div class="faq">
+      <div><h3>Does my code leave my machine?</h3><p>No. Pare runs locally or in your own runner and talks only to the GitHub API. There is no Pare server.</p></div>
+      <div><h3>What access does it need?</h3><p>A token that can read Actions and repository contents. Pare never writes to GitHub; patches are files you review and commit.</p></div>
+      <div><h3>How accurate are the dollars?</h3><p>They are GitHub's list prices applied to your real job durations. Pare does not know your discount or your plan's included minutes, so read them as list-price exposure, not an invoice.</p></div>
+      <div><h3>My repo is public. Is any of this real money?</h3><p>Standard runners are free for public repositories, so Pare shows what the usage would cost in a private one, and says so. The wasted time is real either way.</p></div>
+      <div><h3>What about self-hosted runners?</h3><p>Their minutes are counted and priced at $0 until you give Pare a rate for them.</p></div>
+      <div><h3>Will a fix break my pipeline?</h3><p>Automatic fixes only add cancellation for superseded pull request runs, timeouts above anything a successful run has needed, and caches where the lockfile is confirmed. Everything else waits for your say-so.</p></div>
+    </div>
+    <a class="btn" href="https://github.com/ilachlan627-lgtm/pare">Get Pare on GitHub →</a>
+  </section>
+
+  <footer><span>Pare · prices as published by GitHub on 5 Dec 2026</span><span>Not affiliated with GitHub.</span></footer>
+</div>
+</body>
+</html>

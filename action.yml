@@ -1,0 +1,55 @@
+name: Pare CI cost audit
+description: Price your GitHub Actions usage from real run history, find the wasted minutes, and stop new waste at review time.
+author: Pare
+branding:
+  icon: scissors
+  color: blue
+
+inputs:
+  command:
+    description: "`scan` prices the repository and reports waste. `guard` checks a pull request for new waste (Pro; free on public repos)."
+    default: scan
+  github-token:
+    description: Token used to read workflow runs. Needs `actions: read` and `contents: read`.
+    default: ${{ github.token }}
+  license:
+    description: Pare licence key. Not needed for scans, or for anything on public repositories.
+    default: ""
+  days:
+    description: How many days of run history to read.
+    default: "30"
+  fail-over:
+    description: Fail the job when measured waste is above this many dollars a month.
+    default: ""
+  base:
+    description: Git ref `guard` compares against. Defaults to the pull request's base branch.
+    default: ""
+  args:
+    description: Extra arguments passed to pare.
+    default: ""
+
+outputs:
+  monthly-spend:
+    description: CI spend per month at list price (scan).
+    value: ${{ steps.pare.outputs.monthly-spend }}
+  measured-waste:
+    description: Measured waste per month at list price (scan).
+    value: ${{ steps.pare.outputs.measured-waste }}
+  findings:
+    description: Number of findings (scan).
+    value: ${{ steps.pare.outputs.findings }}
+
+runs:
+  using: composite
+  steps:
+    - id: pare
+      shell: bash
+      env:
+        PARE_INPUT_COMMAND: ${{ inputs.command }}
+        PARE_INPUT_TOKEN: ${{ inputs.github-token }}
+        PARE_INPUT_LICENSE: ${{ inputs.license }}
+        PARE_INPUT_DAYS: ${{ inputs.days }}
+        PARE_INPUT_FAIL_OVER: ${{ inputs.fail-over }}
+        PARE_INPUT_BASE: ${{ inputs.base }}
+        PARE_INPUT_ARGS: ${{ inputs.args }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action.sh"

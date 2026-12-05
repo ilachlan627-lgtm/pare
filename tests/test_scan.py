@@ -1,0 +1,279 @@
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from pare import cli
+from pare.report import render_html, render_markdown, render_terminal
+from pare.scan import Options, lint, scan
+
+from .helpers import CI_YML, CLEAN_YML, NOW, FakeGitHub, make_run, scenario
+
+CI = ".github/workflows/ci.yml"
+
+
+def run_cli(*argv, gh=None):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        if gh is not None:
+            with mock.patch.object(cli, "_client", return_value=gh):
+                code = cli.main(list(argv))
+        else:
+            code = cli.main(list(argv))
+    return code, out.getvalue(), err.getvalue()
+
+
+class EndToEnd(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.report = scan("acme/shop", scenario(), Options(now=NOW))
+        cls.by_rule = {f.rule: f for f in cls.report.findings}
+
+    def test_spend_is_the_sum_of_billed_job_minutes(self):
+        # 15 ordinary runs: 5 Linux min + 9 macOS min. One hung run: 5 Linux min + 180 macOS min.
+        expected = 15 * (5 * 0.006 + 9 * 0.062) + (5 * 0.006 + 180 * 0.062)
+        self.assertAlmostEqual(self.report.monthly_usd, expected, places=2)
+        self.assertAlmostEqual(self.report.monthly_minutes, 15 * 14 + 185, places=0)
+        self.assertEqual(self.report.coverage["sampled_runs"], 16)
+        self.assertFalse(self.report.public)
+
+    def test_duplicate_build_is_priced_exactly(self):
+        f = self.by_rule["duplicate-runs"]
+        self.assertEqual(f.kind, "measured")
+        self.assertAlmostEqual(f.monthly_usd, 5 * 0.006 + 9 * 0.062, places=3)
+        self.assertEqual(f.evidence, ["https://github.com/acme/shop/actions/runs/200"])
+
+    def test_superseded_run_is_priced_from_the_overlap(self):
+        f = self.by_rule["superseded-runs"]
+        self.assertEqual(f.kind, "measured")
+        rate = self.report.history.rate(CI)[0]
+        self.assertAlmostEqual(f.monthly_usd, 480 * rate, places=4)          # replaced 2 min into a 10 min run
+        self.assertIn("/runs/100", f.evidence[0])
+
+    def test_hung_job_is_measured_against_the_learned_timeout(self):
+        f = self.by_rule["missing-timeout"]
+        self.assertEqual(f.data["timeouts"]["test"]["minutes"], 30)          # 3x the 9 min p95, up to the next 5
+        self.assertEqual(f.fix, "auto")
+        self.assertAlmostEqual(f.monthly_usd, (180 - 30) * 0.062, places=2)  # macOS minutes past the limit
+        self.assertIn("/runs/300", f.evidence[0])
+
+    def test_estimates_state_their_inputs(self):
+        cache = self.by_rule["uncached-dependencies"]
+        self.assertEqual(cache.kind, "estimate")
+        # A 120s install halved saves 60s: every job drops exactly one billed minute (2 jobs x 16 runs).
+        self.assertAlmostEqual(cache.monthly_minutes, 32.0, places=1)
+        self.assertAlmostEqual(cache.monthly_usd, 16 * 0.006 + 16 * 0.062, places=3)
+        self.assertIn("averages 120s", cache.detail)
+        self.assertNotIn("rerun-tax", self.by_rule)                          # one cheap re-run is noise, not a finding
+        self.assertEqual(self.by_rule["expensive-os-on-prs"].kind, "estimate")
+
+    def test_totals_never_exceed_spend(self):
+        r = self.report
+        self.assertAlmostEqual(r.measured_usd, sum(self.by_rule[k].monthly_usd for k in
+                                                   ("duplicate-runs", "superseded-runs", "missing-timeout")), places=4)
+        self.assertLessEqual(r.measured_usd + r.estimated_usd, r.monthly_usd + 1e-9)
+
+    def test_findings_are_ordered_measured_first_then_by_dollars(self):
+        kinds = [f.kind for f in self.report.findings]
+        self.assertEqual(kinds, sorted(kinds, key=["measured", "estimate", "hygiene"].index))
+        measured = [f.monthly_usd for f in self.report.findings if f.kind == "measured"]
+        self.assertEqual(measured, sorted(measured, reverse=True))
+
+    def test_reports_render(self):
+        d = self.report.to_dict()
+        json.dumps(d)
+        self.assertEqual(d["savings"]["auto_fixable"], 3)
+        text = render_terminal(self.report)
+        self.assertIn("Measured waste", text)
+        self.assertNotIn("\033[", text)
+        self.assertIn("\033[", render_terminal(self.report, color=True))
+        md = render_markdown(self.report)
+        self.assertIn("| Measured waste |", md)
+        html = render_html(self.report)
+        self.assertIn("<title>Pare report · acme/shop</title>", html)
+        self.assertNotIn("<script", html)
+        self.assertEqual(html.count("<details"), len(self.report.findings))
+
+
+class EdgeCases(unittest.TestCase):
+    def test_cache_saving_that_never_crosses_a_billed_minute_is_not_priced(self):
+        from .helpers import make_job, DAY
+        runs, jobs = [], {}
+        for i in range(6):
+            r = make_run(i + 1, branch=f"b{i}", start=NOW - (3 + i) * DAY, wall=45)
+            runs.append(r)
+            jobs[r["id"]] = [make_job("test (ubuntu-latest)", "ubuntu-latest", NOW - (3 + i) * DAY, 45,
+                                      steps=[("Install", 20)])]
+        report = scan("acme/shop", FakeGitHub(runs=runs, jobs=jobs), Options(now=NOW))
+        cache = {f.rule: f for f in report.findings}["uncached-dependencies"]
+        self.assertEqual((cache.kind, cache.monthly_usd), ("hygiene", None))      # 45s -> 35s still bills 1 minute
+        self.assertIn("billed-minute boundary", cache.detail)
+
+    def test_public_repo_is_labelled(self):
+        gh = scenario()
+        gh.private = False
+        report = scan("acme/shop", gh, Options(now=NOW))
+        self.assertTrue(any("Public repository" in n for n in report.notes))
+        self.assertIn("list price", render_terminal(report))
+
+    def test_repo_without_actions(self):
+        report = scan("acme/shop", FakeGitHub(workflows={}), Options(now=NOW))
+        self.assertEqual((report.findings, report.monthly_usd), ([], 0))
+        self.assertIn("No workflow files found", render_terminal(report))
+        render_html(report)
+
+    def test_no_sample_budget_still_prices_from_wall_time(self):
+        gh = scenario()
+        report = scan("acme/shop", gh, Options(now=NOW, sample=0))
+        self.assertEqual(report.coverage["sampled_runs"], 0)
+        self.assertGreater(report.monthly_usd, 0)
+        self.assertTrue(any("low confidence" in n for n in report.notes))
+        self.assertEqual({f.rule: f for f in report.findings}["duplicate-runs"].kind, "measured")
+
+    def test_run_cap_shortens_the_window(self):
+        gh = scenario()
+        report = scan("acme/shop", gh, Options(now=NOW, max_runs=5))
+        self.assertTrue(report.coverage["truncated"])
+        self.assertTrue(any("capped" in n for n in report.notes))
+
+    def test_untrusted_names_are_escaped_in_html(self):
+        evil = CI_YML.replace("name: CI", "name: '<script>alert(1)</script>'")
+        gh = FakeGitHub(workflows={CI: evil}, runs=[make_run(1, name="<img src=x onerror=1>")])
+        html = render_html(scan("acme/shop", gh, Options(now=NOW)))
+        self.assertNotIn("<script>alert", html)
+        self.assertNotIn("<img src=x", html)
+
+    def test_broken_workflow_is_reported_not_fatal(self):
+        gh = FakeGitHub(workflows={CI: CI_YML, ".github/workflows/bad.yml": "on: [push\n"})
+        report = scan("acme/shop", gh, Options(now=NOW))
+        self.assertEqual(len(report.errors), 1)
+        self.assertEqual(len(report.workflows), 1)
+
+    def test_third_party_runners_are_counted_not_priced(self):
+        from .helpers import make_job, DAY
+        run = make_run(1)
+        gh = FakeGitHub(runs=[run], jobs={1: [dict(make_job("test", "blacksmith-4vcpu-ubuntu-2204", NOW - 5 * DAY, 600),
+                                                    runner_group_name="Default")]})
+        report = scan("acme/shop", gh, Options(now=NOW))
+        self.assertEqual(report.monthly_usd, 0)
+        self.assertTrue(any("third-party" in n for n in report.notes))
+        priced = scan("acme/shop", gh, Options(now=NOW, rates={"third-party": 0.004, "linux": 0.006}))
+        self.assertAlmostEqual(priced.monthly_usd, 10 * 0.004)
+
+
+class OrgScan(unittest.TestCase):
+    def test_active_repos_are_scanned_and_ranked(self):
+        import time
+        from pare.pro.org import scan_org
+        from .helpers import iso
+        gh = scenario()
+        recent, old = iso(time.time() - 86400), iso(time.time() - 400 * 86400)
+        gh.repos = [
+            {"full_name": "acme/shop", "pushed_at": recent},
+            {"full_name": "acme/archived", "pushed_at": recent, "archived": True},
+            {"full_name": "acme/dormant", "pushed_at": old},
+        ]
+        result = scan_org("acme", gh, Options(now=NOW))
+        self.assertEqual([r.repo for r in result.reports], ["acme/shop"])
+        self.assertAlmostEqual(result.measured_usd, result.reports[0].measured_usd)
+        self.assertIn("acme/shop", result.text())
+        self.assertIn("| acme/shop |", result.markdown())
+        json.dumps(result.to_dict())
+
+    def test_org_command_needs_a_business_licence(self):
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": tempfile.mkdtemp()}):
+            os.environ.pop("PARE_LICENSE", None)
+            code, _, err = run_cli("org", "acme")
+        self.assertEqual(code, 3)
+        self.assertIn("Pare Pro", err)
+
+
+class CommandLine(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / ".github" / "workflows").mkdir(parents=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, name, text):
+        (self.root / ".github" / "workflows" / name).write_text(text)
+
+    def test_lint_exit_codes(self):
+        self.write("clean.yml", CLEAN_YML)
+        self.assertEqual(run_cli("lint", str(self.root), "--strict")[0], 0)
+        self.write("ci.yml", CI_YML)
+        code, out, _ = run_cli("lint", str(self.root))
+        self.assertEqual(code, 0)
+        self.assertIn("Findings (6)", out)
+        self.assertEqual(run_cli("lint", str(self.root), "--strict")[0], 1)
+        self.write("bad.yml", "on: [")
+        self.assertEqual(run_cli("lint", str(self.root))[0], 2)
+        self.assertEqual(run_cli("lint", str(self.root / "missing"))[0], 2)
+
+    def test_lint_single_file_and_json(self):
+        self.write("ci.yml", CI_YML)
+        code, out, _ = run_cli("lint", str(self.root / ".github" / "workflows" / "ci.yml"), "-f", "json")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(json.loads(out)["findings"]), 6)
+
+    def test_scan_formats_and_budget_gate(self):
+        code, out, _ = run_cli("scan", "acme/shop", "--now", str(NOW), "-f", "json", "-q", gh=scenario())
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["repo"], "acme/shop")
+        target = self.root / "report.html"
+        code, out, _ = run_cli("scan", "acme/shop", "--now", str(NOW), "-q", "--html", str(target), gh=scenario())
+        self.assertEqual(code, 0)
+        self.assertIn("Spend by workflow", out)
+        self.assertTrue(target.read_text().startswith("<!doctype html>"))
+        code, _, err = run_cli("scan", "acme/shop", "--now", str(NOW), "-q", "--fail-over", "5", gh=scenario())
+        self.assertEqual(code, 1)
+        self.assertIn("over the $5.00 budget", err)
+        self.assertEqual(run_cli("scan", "acme/shop", "--now", str(NOW), "-q", "--fail-over", "500", gh=scenario())[0], 0)
+
+    def test_scan_local_folder_without_remote_explains(self):
+        code, _, err = run_cli("scan", str(self.root))
+        self.assertEqual(code, 2)
+        self.assertIn("pare lint", err)
+
+    def test_fix_preview_is_free_and_write_is_gated(self):
+        self.write("ci.yml", CI_YML)
+        env = {"XDG_CONFIG_HOME": self.tmp.name, "NO_COLOR": "1"}
+        with mock.patch.dict(os.environ, env):
+            os.environ.pop("PARE_LICENSE", None)
+            code, out, err = run_cli("fix", str(self.root), "--no-history")
+            self.assertEqual(code, 0)
+            self.assertIn("+concurrency:", out)
+            self.assertIn("Preview only", err)
+            code, _, err = run_cli("fix", str(self.root), "--no-history", "--write")
+            self.assertEqual(code, 3)
+            self.assertIn("Pare Pro", err)
+        self.assertEqual((self.root / ".github" / "workflows" / "ci.yml").read_text(), CI_YML)
+
+    def test_fix_write_with_a_licence(self):
+        from pare.pro import ed25519, license as lic_mod
+        secret = bytes(range(32))
+        key = lic_mod.issue(secret, customer="Acme", plan="team", expires="2999-01-01", key_id="k")
+        self.write("ci.yml", CI_YML)
+        with mock.patch.object(lic_mod, "PUBLIC_KEY", ed25519.public_key(secret)), \
+                mock.patch.dict(os.environ, {"PARE_LICENSE": key, "NO_COLOR": "1"}):
+            code, _, err = run_cli("fix", str(self.root), "--no-history", "--write", "--include-review")
+        self.assertEqual(code, 0, err)
+        patched = (self.root / ".github" / "workflows" / "ci.yml").read_text()
+        self.assertIn("timeout-minutes: 60", patched)
+        self.assertEqual(len(lint(self.root).findings), 1)
+
+    def test_rules_and_version(self):
+        code, out, _ = run_cli("rules")
+        self.assertIn("superseded-runs", out)
+        with self.assertRaises(SystemExit):
+            run_cli("--version")
+
+
+if __name__ == "__main__":
+    unittest.main()

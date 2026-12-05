@@ -1,0 +1,300 @@
+"""Auto-fix: patch workflow files without reformatting them.
+
+Fixes are plain line insertions placed from the parser's source positions, so
+comments, quoting and layout stay exactly as the author wrote them. Every patch
+is then verified: the result must parse, and its parsed content may differ from
+the original only at the keys the fix declared. A patch that fails that check
+is dropped, never written.
+"""
+
+from __future__ import annotations
+
+import difflib
+from dataclasses import dataclass, field
+from typing import Any
+
+from ..rules import Context, Finding, run_rules
+from ..workflow import PR_EVENTS, Map, Seq, Workflow, WorkflowError, load_workflow, parse_yaml
+
+Path = tuple
+
+
+@dataclass
+class Patch:
+    start: int                 # 0-based line index; lines[start:end] are replaced
+    end: int
+    lines: list[str]
+    allowed: list[Path]        # parsed-content paths this patch may change
+
+
+@dataclass
+class Applied:
+    finding: Finding
+    summary: str
+
+
+@dataclass
+class FileResult:
+    path: str
+    before: str
+    after: str
+    applied: list[Applied] = field(default_factory=list)
+    skipped: list[tuple[Finding, str]] = field(default_factory=list)
+
+    @property
+    def changed(self) -> bool:
+        return self.before != self.after
+
+    def diff(self) -> str:
+        return "".join(difflib.unified_diff(
+            self.before.splitlines(keepends=True), self.after.splitlines(keepends=True),
+            fromfile=f"a/{self.path}", tofile=f"b/{self.path}"))
+
+
+# ---------------------------------------------------------------------------
+# verification
+# ---------------------------------------------------------------------------
+def _normalise(data: Any) -> Any:
+    """Plain structures, with `on` in mapping form so list->map rewrites compare cleanly."""
+    def plain(x):
+        if isinstance(x, dict):
+            return {k: plain(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [plain(v) for v in x]
+        return x
+    out = plain(data)
+    if isinstance(out, dict) and "on" in out:
+        on = out["on"]
+        if isinstance(on, str):
+            on = {on: {}}
+        elif isinstance(on, list):
+            on = {str(e): {} for e in on}
+        elif isinstance(on, dict):
+            on = {k: ({} if v is None else v) for k, v in on.items()}
+        out["on"] = on
+    return out
+
+
+def _diff(a: Any, b: Any, path: Path = ()) -> list[Path]:
+    if isinstance(a, dict) and isinstance(b, dict):
+        out: list[Path] = []
+        for k in list(a.keys()) + [k for k in b if k not in a]:
+            if k not in a:
+                out += _diff({} if isinstance(b[k], dict) else _Missing, b[k], path + (k,))
+            elif k not in b:
+                out.append(path + (k,))
+            else:
+                out += _diff(a[k], b[k], path + (k,))
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        out = []
+        for i, (x, y) in enumerate(zip(a, b)):
+            out += _diff(x, y, path + (i,))
+        return out
+    return [] if a == b and type(a) is type(b) else [path]
+
+
+class _Missing:
+    pass
+
+
+def verify(before: str, after: str, allowed: list[Path]) -> str | None:
+    """None when `after` differs from `before` only at allowed paths; else the reason."""
+    try:
+        old, new = _normalise(parse_yaml(before)), _normalise(parse_yaml(after))
+    except WorkflowError as exc:
+        return f"patched file does not parse ({exc})"
+    changes = _diff(old, new)
+    if not changes:
+        return "patch changed nothing"
+    for change in changes:
+        if not any(change[: len(a)] == a for a in allowed):
+            return "patch would change " + ".".join(str(p) for p in change)
+    return None
+
+
+# ---------------------------------------------------------------------------
+# patch builders
+# ---------------------------------------------------------------------------
+def _indent(col: int) -> str:
+    return " " * col
+
+
+def _one_line_value(m: Map, key: str) -> bool:
+    kl, _ = m.key_pos[key]
+    sl, _sc, el, _ec = m.val_pos[key]
+    return kl == sl == el and not isinstance(m[key], (dict, list))
+
+
+def _newline(text: str) -> str:
+    return "\r\n" if "\r\n" in text else "\n"
+
+
+def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
+    if wf.concurrency is not None:
+        return "workflow already has a `concurrency` block; edit it by hand"
+    jobs_line = wf.raw.key_line("jobs")
+    if jobs_line is None or wf.raw.flow:
+        return "no top-level block `jobs:` key"
+    lines = wf.lines
+    at = jobs_line
+    while at > 0 and lines[at - 1].lstrip().startswith("#"):
+        at -= 1  # keep comments attached to `jobs:`
+    pr_events = [e for e in PR_EVENTS if e in wf.triggers]
+    push = wf.triggers.get("push") if "push" in wf.triggers else False
+    branch_pushes = push is not False and not (isinstance(push, dict) and ("branches" in push or "branches-ignore" in push))
+    if branch_pushes or not pr_events:
+        cond = f"github.ref != 'refs/heads/{ctx.default_branch}'"
+        if "pull_request_target" in pr_events:
+            cond += " || github.event_name == 'pull_request_target'"
+    else:
+        cond = " || ".join(f"github.event_name == '{e}'" for e in pr_events)
+    block = [
+        "concurrency:",
+        "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}",
+        f"  cancel-in-progress: ${{{{ {cond} }}}}",
+        "",
+    ]
+    return Patch(at, at, block, [("concurrency",)])
+
+
+def patch_duplicates(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
+    branch = f.data.get("branch") or ctx.default_branch
+    on = wf.raw.get("on")
+    key_line, key_col = wf.raw.key_pos["on"]
+    lines = wf.lines
+    allowed = [("on", "push", "branches")]
+    if isinstance(on, Seq) or isinstance(on, str):
+        events = [on] if isinstance(on, str) else list(on)
+        if not all(isinstance(e, str) for e in events):
+            return "`on` list has non-string entries"
+        last = wf.raw.val_pos["on"][2] if (isinstance(on, str) or on.flow) else max(l for l, _ in on.item_pos)
+        if any("#" in lines[i] for i in range(key_line, last + 1)):
+            return "`on` has inline comments; edit it by hand"
+        ind = _indent(key_col)
+        new = [f"{ind}on:"]
+        for e in events:
+            new.append(f"{ind}  {e}:")
+            if e == "push":
+                new.append(f"{ind}    branches: [{branch}]")
+        return Patch(key_line, last + 1, new, allowed)
+    if isinstance(on, Map) and not on.flow:
+        push = on.get("push")
+        p_line, p_col = on.key_pos["push"]
+        if push is None:
+            if lines[p_line].split("#")[0].rstrip().endswith("push:"):
+                return Patch(p_line + 1, p_line + 1, [f"{_indent(p_col + 2)}branches: [{branch}]"], allowed)
+            return "`push:` has an inline value; edit it by hand"
+        if isinstance(push, Map) and not push.flow and push:
+            first = min(push.key_pos.values())
+            return Patch(first[0], first[0], [f"{_indent(first[1])}branches: [{branch}]"], allowed)
+    return "`on` is written in a form Pare does not rewrite"
+
+
+def patch_timeouts(wf: Workflow, f: Finding, ctx: Context) -> list[Patch] | str:
+    patches: list[Patch] = []
+    for job in wf.jobs:
+        t = f.data.get("timeouts", {}).get(job.id)
+        if not t or job.timeout is not None or job.raw.flow:
+            continue
+        m = job.raw
+        if "runs-on" in m.key_pos and _one_line_value(m, "runs-on"):
+            line, col = m.key_pos["runs-on"]
+            at = line + 1
+        elif "steps" in m.key_pos:
+            at, col = m.key_pos["steps"]
+        else:
+            continue
+        patches.append(Patch(at, at, [f"{_indent(col)}timeout-minutes: {int(t['minutes'])}"],
+                             [("jobs", job.id, "timeout-minutes")]))
+    return patches or "no job could be patched safely"
+
+
+def _patch_step_input(wf: Workflow, job_id: str, step_index: int, key: str, value: Any) -> Patch | str:
+    job = next((j for j in wf.jobs if j.id == job_id), None)
+    step = next((s for s in job.steps if s.index == step_index), None) if job else None
+    if not step or step.raw.flow:
+        return "step not found or written inline"
+    m = step.raw
+    allowed = [("jobs", job_id, "steps", step_index, "with", key)]
+    w = m.get("with")
+    if isinstance(w, Map) and w and not w.flow:
+        first = min(w.key_pos.values())
+        return Patch(first[0], first[0], [f"{_indent(first[1])}{key}: {value}"], allowed)
+    if w is None and "with" not in m and "uses" in m.key_pos and _one_line_value(m, "uses"):
+        line, col = m.key_pos["uses"]
+        return Patch(line + 1, line + 1, [f"{_indent(col)}with:", f"{_indent(col + 2)}{key}: {value}"], allowed)
+    return "step layout is unusual; edit it by hand"
+
+
+def patch_cache(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
+    return _patch_step_input(wf, f.job or "", f.data["step"], f.data["input"], f.data["manager"])
+
+
+def patch_retention(wf: Workflow, f: Finding, ctx: Context) -> list[Patch] | str:
+    out = []
+    for job_id, idx in f.data.get("steps", []):
+        p = _patch_step_input(wf, job_id, idx, "retention-days", f.data.get("days", 7))
+        if isinstance(p, Patch):
+            out.append(p)
+    return out or "no upload-artifact step could be patched safely"
+
+
+BUILDERS = {
+    "superseded-runs": (patch_concurrency, "cancel superseded runs"),
+    "duplicate-runs": (patch_duplicates, "stop building pull request commits twice"),
+    "missing-timeout": (patch_timeouts, "add job timeouts"),
+    "uncached-dependencies": (patch_cache, "cache dependencies"),
+    "artifact-retention": (patch_retention, "shorten artifact retention"),
+}
+
+
+def _apply(text: str, patches: list[Patch]) -> str:
+    nl = _newline(text)
+    trailing = text.endswith(("\n", "\r\n"))
+    lines = text.splitlines()
+    for p in sorted(patches, key=lambda p: p.start, reverse=True):
+        lines[p.start:p.end] = p.lines
+    return nl.join(lines) + (nl if trailing else "")
+
+
+def fix_workflow(path: str, text: str, ctx: Context, include_review: bool = False,
+                 only: set[str] | None = None) -> FileResult:
+    """Apply every eligible fix to one workflow, one verified patch at a time."""
+    result = FileResult(path, text, text)
+    levels = {"auto", "review"} if include_review else {"auto"}
+    tried: set[tuple] = set()
+    for _ in range(40):
+        try:
+            wf = load_workflow(path, result.after)
+        except WorkflowError:
+            break
+        pending = [f for f in run_rules([wf], ctx) if f.rule in BUILDERS and f.key not in tried
+                   and (only is None or f.rule in only)]
+        if not pending:
+            break
+        f = pending[0]
+        tried.add(f.key)
+        if f.fix not in levels:
+            if f.fix == "review":
+                result.skipped.append((f, "needs review; re-run with --include-review"))
+            continue
+        builder, summary = BUILDERS[f.rule]
+        built = builder(wf, f, ctx)
+        if isinstance(built, str):
+            result.skipped.append((f, built))
+            continue
+        patches = built if isinstance(built, list) else [built]
+        candidate = _apply(result.after, patches)
+        problem = verify(result.after, candidate, [a for p in patches for a in p.allowed])
+        if problem:
+            result.skipped.append((f, f"not applied: {problem}"))
+            continue
+        result.after = candidate
+        result.applied.append(Applied(f, summary))
+    return result
+
+
+def fix_all(workflows: list[Workflow], ctx: Context, include_review: bool = False,
+            only: set[str] | None = None) -> list[FileResult]:
+    return [fix_workflow(w.path, w.text, ctx, include_review, only) for w in workflows]
