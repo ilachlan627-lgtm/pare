@@ -52,7 +52,7 @@ class EndToEnd(unittest.TestCase):
         f = self.by_rule["superseded-runs"]
         self.assertEqual(f.kind, "measured")
         rate = self.report.history.rate(CI)[0]
-        self.assertAlmostEqual(f.monthly_usd, 480 * rate, places=4)          # replaced 2 min into a 10 min run
+        self.assertAlmostEqual(f.monthly_usd, 420 * rate, places=4)          # replaced 2 min in; its last job ended at 9 min
         self.assertIn("/runs/100", f.evidence[0])
 
     def test_hung_job_is_measured_against_the_learned_timeout(self):
