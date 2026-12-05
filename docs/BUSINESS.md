@@ -5,7 +5,7 @@ Written 5 December 2026. Numbers marked *assumption* have not been tested with c
 ## What is true today
 
 - The product works. `pare scan` has priced real public repositories end to end from the GitHub API. Two measured findings have been checked by hand against raw API data: a job in encode/httpx that hung for 2 h 55 min (correct), and superseded wheel builds in psf/black, where the check exposed two bugs that inflated the figure about twenty-fold on busy repositories. Both are fixed; the corrected figure ($11.75/month from a 600-run sample) is within a few dollars of the job-level truth.
-- 103 automated tests pass on Python 3.9 and 3.14, covering the cost model, every rule, the patcher, licence keys and their renewal, the org scan and the CLI. 20 more cover the licence server.
+- 104 automated tests pass on Python 3.9 and 3.14, covering the cost model, every rule, the patcher, licence keys and their renewal, the org scan and the CLI. 20 more cover the licence server.
 - It has no users, no revenue and no listing anywhere. Nothing here is evidence that anyone will pay.
 
 ## Who pays, and why

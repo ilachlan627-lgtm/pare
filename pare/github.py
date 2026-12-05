@@ -58,7 +58,8 @@ def find_token() -> str | None:
     return None
 
 
-def _ssl_context() -> ssl.SSLContext:
+def ssl_context() -> ssl.SSLContext:
+    """A verifying TLS context that also works on Pythons with no CA bundle configured."""
     ctx = ssl.create_default_context()
     if ctx.cert_store_stats().get("x509_ca", 0) == 0:
         # python.org builds on macOS ship without a CA bundle until the user
@@ -134,7 +135,7 @@ class GitHub:
         if self.token and url.startswith(self.api):
             headers["Authorization"] = f"Bearer {self.token}"
         if self._ctx is None:
-            self._ctx = _ssl_context()
+            self._ctx = ssl_context()
         last: Exception | None = None
         for attempt in range(3):
             req = urllib.request.Request(url, headers=headers)

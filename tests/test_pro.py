@@ -310,6 +310,25 @@ class RenewalHTTP(unittest.TestCase):
         self.assertEqual((path, body), ("/v1/renew", {"key": "PARE1.old.key"}))
         self.assertTrue(agent.startswith("pare/"))
 
+    def test_uses_the_same_tls_context_as_the_scanner(self):
+        # python.org builds on macOS have no CA bundle until "Install Certificates" is run;
+        # ssl_context() falls back to a system or certifi bundle. Renewal must not skip it.
+        import ssl
+        import urllib.request
+        seen = []
+        real = urllib.request.urlopen
+
+        def spy(req, *args, **kwargs):
+            seen.append(kwargs.get("context"))
+            return real(req, *args, **kwargs)
+
+        urllib.request.urlopen = spy
+        try:
+            self.mod.request_renewal("PARE1.old.key", timeout=5)
+        finally:
+            urllib.request.urlopen = real
+        self.assertIsInstance(seen[0], ssl.SSLContext)
+
     def test_refusal_carries_the_servers_message(self):
         self.reply = (403, b'{"error": "This subscription was canceled.", "code": "inactive"}')
         with self.assertRaises(self.mod.LicenseRefused) as cm:
