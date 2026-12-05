@@ -23,9 +23,16 @@ jobs:
         run: |
           mkdir -p out
           r=psf/black; n=psf_black
-          pare scan "$r" --max-runs 4000 --sample 250 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" -v
+          pare scan "$r" --max-runs 5000 --sample 250 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" -v
+          pare fix "$r" --include-review --max-runs 5000 --sample 250 --cache-dir cache > out/fix.txt 2>&1 || true
           gh api rate_limit --jq .rate || true
           echo "=====TXT"; cat out/$n.txt
+          echo "=====FIX"; cat out/fix.txt
+          echo "=====CHECK"
+          for id in $(python -c "import json;d=json.load(open('out/$n.json'));print(' '.join(u.rsplit('/',1)[1] for f in d['findings'] if f['kind']=='measured' for u in f['evidence']))"); do
+            gh api repos/$r/actions/runs/$id --jq '[.id,.name,.event,.head_branch,.head_sha[0:7],.status,.conclusion,.run_started_at,.updated_at]|@tsv'
+            gh api "repos/$r/actions/runs/$id/jobs?filter=latest&per_page=100" --jq '.jobs[]|["  ",.name,(.labels|join(",")),.conclusion,.started_at,.completed_at]|@tsv'
+          done
           echo "=====JSON"; cat out/$n.json
           echo "=====HTML"; gzip -c out/$n.html | base64 -w0; echo; echo "=====END"
       - uses: actions/upload-artifact@v5

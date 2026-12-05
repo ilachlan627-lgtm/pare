@@ -148,7 +148,13 @@ class FakeGitHub:
         if path.endswith("/repos"):
             yield from getattr(self, "repos", [])
         elif path.endswith("/actions/runs"):
-            yield from self.runs[:limit]
+            runs = self.runs
+            created = (params or {}).get("created", "")
+            if ".." in created:  # a range, as GitHub's search syntax takes it
+                lo, hi = created.split("..")
+                runs = [r for r in runs if lo <= r["created_at"] <= hi]
+            runs = sorted(runs, key=lambda r: r["created_at"], reverse=True)
+            yield from runs[:min(limit, getattr(self, "run_cap", len(runs) or 1))]
         elif path.endswith("/jobs"):
             run_id = int(path.split("/")[-2])
             yield from self.jobs.get(run_id, [])

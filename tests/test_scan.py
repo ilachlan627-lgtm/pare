@@ -141,6 +141,16 @@ class EdgeCases(unittest.TestCase):
         self.assertTrue(report.coverage["truncated"])
         self.assertTrue(any("capped" in n for n in report.notes))
 
+    def test_githubs_listing_cap_is_split_not_mistaken_for_a_quiet_month(self):
+        gh = scenario()
+        full = scan("acme/shop", gh, Options(now=NOW))
+        gh.run_cap = 5  # stands in for GitHub's 1,000-run limit on filtered listings
+        with mock.patch("pare.scan.GITHUB_RUN_CAP", 5):
+            report = scan("acme/shop", gh, Options(now=NOW, max_runs=1000))
+        self.assertEqual(report.coverage["runs"], len(gh.runs))
+        self.assertFalse(report.coverage["truncated"])
+        self.assertAlmostEqual(report.monthly_usd, full.monthly_usd, places=6)
+
     def test_untrusted_names_are_escaped_in_html(self):
         evil = CI_YML.replace("name: CI", "name: '<script>alert(1)</script>'")
         gh = FakeGitHub(workflows={CI: evil}, runs=[make_run(1, name="<img src=x onerror=1>")])
