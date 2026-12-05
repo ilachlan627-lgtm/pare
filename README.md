@@ -5,27 +5,29 @@
 Pare reads your real workflow run history, prices every job at GitHub's rates, and shows the waste as an itemised bill: which workflow, which runs, how many dollars a month. Each line links to the runs that prove it. Most of it can be fixed with a patch Pare writes for you.
 
 ```
-$ pare scan encode/httpx
+$ pare scan psf/black --sample 600
 
-Pare · encode/httpx · last 30 days
+Pare · psf/black · last 30 days
 
-  CI spend          $2.41 / month     401 billed min · list price
-  Measured waste    $1.01 / month     42% of spend
-  Further estimate  $0.15 / month     needs a stated assumption
-  89 runs read, 30 sampled down to job level (129 jobs)
+  CI spend          $806.48 / month              48,989 billed min · list price
+  Measured waste    $21.86 / month               3% of spend
+  Further estimate  $648.66 / month              needs a stated assumption
+  2,839 runs read, 600 sampled down to job level (2956 jobs)
 
-Findings (4)
- 1. MEASURED  Jobs can hang for six hours before GitHub stops them  $0.98/mo  [auto-fix]
-    .github/workflows/test-suite.yml:11  missing-timeout
-    1 sampled job ran far past anything a successful run has needed and billed 165 extra
-    minutes before failing or being cancelled.
-    e.g. https://github.com/encode/httpx/actions/runs/43866586030
+Findings (54)
+ 1. MEASURED  Old runs keep billing after a newer commit is pushed  $11.75/mo  [fix with review]
+    .github/workflows/pypi_upload.yml:3  superseded-runs
+    26 runs in the last 30 days kept running after a newer commit had already started the same
+    workflow on the same branch. Nothing cancels them, so they billed 523 minutes for results nobody
+    used.
+    e.g. https://github.com/psf/black/actions/runs/44622071756
 
- 2. MEASURED  Old runs keep billing after a newer commit is pushed  $0.03/mo  [auto-fix]
+ 2. MEASURED  Every pull request commit is built twice  $9.72/mo  [fix with review]
+    .github/workflows/test.yml:4  duplicate-runs
     ...
 ```
 
-That is real output from a real public repository, scanned on 5 December 2026. The numbers are small because httpx is a small, quiet project on cheap Linux runners. The pattern is the point: one test job hung for 2 hours 55 minutes while its four siblings finished in under a minute, and 42% of that month's CI minutes went to it. The same hang on a macOS runner costs ten times as much. [See the full report](https://ilachlan627-lgtm.github.io/pare/sample-report.html), or the [overview page](https://ilachlan627-lgtm.github.io/pare/).
+That is real output from a real public repository, scanned on 5 December 2026. Black tests every pull request on Linux, macOS and Windows, so its CI would cost about $800 a month at private-repository list prices. Pare can prove $21.86 of that was thrown away: wheel builds that kept running after a newer commit replaced them, and commits tested twice, once for `push` and once for `pull_request`. The bigger number is an estimate: macOS and Windows legs on pull requests cost up to $384 a month, and how much of that you save depends on how many PR commits you stop testing there. [See the full report](https://ilachlan627-lgtm.github.io/pare/sample-report.html), or the [overview page](https://ilachlan627-lgtm.github.io/pare/).
 
 ## Install
 

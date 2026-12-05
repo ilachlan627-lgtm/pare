@@ -89,21 +89,23 @@ footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);f
       <div class="cmd">pipx install git+https://github.com/ilachlan627-lgtm/pare &amp;&amp; pare scan your-org/your-repo</div>
       <p class="under">Free to scan. Runs on your machine. Read-only token. <a href="sample-report.html">See a real report</a></p>
     </div>
-    <aside class="receipt" aria-label="Itemised result of a real scan of encode/httpx">
+    <aside class="receipt" aria-label="Itemised result of a real scan of psf/black">
       <h2>PARE</h2>
-      <div class="meta">encode/httpx · 30 days · scanned 5 Dec 2026</div>
+      <div class="meta">psf/black · 30 days · scanned 5 Dec 2026</div>
       <hr>
-      <div class="row"><span>Runs read</span><span class="n">89</span></div>
-      <div class="row"><span>Jobs priced one by one</span><span class="n">129</span></div>
-      <div class="row total"><span>CI spend / month</span><span class="n">$2.41</span></div>
+      <div class="row"><span>Runs read</span><span class="n">2,839</span></div>
+      <div class="row"><span>Jobs priced one by one</span><span class="n">2,956</span></div>
+      <div class="row total"><span>CI spend / month</span><span class="n">$806.48</span></div>
       <hr>
-      <div class="row"><span>Job hung 2h55m, no timeout</span><span class="n">$0.98</span></div>
-      <div class="row sub"><span>4 sibling jobs finished in &lt;1 min</span><span class="n"></span></div>
-      <div class="row"><span>Runs replaced by a newer commit</span><span class="n">$0.03</span></div>
+      <div class="row"><span>Wheel builds outlived by a newer push</span><span class="n">$11.75</span></div>
+      <div class="row sub"><span>Linux, macOS, Windows; nothing cancels</span><span class="n"></span></div>
+      <div class="row"><span>Commits tested twice</span><span class="n">$9.72</span></div>
+      <div class="row sub"><span>push and PR, full four-OS matrix</span><span class="n"></span></div>
       <hr>
-      <div class="row total waste"><span>MEASURED WASTE</span><span class="n">$1.01 · 42%</span></div>
+      <div class="row total waste"><span>MEASURED WASTE</span><span class="n">$21.86 · 3%</span></div>
       <div class="row"><span>Fixable by patch</span><span class="n">2 of 2</span></div>
-      <p class="fine">A real scan of a small public project, at private-repository list prices. A small bill; the same two patterns scale with yours, and a macOS runner bills ten times the Linux rate.</p>
+      <div class="row"><span>Est. macOS/Windows on PRs</span><span class="n">≤ $384</span></div>
+      <p class="fine">A real scan of a busy public project, at private-repository list prices. Measured waste is only what run history proves; the macOS and Windows line is a ceiling that depends on how many PR commits you stop testing there.</p>
     </aside>
   </header>
 
@@ -123,21 +125,23 @@ footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);f
       <div>
         <p class="eyebrow">The patch</p>
         <h2 class="big">Five added lines. Zero reformatting.</h2>
-        <p class="lede">This is the patch Pare wrote for the scan above. The timeout was learned from history: twice the slowest successful job, never under ten minutes, so it cannot cut a run that would have passed.</p>
+        <p class="lede">This is part of the patch Pare wrote for the scan above. The timeout was learned from history, so it cannot cut a run that would have passed. Pull requests get cancelled when a newer commit lands; releases and pushes to <code>main</code> never do.</p>
         <p class="lede">Fixes that change behaviour you should think about are held back until you ask for them. Release jobs are never told to restore a cache.</p>
       </div>
-<pre><span class="ctx">   pull_request:
-     branches: ["master", "version-*"]
+<pre><span class="ctx">   PIP_UPLOADED_PRIOR_TO: P2D
+   PROJECT: https://pypi.org/p/black
 </span>
 <span class="add">+concurrency:
 +  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
 +  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 +</span>
 <span class="ctx"> jobs:
-   tests:
-     name: "Python ${{ matrix.python-version }}"
-     runs-on: "ubuntu-latest"</span>
-<span class="add">+    timeout-minutes: 10</span></pre>
+   ...
+   mypyc:
+     name: mypyc wheels ${{ matrix.only }}
+     needs: configure
+     runs-on: ${{ matrix.os }}</span>
+<span class="add">+    timeout-minutes: 25</span></pre>
     </div>
   </section>
 

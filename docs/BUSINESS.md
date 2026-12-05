@@ -4,7 +4,7 @@ Written 5 December 2026. Numbers marked *assumption* have not been tested with c
 
 ## What is true today
 
-- The product works. `pare scan` has priced real public repositories end to end from the GitHub API, and the one measured finding checked by hand against the raw API data (a job in encode/httpx that hung for 2 h 55 min) was correct.
+- The product works. `pare scan` has priced real public repositories end to end from the GitHub API. Two measured findings have been checked by hand against raw API data: a job in encode/httpx that hung for 2 h 55 min (correct), and superseded wheel builds in psf/black, where the check exposed two bugs that inflated the figure about twenty-fold on busy repositories. Both are fixed; the corrected figure ($11.75/month from a 600-run sample) is within a few dollars of the job-level truth.
 - 81 automated tests pass on Python 3.9 and 3.14, covering the cost model, every rule, the patcher, licence keys, the org scan and the CLI.
 - It has no users, no revenue and no listing anywhere. Nothing here is evidence that anyone will pay.
 
@@ -22,7 +22,7 @@ The free scan is the sales pitch. It ends with a dollar figure taken from the cu
 
 ## Why this could be worth paying for
 
-GitHub's list prices on 2026-12-05: Linux $0.006/min, Windows $0.010/min, macOS $0.062/min. A team running 600,000 Linux-equivalent minutes a month spends about $3,600. The rules Pare measures (superseded runs, duplicate push/PR builds, hung jobs) are common in workflows that were never tuned; how common, and how much of the bill they are, is exactly what the free scan measures per customer. *Assumption:* an untuned organisation has 10–25% measured waste. The two real repositories scanned so far do not test this: one showed 42% (a single hung job in a tiny bill), the other 0%.
+GitHub's list prices on 2026-12-05: Linux $0.006/min, Windows $0.010/min, macOS $0.062/min. A team running 600,000 Linux-equivalent minutes a month spends about $3,600. The rules Pare measures (superseded runs, duplicate push/PR builds, hung jobs) are common in workflows that were never tuned; how common, and how much of the bill they are, is exactly what the free scan measures per customer. *Assumption:* an untuned organisation has 10–25% measured waste. The public repositories scanned so far do not support it. encode/httpx showed 42%, all from one hung job in a $2.41 bill. psf/black, the largest at $806/month, showed 3% ($21.86). pypa/pip, python-poetry/poetry, sharkdp/bat and BurntSushi/ripgrep ($87 to $668/month) each showed under $3/month of measured waste. Well-maintained open-source projects may simply be tidier than private company repositories, but until a private repository is scanned the measured-waste pitch is unproven, and the larger numbers Pare finds are estimates (macOS and Windows on every PR: up to $384/month on black).
 
 A customer with $3,600/month of spend and 15% waste saves $540/month for $99. Below roughly $700/month of CI spend the Team plan does not pay for itself, and those teams should stay on the free tier.
 
