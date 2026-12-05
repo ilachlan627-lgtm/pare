@@ -18,6 +18,45 @@ from .workflow import Workflow, WorkflowError, load_workflow
 
 WORKFLOW_DIR = ".github/workflows"
 
+# GitHub returns at most this many runs for a listing filtered by `created`, however many pages are asked for.
+# A busy repository can pass it inside 30 days, so the window is split until each part fits.
+GITHUB_RUN_CAP = 1000
+
+
+def _iso(t: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
+def list_runs(gh: GitHub, owner: str, name: str, since: float, since_s: str, now: float,
+              limit: int) -> tuple[list[dict], bool]:
+    """Every run created since `since`, newest first, up to `limit`. Returns (runs, truncated)."""
+    path = f"/repos/{owner}/{name}/actions/runs"
+    first = list(gh.paginate(path, {"created": f">={since_s}"}, "workflow_runs", min(limit, GITHUB_RUN_CAP)))
+    if len(first) < GITHUB_RUN_CAP or limit <= GITHUB_RUN_CAP:
+        return first, len(first) >= limit
+
+    found: dict[int, dict] = {}
+    hit_cap = False
+
+    def fetch(lo: int, hi: int) -> None:
+        nonlocal hit_cap
+        if len(found) >= limit:
+            return
+        items = list(gh.paginate(path, {"created": f"{_iso(lo)}..{_iso(hi)}"}, "workflow_runs", GITHUB_RUN_CAP))
+        if len(items) >= GITHUB_RUN_CAP:
+            if hi - lo > 60:
+                mid = (lo + hi) // 2
+                fetch(mid + 1, hi)  # newest half first, so a `limit` cut keeps the most recent runs
+                fetch(lo, mid)
+                return
+            hit_cap = True  # over 1,000 runs in one minute: keep what GitHub gives
+        for item in items:
+            found.setdefault(item["id"], item)
+
+    fetch(int(since), int(now))
+    runs = sorted(found.values(), key=lambda r: (r.get("created_at") or "", r["id"]), reverse=True)
+    return runs[:limit], hit_cap or len(runs) >= limit
+
 
 @dataclass
 class Options:
@@ -224,10 +263,8 @@ def scan(repo: str, gh: GitHub, opts: Options | None = None, local_root: str | o
 
     say(f"Listing workflow runs from the last {opts.days} days")
     since_s = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(since))
-    raw_runs = list(gh.paginate(f"/repos/{owner}/{name}/actions/runs", {"created": f">={since_s}"},
-                                "workflow_runs", opts.max_runs))
+    raw_runs, truncated = list_runs(gh, owner, name, since, since_s, now, opts.max_runs)
     runs = [Run.from_api(r) for r in raw_runs]
-    truncated = len(runs) >= opts.max_runs
     if truncated:
         notes.append(f"Run list capped at {opts.max_runs:,} runs; the window was shortened to match and monthly "
                      f"figures are scaled from it. Raise --max-runs to cover the full {opts.days} days.")

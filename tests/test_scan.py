@@ -52,7 +52,7 @@ class EndToEnd(unittest.TestCase):
         f = self.by_rule["superseded-runs"]
         self.assertEqual(f.kind, "measured")
         rate = self.report.history.rate(CI)[0]
-        self.assertAlmostEqual(f.monthly_usd, 480 * rate, places=4)          # replaced 2 min into a 10 min run
+        self.assertAlmostEqual(f.monthly_usd, 420 * rate, places=4)          # replaced 2 min in; its last job ended at 9 min
         self.assertIn("/runs/100", f.evidence[0])
 
     def test_hung_job_is_measured_against_the_learned_timeout(self):
@@ -140,6 +140,16 @@ class EdgeCases(unittest.TestCase):
         report = scan("acme/shop", gh, Options(now=NOW, max_runs=5))
         self.assertTrue(report.coverage["truncated"])
         self.assertTrue(any("capped" in n for n in report.notes))
+
+    def test_githubs_listing_cap_is_split_not_mistaken_for_a_quiet_month(self):
+        gh = scenario()
+        full = scan("acme/shop", gh, Options(now=NOW))
+        gh.run_cap = 5  # stands in for GitHub's 1,000-run limit on filtered listings
+        with mock.patch("pare.scan.GITHUB_RUN_CAP", 5):
+            report = scan("acme/shop", gh, Options(now=NOW, max_runs=1000))
+        self.assertEqual(report.coverage["runs"], len(gh.runs))
+        self.assertFalse(report.coverage["truncated"])
+        self.assertAlmostEqual(report.monthly_usd, full.monthly_usd, places=6)
 
     def test_untrusted_names_are_escaped_in_html(self):
         evil = CI_YML.replace("name: CI", "name: '<script>alert(1)</script>'")

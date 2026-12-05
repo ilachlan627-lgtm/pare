@@ -225,8 +225,9 @@ class History:
             if not run or not jobs:
                 continue
             a = acc[run.path]
-            span = max(j.ended for j in jobs) - min(j.started for j in jobs)
-            wall = max(run.wall, span, 1.0)
+            # The jobs' own span, not the run's updated_at: GitHub bumps that on later events (a re-run, a label,
+            # a closed PR), which can put hours between the last job ending and the run "finishing".
+            wall = max(self._span(jobs), 1.0)
             a["usd"] += sum(j.usd for j in jobs)
             a["min"] += sum(j.minutes for j in jobs)
             a["wall"] += wall
@@ -248,11 +249,26 @@ class History:
             if run and jobs:
                 usd += sum(j.usd for j in jobs)
                 mins += sum(j.minutes for j in jobs)
-                wall += max(run.wall, 1.0)
+                wall += max(self._span(jobs), 1.0)
         if wall <= 0:
             # No job data at all: assume one standard Linux runner per wall-clock minute.
             return Profile("*", 0, self.rates.get("linux", 0.006) / 60.0, 1 / 60.0)
         return Profile("*", 0, usd / wall, mins / wall)
+
+    @staticmethod
+    def _span(jobs: list[JobSample]) -> float:
+        return max(j.ended for j in jobs) - min(j.started for j in jobs)
+
+    def _end(self, run: Run) -> float:
+        """When a run's billing stopped: its last job's end if sampled, else its wall time capped by the workflow's."""
+        jobs = self.samples.get(run.id)
+        if jobs is not None:
+            return max(j.ended for j in jobs) if jobs else run.started  # no jobs: nothing was billed
+        p = self.profile(run.path)
+        wall = run.wall
+        if p.max_wall and run.conclusion != "timed_out":
+            wall = min(wall, p.max_wall * 1.5)
+        return run.started + wall
 
     def profile(self, path: str) -> Profile:
         return self.profiles.get(path) or self._global
@@ -338,10 +354,12 @@ class History:
             for older, newer in zip(rs, rs[1:]):
                 if not older.ran or older.conclusion == "cancelled" or older.sha == newer.sha:
                     continue
-                overlap = older.updated - max(older.started, newer.created)
                 prof = self.profile(path)
-                if prof.max_wall:
-                    overlap = min(overlap, prof.max_wall * 1.5)
+                if older.id not in self.samples and prof.max_wall and older.wall > prof.max_wall * 1.5:
+                    # Far longer than any sampled run: an approval wait, a run with no jobs, or a late status
+                    # update. Its real billing is unknown, so it is not counted as measured waste.
+                    continue
+                overlap = self._end(older) - max(older.started, newer.created)
                 if overlap < 30:
                     continue
                 o = out[path]
