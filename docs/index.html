@@ -73,6 +73,12 @@ td.y{color:var(--ok);font-weight:700}
 footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .btn{display:inline-block;margin-top:24px;padding:11px 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;border-radius:6px;font-size:14px}
 .btn:hover{background:var(--ink);color:var(--paper)}
+td .btn{margin-top:0;padding:9px 14px;font-size:13px;white-space:nowrap}
+tfoot td{border-bottom:0;padding-top:18px}
+.offer{margin-top:32px;padding:22px 24px;border:1px dashed var(--waste);border-radius:6px;background:var(--card)}
+.offer h3{margin:0 0 6px;font-size:19px}
+.offer p{margin:0;color:var(--muted);font-size:16px}
+.offer .btn{margin-top:16px}
 </style>
 </head>
 <body>
@@ -171,7 +177,16 @@ footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);f
         <tr><td>Private repositories</td><td></td><td>25</td><td>unlimited</td></tr>
         <tr><td>Org-wide scan, every repo ranked by waste</td><td></td><td></td><td class="y">✓</td></tr>
       </tbody>
+      <tfoot>
+        <!-- Replace PAYMENT_LINK_TEAM and PAYMENT_LINK_BUSINESS with your Paddle or Stripe checkout URLs. -->
+        <tr><td></td><td><a class="btn" href="https://github.com/ilachlan627-lgtm/pare">Install free</a></td><td><a class="btn" href="PAYMENT_LINK_TEAM">Buy Team →</a></td><td><a class="btn" href="PAYMENT_LINK_BUSINESS">Buy Business →</a></td></tr>
+      </tfoot>
     </table>
+    </div>
+    <div class="offer" id="free-business">
+      <h3>Business free, for a scan and 20 minutes</h3>
+      <p>Run a scan on a private organisation, then spend 20 minutes on a call walking us through the result. In return you get the Business plan free. We are looking for real numbers from real CI bills, and yours are worth more to us than $499.</p>
+      <a class="btn" href="mailto:ilachlan627@gmail.com?subject=Pare%20free%20Business%20plan">Email us to set it up →</a>
     </div>
     <p class="under">A licence is a signed key checked offline. No licence server, no telemetry, nothing in your CI that goes down when we do.</p>
   </section>
