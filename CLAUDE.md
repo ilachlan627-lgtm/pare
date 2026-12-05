@@ -19,9 +19,13 @@ to 25 private repositories) and Business $499/month (unlimited, plus the org-wid
 Pushing to `main` publishes the website and redeploys the licence server. The CLI and the
 Action only change when a release is made (see `RELEASING.md`), which also moves `v1`.
 
+`.github/workflows/health.yml` checks all of this every day (pages, checkout wiring, licence
+server and its Paddle access, PyPI, the `@v1` Action) and GitHub emails the owner when it fails.
+Run it by hand from the Actions tab after anything risky.
+
 ## Layout
 
-- `pare/`: the CLI (`cli.py`), GitHub REST client (`github.py`: stdlib only, cached,
+- `pare/`: the CLI (`cli.py`), what reports say about the paid plan (`plans.py`), GitHub REST client (`github.py`: stdlib only, cached,
   rate-limit aware; `ssl_context()` falls back to certifi or the system CA bundle), run
   history and pricing (`history.py`, `pricing.py`, `scan.py`), waste rules (`rules.py`),
   workflow parsing (`workflow.py`), reports (`report/`).
@@ -81,6 +85,9 @@ and runs the worker tests. Keep it green.
   client-side token in `docs/index.html` is public by design. The worker's API key is
   read-only (transaction, customer and subscription read) and **expires 4 December 2027**:
   create a new one in Paddle and replace `PADDLE_API_KEY` in Cloudflare before then.
+  Customers manage or cancel their subscription in Paddle's customer portal,
+  https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1 (linked from the site footer,
+  the cancel FAQ, the licence dialog, the README and the policies).
 
 ## Secrets
 

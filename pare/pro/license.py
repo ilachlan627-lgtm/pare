@@ -29,13 +29,14 @@ from pathlib import Path
 
 from .. import __version__
 from ..github import ssl_context
+from ..plans import PRICING_URL
 from . import ed25519
 
 PUBLIC_KEY = bytes.fromhex(os.environ.get(
     "PARE_LICENSE_PUBLIC_KEY", "bf6b679dc47727fa4e52b3cf28f636adc508a4bd169d04410a75cc56218692dd"))
 LICENSE_SERVER = "https://pare-licence.ilachlan627.workers.dev"
 PREFIX = "PARE1"
-BUY_URL = "https://ilachlan627-lgtm.github.io/pare/#pricing"   # where checkout is
+BUY_URL = PRICING_URL   # where checkout is
 RENEW_DAYS = 3          # start renewing this many days before a key expires
 RENEW_TIMEOUT = 8.0     # seconds
 

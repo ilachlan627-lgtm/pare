@@ -29,7 +29,7 @@ command people run is still `pare`.
 
 ## Every release
 
-1. Bump `__version__` in `pare/__init__.py` (for example to `0.1.5`) and
+1. Bump `__version__` in `pare/__init__.py` (for example to `0.1.6`) and
    merge it to `main`. `pyproject.toml` reads the version from there.
 2. On GitHub, open `action.yml` on `main` and click **Draft a release** in the
    banner (or go to Releases → Draft a new release).
@@ -40,9 +40,9 @@ command people run is still `pare`.
    try again.
 5. Choose categories. Suggested: primary **Continuous integration**,
    secondary **Utilities**.
-6. Tag: `v0.1.5` (must be `v` + the exact version in `pare/__init__.py`, or
+6. Tag: `v0.1.6` (must be `v` + the exact version in `pare/__init__.py`, or
    the PyPI upload stops before publishing). Target: `main`.
-7. Title `Pare 0.1.5`, write short notes, click **Publish release**, and
+7. Title `Pare 0.1.6`, write short notes, click **Publish release**, and
    confirm with 2FA.
 8. Watch the **Release** workflow under Actions. If you set required
    reviewers, approve the `publish` job.
@@ -51,7 +51,7 @@ command people run is still `pare`.
 
    ```bash
    git fetch --tags
-   git tag -f v1 v0.1.5
+   git tag -f v1 v0.1.6
    git push -f origin v1
    ```
 
