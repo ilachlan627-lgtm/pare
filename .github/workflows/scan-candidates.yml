@@ -22,12 +22,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          for r in psf/black pypa/pip python-poetry/poetry BurntSushi/ripgrep sharkdp/bat; do
+          for r in psf/black; do
             n=${r//\//_}
-            pare scan "$r" --max-runs 5000 --sample 250 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" -v || echo "scan failed: $r"
+            pare scan "$r" --max-runs 5000 --sample 600 --cache-dir cache --json "out/$n.json" --html "out/$n.html" -o "out/$n.txt" -v || echo "scan failed: $r"
             gh api rate_limit --jq .rate || true
           done
-          pare fix psf/black --include-review --max-runs 5000 --sample 250 --cache-dir cache > out/fix.txt 2>&1 || true
+          pare fix psf/black --include-review --max-runs 5000 --sample 600 --cache-dir cache > out/fix.txt 2>&1 || true
           for f in out/*.txt; do echo "=====FILE $f"; cat "$f"; done
           echo "=====DATA"; tar czf - out/*.json out/*.html | base64 -w0; echo; echo "=====END"
       - uses: actions/upload-artifact@v5

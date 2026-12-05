@@ -262,8 +262,8 @@ class History:
     def _end(self, run: Run) -> float:
         """When a run's billing stopped: its last job's end if sampled, else its wall time capped by the workflow's."""
         jobs = self.samples.get(run.id)
-        if jobs:
-            return max(j.ended for j in jobs)
+        if jobs is not None:
+            return max(j.ended for j in jobs) if jobs else run.started  # no jobs: nothing was billed
         p = self.profile(run.path)
         wall = run.wall
         if p.max_wall and run.conclusion != "timed_out":
@@ -353,6 +353,11 @@ class History:
             usd_s, min_s = self.rate(path)
             for older, newer in zip(rs, rs[1:]):
                 if not older.ran or older.conclusion == "cancelled" or older.sha == newer.sha:
+                    continue
+                prof = self.profile(path)
+                if older.id not in self.samples and prof.max_wall and older.wall > prof.max_wall * 1.5:
+                    # Far longer than any sampled run: an approval wait, a run with no jobs, or a late status
+                    # update. Its real billing is unknown, so it is not counted as measured waste.
                     continue
                 overlap = self._end(older) - max(older.started, newer.created)
                 if overlap < 30:
