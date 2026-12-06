@@ -1,0 +1,421 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "denoland/deno",
+  "generated_at": "2026-12-06T00:51:35Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 30.0,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 428,
+    "sampled_runs": 76,
+    "sampled_jobs": 8208,
+    "truncated": false,
+    "authenticated": true,
+    "api_requests": 174,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 2211.2,
+    "monthly_minutes": 87967.6,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/ci.generated.yml",
+        "name": "ci",
+        "runs_per_month": 194.8,
+        "monthly_usd": 2133.89,
+        "monthly_minutes": 85102.1,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/node_compat_test.generated.yml",
+        "name": "node_compat_test",
+        "runs_per_month": 30.0,
+        "monthly_usd": 76.52,
+        "monthly_minutes": 2733.5,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr.generated.yml",
+        "name": "pr",
+        "runs_per_month": 198.8,
+        "monthly_usd": 0.71,
+        "monthly_minutes": 119.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/dependabot/dependabot-updates",
+        "name": "cargo in /. for rand - Update #1735929188",
+        "runs_per_month": 3.0,
+        "monthly_usd": 0.07,
+        "monthly_minutes": 12.0,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": "dynamic/copilot-swe-agent/copilot",
+        "name": "Agent Merge on PR #37250",
+        "runs_per_month": 1.0,
+        "monthly_usd": 0.01,
+        "monthly_minutes": 1.0,
+        "confidence": "medium",
+        "active": false
+      }
+    ],
+    "by_os": {
+      "macos": 1752.48,
+      "linux": 188.48,
+      "windows": 270.25
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 0,
+    "estimated_monthly_usd": 1712.47,
+    "auto_fixable": 3
+  },
+  "findings": [
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "estimate",
+      "workflow": ".github/workflows/ci.generated.yml",
+      "detail": "macOS and Windows jobs are 63% of this workflow's minutes but 91% of its cost. On pull requests alone that premium is about $1,068 a month at list price. This is the ceiling: the saving is whatever share of PR commits you stop testing on those OSes.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "build-debug-macos-x86_64",
+      "line": 280,
+      "monthly_usd": 1068.42,
+      "monthly_minutes": 31304.8,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/ci.generated.yml",
+      "detail": "42 re-run attempts in the last 30 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 606.81,
+      "monthly_minutes": 26112.3,
+      "evidence": [
+        "https://github.com/denoland/deno/actions/runs/44099679656",
+        "https://github.com/denoland/deno/actions/runs/44099829587",
+        "https://github.com/denoland/deno/actions/runs/44099737158"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-storage",
+      "title": "Artifact storage is adding up",
+      "kind": "estimate",
+      "workflow": null,
+      "detail": "The repository currently holds 147.6 GB of unexpired artifacts. At list price that is $36.89 a month before your plan's included storage.",
+      "remedy": "Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
+      "fix": "manual",
+      "job": null,
+      "line": null,
+      "monthly_usd": 36.89,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/pr.generated.yml",
+      "detail": "39 re-run attempts in the last 30 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 0.35,
+      "monthly_minutes": 58.4,
+      "evidence": [
+        "https://github.com/denoland/deno/actions/runs/45975057189",
+        "https://github.com/denoland/deno/actions/runs/45974784234",
+        "https://github.com/denoland/deno/actions/runs/44932079388"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci.generated.yml",
+      "detail": "12 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "test-debug-macos-x86_64",
+      "line": 625,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "test-debug-macos-x86_64",
+            20
+          ],
+          [
+            "test-release-macos-x86_64",
+            20
+          ],
+          [
+            "test-debug-macos-aarch64",
+            23
+          ],
+          [
+            "test-release-macos-aarch64",
+            23
+          ],
+          [
+            "test-debug-windows-x86_64",
+            17
+          ],
+          [
+            "test-release-windows-x86_64",
+            17
+          ],
+          [
+            "test-debug-windows-aarch64",
+            17
+          ],
+          [
+            "test-release-windows-aarch64",
+            17
+          ],
+          [
+            "test-release-linux-x86_64",
+            21
+          ],
+          [
+            "test-debug-linux-x86_64",
+            21
+          ],
+          [
+            "test-debug-linux-aarch64",
+            21
+          ],
+          [
+            "test-release-linux-aarch64",
+            22
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci.generated.yml",
+      "detail": "3 jobs (`pre_build`, `ci-status`, `publish-canary`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 23,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "pre_build": {
+            "minutes": 10,
+            "source": "history",
+            "line": 23
+          },
+          "ci-status": {
+            "minutes": 10,
+            "source": "history",
+            "line": 7435
+          },
+          "publish-canary": {
+            "minutes": 10,
+            "source": "history",
+            "line": 7481
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ecosystem_compat_test.generated.yml",
+      "detail": "2 jobs (`test`, `summary`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $22.32.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 7,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test": {
+            "minutes": 60,
+            "source": "default",
+            "line": 7
+          },
+          "summary": {
+            "minutes": 60,
+            "source": "default",
+            "line": 40
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/node_compat_test.generated.yml",
+      "detail": "1 job (`summary`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 94,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "summary": {
+            "minutes": 10,
+            "source": "history",
+            "line": 94
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/post_publish.generated.yml",
+      "detail": "1 job (`update-dl-version`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 15,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "update-dl-version": {
+            "minutes": 60,
+            "source": "default",
+            "line": 15
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/pr.generated.yml",
+      "detail": "1 job (`main`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 14,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "main": {
+            "minutes": 60,
+            "source": "default",
+            "line": 14
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/pr.generated.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 7,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/promote_to_release.generated.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "promote-to-release-windows",
+      "line": 97,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "promote-to-release-windows",
+            8
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/promote_to_release.generated.yml",
+      "detail": "2 jobs (`promote-to-release-windows`, `promote-to-release`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $22.32.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 18,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "promote-to-release-windows": {
+            "minutes": 60,
+            "source": "default",
+            "line": 18
+          },
+          "promote-to-release": {
+            "minutes": 60,
+            "source": "default",
+            "line": 104
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "GitHub returned a server error for 4 of the 80 sampled runs; those runs are priced from their wall-clock time instead of job by job.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices."
+  ],
+  "errors": []
+}
