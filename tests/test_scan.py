@@ -124,7 +124,7 @@ class EdgeCases(unittest.TestCase):
     def test_reports_end_with_the_next_step_for_fixable_findings(self):
         private = scan("acme/shop", scenario(), Options(now=NOW))
         for text in (" ".join(r(private).split()) for r in (render_terminal, render_markdown, render_html)):
-            self.assertIn("Pare Team ($99/month for up to 25 private repositories)", text)
+            self.assertIn("Pare Team ($29/month for up to 25 private repositories)", text)
             self.assertIn("https://ilachlan627-lgtm.github.io/pare/?buy=team", text)
             self.assertIn("Buy Pare Team", text)
 

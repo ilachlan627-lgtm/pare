@@ -24,31 +24,33 @@ The free scan is the sales pitch. It ends with a dollar figure taken from the cu
 
 GitHub's list prices on 2026-12-05: Linux $0.006/min, Windows $0.010/min, macOS $0.062/min. A team running 600,000 Linux-equivalent minutes a month spends about $3,600. The rules Pare measures (superseded runs, duplicate push/PR builds, hung jobs) are common in workflows that were never tuned; how common, and how much of the bill they are, is exactly what the free scan measures per customer. *Assumption:* an untuned organisation has 10–25% measured waste. The public repositories scanned so far do not support it. encode/httpx showed 42%, all from one hung job in a $2.41 bill. psf/black, the largest at $806/month, showed 3% ($21.86). pypa/pip, python-poetry/poetry, sharkdp/bat and BurntSushi/ripgrep ($87 to $668/month) each showed under $3/month of measured waste. Well-maintained open-source projects may simply be tidier than private company repositories, but until a private repository is scanned the measured-waste pitch is unproven, and the larger numbers Pare finds are estimates (macOS and Windows on every PR: up to $384/month on black).
 
-A customer with $3,600/month of spend and 15% waste saves $540/month for $99. Below roughly $700/month of CI spend the Team plan does not pay for itself, and those teams should stay on the free tier.
+The original plan assumed 15% waste, at which a customer with $3,600/month of spend saves $540/month. The evidence since points lower: 3% measured on black, and $211/month of measured waste across 29 large projects whose CI would cost $97,685/month (the December 2026 study, `docs/oss-ci-bills.html`), although those busy projects were read over windows of about a day. At 3% measured waste, Team pays for itself from about $1,000/month of CI spend. That is why it costs $29.
 
 ## Pricing
 
 | Plan | Price | For |
 |---|---|---|
 | Free | $0 | scans, reports, fix previews; everything on public repos |
-| Team | $99/month | `fix --write` and PR guard, up to 25 private repos |
-| Business | $499/month | unlimited repos, org-wide scan and ranking |
+| Team | $29/month | `fix --write` and PR guard, up to 25 private repos |
+| Business | $199/month | unlimited repos, org-wide scan and ranking |
+
+Prices were cut on 6 December 2026, before any sale, from $99 and $499. At 3% measured waste the old Team price only paid for itself above about $3,300/month of CI spend, and Business above about $16,600. Both new prices are also below the amount most companies let an engineer expense without sign-off. Raise them again only with evidence: private-repository scans showing more waste, or customers paying for the guard and org scan rather than the one-off fix.
 
 Licences are Ed25519-signed keys, verified on the customer's machine. Delivery is automatic: when checkout completes, the website asks the licence server (`worker/`, a Cloudflare Worker that stores nothing) for a key, and the server checks the purchase with Paddle and signs one that expires a week after the paid month. Pare renews it from the same server near expiry for as long as the subscription is active, so cancelled and refunded subscriptions lapse on their own and nobody has to send keys by hand. `tools/issue_license.py` still mints keys manually, for invoiced contracts or a lost key (`--sub` makes such a key renew too). The check is honour-system for anyone willing to edit the source, as with most open-core tools; the paying customer is a company that wants to be licensed.
 
 ## What $100,000 a month requires
 
-One mix that reaches it: **400 Team + 110 Business + $5,500 of larger contracts = $100,000 MRR**, about 510 paying organisations.
+One mix that reaches it at today's prices: **1,600 Team + 250 Business + $3,850 of larger contracts = $100,000 MRR**, about 1,850 paying organisations. At the old prices it took about 510; the cut trades revenue per customer for a better chance of the first customers, who are what the plan needs now.
 
 Working backwards, with every rate an *assumption*:
 
 | Step | Rate | Needed |
 |---|---|---|
-| Paying organisations | | 510 |
-| Organisations that scan and have >$700/month of CI spend | 5% convert | ~10,000 |
-| Organisations that run a scan at all | 1 in 4 is that size | ~40,000 |
+| Paying organisations | | 1,850 |
+| Organisations that scan and have >$1,000/month of CI spend | 5% convert | ~37,000 |
+| Organisations that run a scan at all | 1 in 4 is that size | ~148,000 |
 
-Forty thousand organisations running a scan is a large open-source-tool audience. It is reachable for a tool developers adopt on their own, but it takes a year or more of distribution work, and the conversion rates above could easily be off by 5x in either direction. This is a plan to test, not a forecast.
+That is a very large audience for an open-source tool, and the honest reading is that $100,000/month needs higher prices later, larger contracts, or both. Even the first few hundred customers will take a year or more of distribution work, and the conversion rates above could easily be off by 5x in either direction. This is a plan to test, not a forecast.
 
 ## First 90 days
 

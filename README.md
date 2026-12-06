@@ -158,7 +158,7 @@ The Action runs on Linux and macOS runners. Outputs: `monthly-spend`, `measured-
 
 | | Free | Team | Business |
 |---|---|---|---|
-| | $0 | $99 / month | $499 / month |
+| | $0 | $29 / month | $199 / month |
 | `scan`, `lint`, HTML / JSON / Markdown reports | ✓ | ✓ | ✓ |
 | Fix preview | ✓ | ✓ | ✓ |
 | `fix --write` and PR guard on public repositories | ✓ | ✓ | ✓ |
@@ -166,6 +166,8 @@ The Action runs on Linux and macOS runners. Outputs: `monthly-spend`, `measured-
 | PR guard on private repositories | | ✓ | ✓ |
 | Private repositories | | 25 | unlimited |
 | Org-wide scan and ranking | | | ✓ |
+
+Team pays for itself once your scan shows more than $29 a month of measured waste. At the 3% Pare measured on psf/black, that is about $1,000 a month of CI spend. The free scan tells you your own figure before you buy.
 
 **[Buy Team](https://ilachlan627-lgtm.github.io/pare/?buy=team)** · **[Buy Business](https://ilachlan627-lgtm.github.io/pare/?buy=business)**: each opens Paddle's checkout on the Pare website. Paddle is our reseller and merchant of record, so it takes the payment, issues the invoice and adds any tax. Monthly, cancel any time in [Paddle's customer portal](https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1), 14-day refund ([terms](https://ilachlan627-lgtm.github.io/pare/terms.html), [refunds](https://ilachlan627-lgtm.github.io/pare/refunds.html)).
 

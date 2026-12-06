@@ -5,7 +5,7 @@ from __future__ import annotations
 SITE = "https://ilachlan627-lgtm.github.io/pare/"
 PRICING_URL = SITE + "#pricing"
 BUY_TEAM_URL = SITE + "?buy=team"          # opens the Team checkout straight away
-TEAM = "Pare Team ($99/month for up to 25 private repositories)"
+TEAM = "Pare Team ($29/month for up to 25 private repositories)"
 
 
 def next_step(public: bool | None, fixable: int) -> tuple[str, str | None] | None:
