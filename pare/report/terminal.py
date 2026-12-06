@@ -6,6 +6,7 @@ import os
 import sys
 import textwrap
 
+from ..plans import link_text, next_step
 from ..scan import Report
 
 KIND_LABEL = {"measured": "MEASURED", "estimate": "ESTIMATE", "hygiene": "HYGIENE "}
@@ -121,8 +122,12 @@ def render_terminal(report: Report, color: bool = False, width: int = 100, verbo
             out.append(st.dim(("  note: " if j == 0 else "        ") + line))
     auto = sum(1 for f in report.findings if f.fix == "auto")
     review = sum(1 for f in report.findings if f.fix == "review")
-    if auto or review:
+    step = next_step(report.public, auto + review)
+    if step:
+        text, url = step
         out.append("")
-        out.append(f"{auto} finding(s) can be fixed automatically and {review} with review: "
-                   f"run {st.bold('pare fix')} to preview the patch.")
+        out.append(st.bold(f"{auto} finding(s) can be fixed automatically and {review} with review."))
+        out.extend(textwrap.wrap(text.replace("`", ""), width))
+        if url:
+            out.append(f"{link_text(url)}: {st.cyan(url)}")
     return "\n".join(out) + "\n"

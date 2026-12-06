@@ -16,7 +16,28 @@ from ..github import GitHub, GitHubError, default_cache_dir, find_token
 from ..report.terminal import Style, money, use_color
 from ..rules import Context
 from ..scan import Options, load_local_workflows, local_files, repo_from_git, scan
-from .license import LicenseError, config_path, current, parse, require
+from .license import (LicenseError, LicenseServerUnavailable, best, config_path, find_key, parse, renew,
+                      require)
+
+
+def licence_exit(exc: LicenseError, feature: str) -> int:
+    """Report a failed licence check and return the exit code.
+
+    In GitHub Actions, a licence server we could not reach never fails the build: the paid step
+    is skipped with a warning instead. Every other licence problem exits 3.
+    """
+    if isinstance(exc, LicenseServerUnavailable) and os.environ.get("GITHUB_ACTIONS") == "true":
+        message = f"{exc} Skipped `{feature}` so this build is not blocked."
+        data = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::warning title=Pare licence::{data}")
+        print(f"pare: {message}", file=sys.stderr)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write(f"**Pare:** {message}\n")
+        return 0
+    print(f"pare: {exc}", file=sys.stderr)
+    return 3
 
 
 def _gh(args) -> GitHub:
@@ -91,8 +112,8 @@ def cmd_fix(args) -> int:
     try:
         require("fix --write", public=public)
     except LicenseError as exc:
-        print(f"\npare: {exc}", file=sys.stderr)
-        return 3
+        print(file=sys.stderr)
+        return licence_exit(exc, "fix --write")
     root = Path(target)
     for r in changed:
         (root / r.path).write_text(r.after, encoding="utf-8")
@@ -116,8 +137,7 @@ def cmd_guard(args) -> int:
     try:
         require("guard", public=_is_public_from_event())
     except LicenseError as exc:
-        print(f"pare: {exc}", file=sys.stderr)
-        return 3
+        return licence_exit(exc, "guard")
     try:
         result = guard(args.target or ".", args.base, args.head, args.default_branch, set(args.disable or []))
     except GuardError as exc:
@@ -141,8 +161,7 @@ def cmd_org(args) -> int:
     try:
         lic = require("org", org=True)
     except LicenseError as exc:
-        print(f"pare: {exc}", file=sys.stderr)
-        return 3
+        return licence_exit(exc, "org")
     if lic and lic.repos:
         args.max_repos = min(args.max_repos, lic.repos)
     opts = Options(days=args.days, max_runs=args.max_runs, sample=args.sample if args.sample is not None else 40,
@@ -178,15 +197,26 @@ def cmd_license(args) -> int:
         path.chmod(0o600)
         print(f"Licence saved to {path}\n{lic.describe()}")
         return 0
-    try:
-        lic = current()
-    except LicenseError as exc:
-        print(f"pare: {exc}", file=sys.stderr)
-        return 3
-    if not lic:
+    key = find_key()
+    if not key:
         print("No licence installed. Scans, lint and fix previews are free; Pro features are free on public "
               "repositories.\nInstall a key with `pare license <KEY>` or set PARE_LICENSE.")
         return 0
+    try:
+        key, lic = best(key)
+    except LicenseError as exc:
+        print(f"pare: {exc}", file=sys.stderr)
+        return 3
+    if args.renew:
+        if not lic.renews:
+            print("pare: this key does not renew automatically. Email us for a new one.", file=sys.stderr)
+            return 3
+        try:
+            lic = renew(key, lic)
+        except LicenseError as exc:
+            print(f"pare: {exc}", file=sys.stderr)
+            return 3
+        print("Renewed.")
     print(lic.describe() + (" (EXPIRED)" if lic.expired else ""))
     return 0
 
@@ -224,4 +254,5 @@ def register(sub, add_github, add_output) -> None:
 
     l = sub.add_parser("license", help="show or install a licence key")
     l.add_argument("key", nargs="?")
+    l.add_argument("--renew", action="store_true", help="renew a subscription key now instead of waiting")
     l.set_defaults(func=cmd_license)

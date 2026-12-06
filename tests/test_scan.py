@@ -52,7 +52,7 @@ class EndToEnd(unittest.TestCase):
         f = self.by_rule["superseded-runs"]
         self.assertEqual(f.kind, "measured")
         rate = self.report.history.rate(CI)[0]
-        self.assertAlmostEqual(f.monthly_usd, 480 * rate, places=4)          # replaced 2 min into a 10 min run
+        self.assertAlmostEqual(f.monthly_usd, 420 * rate, places=4)          # replaced 2 min in; its last job ended at 9 min
         self.assertIn("/runs/100", f.evidence[0])
 
     def test_hung_job_is_measured_against_the_learned_timeout(self):
@@ -121,6 +121,25 @@ class EdgeCases(unittest.TestCase):
         self.assertTrue(any("Public repository" in n for n in report.notes))
         self.assertIn("list price", render_terminal(report))
 
+    def test_reports_end_with_the_next_step_for_fixable_findings(self):
+        private = scan("acme/shop", scenario(), Options(now=NOW))
+        for text in (" ".join(r(private).split()) for r in (render_terminal, render_markdown, render_html)):
+            self.assertIn("Pare Team ($99/month for up to 25 private repositories)", text)
+            self.assertIn("https://ilachlan627-lgtm.github.io/pare/?buy=team", text)
+            self.assertIn("Buy Pare Team", text)
+
+        gh = scenario()
+        gh.private = False
+        public = scan("acme/shop", gh, Options(now=NOW))
+        for text in (" ".join(r(public).split()) for r in (render_terminal, render_markdown, render_html)):
+            self.assertIn("Fixes are free on public repositories", text)
+            self.assertNotIn("?buy=team", text)
+
+        clean = scan("acme/shop", FakeGitHub(workflows={CI: CLEAN_YML}), Options(now=NOW))
+        self.assertFalse([f for f in clean.findings if f.fix in ("auto", "review")])
+        for text in (render_terminal(clean), render_markdown(clean), render_html(clean)):
+            self.assertNotIn("Pare Team", text)
+
     def test_repo_without_actions(self):
         report = scan("acme/shop", FakeGitHub(workflows={}), Options(now=NOW))
         self.assertEqual((report.findings, report.monthly_usd), ([], 0))
@@ -140,6 +159,16 @@ class EdgeCases(unittest.TestCase):
         report = scan("acme/shop", gh, Options(now=NOW, max_runs=5))
         self.assertTrue(report.coverage["truncated"])
         self.assertTrue(any("capped" in n for n in report.notes))
+
+    def test_githubs_listing_cap_is_split_not_mistaken_for_a_quiet_month(self):
+        gh = scenario()
+        full = scan("acme/shop", gh, Options(now=NOW))
+        gh.run_cap = 5  # stands in for GitHub's 1,000-run limit on filtered listings
+        with mock.patch("pare.scan.GITHUB_RUN_CAP", 5):
+            report = scan("acme/shop", gh, Options(now=NOW, max_runs=1000))
+        self.assertEqual(report.coverage["runs"], len(gh.runs))
+        self.assertFalse(report.coverage["truncated"])
+        self.assertAlmostEqual(report.monthly_usd, full.monthly_usd, places=6)
 
     def test_untrusted_names_are_escaped_in_html(self):
         evil = CI_YML.replace("name: CI", "name: '<script>alert(1)</script>'")
@@ -164,6 +193,39 @@ class EdgeCases(unittest.TestCase):
         self.assertTrue(any("third-party" in n for n in report.notes))
         priced = scan("acme/shop", gh, Options(now=NOW, rates={"third-party": 0.004, "linux": 0.006}))
         self.assertAlmostEqual(priced.monthly_usd, 10 * 0.004)
+
+
+def artifact(age_s, keep_days, size, expired=False):
+    from .helpers import iso
+    made = NOW - age_s
+    return {"size_in_bytes": size, "expired": expired, "created_at": iso(made), "expires_at": iso(made + keep_days * 86400)}
+
+
+class ArtifactStorage(unittest.TestCase):
+    def test_a_complete_list_is_summed_exactly(self):
+        from pare.scan import artifact_storage
+        gh = FakeGitHub(artifacts=[artifact(3600, 90, 2 * 2**30), artifact(7200, 1, 2**30, expired=True)])
+        self.assertEqual(artifact_storage(gh, "acme", "shop", NOW), (2 * 2**30, 0))
+
+    def test_expired_artifacts_in_githubs_count_do_not_inflate_the_estimate(self):
+        # One 100 MB artifact every 10 minutes, each kept 3 days, so 432 are held at any time. GitHub's count
+        # (100,000) is mostly expired history; scaling the newest page by it would claim about 10 TB.
+        gh = scenario()
+        gh.artifacts = [artifact(600 * (i + 1), 3, 100 * 10**6) for i in range(300)]
+        gh.artifact_total = 100_000
+        from pare.scan import artifact_storage
+        self.assertEqual(artifact_storage(gh, "acme", "shop", NOW), (432 * 100 * 10**6, 200))  # stops at a day
+        report = scan("acme/shop", gh, Options(now=NOW))
+        f = next(f for f in report.findings if f.rule == "artifact-storage")
+        self.assertAlmostEqual(f.monthly_usd, 432 * 100 * 10**6 / 2**30 * 0.25)
+        self.assertIn("estimated from its 200 newest artifacts", f.detail)
+
+    def test_a_burst_of_uploads_is_capped_by_the_listed_count(self):
+        # 100 artifacts in the last 100 minutes, each kept 90 days, but GitHub lists only 150 in all.
+        from pare.scan import artifact_storage
+        gh = FakeGitHub(artifacts=[artifact(60 * (i + 1), 90, 10**8) for i in range(100)])
+        gh.artifact_total = 150
+        self.assertEqual(artifact_storage(gh, "acme", "shop", NOW), (150 * 10**8, 100))
 
 
 class OrgScan(unittest.TestCase):

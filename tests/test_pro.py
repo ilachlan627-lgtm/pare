@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import os
 import subprocess
@@ -110,6 +112,245 @@ class Licensing(unittest.TestCase):
             parse(self.key())
 
 
+# Keys the licence server (worker/) must reproduce byte for byte from the same inputs.
+# worker/test/server.test.js holds the same three strings.
+TEST_SEED = bytes(range(32))
+FIXTURE_TEAM = (
+    "PARE1.eyJjdXN0b21lciI6IkFjbWUgUHR5IEx0ZCIsImV4cCI6IjIwMjctMDEtMTIiLCJpZCI6ImxpY18wMTIzNDU2Nzg5YWJjZGVmIiwicGxh"
+    "biI6InRlYW0iLCJyZXBvcyI6MjUsInN1YiI6InN1Yl8wMXRlc3RzdWJzY3JpcHRpb24wMDAwMDAifQ.N4DL_vlxnBGF54GllgqWINsdCrXaZUyy"
+    "6_b25Y0fkWpH0R92ZBSl3-v4URTAHFi5FJ1CLlHaN2t98ZDwF4MeDQ")
+FIXTURE_BUSINESS = (
+    "PARE1.eyJjdXN0b21lciI6IlpvXHUwMGViIE1cdTAwZmNsbGVyIFx1MjAxNCBcdWQ4M2RcdWRlMDAiLCJleHAiOiIyMDI3LTAyLTAxIiwiaWQi"
+    "OiJsaWNfZmVkY2JhOTg3NjU0MzIxMCIsInBsYW4iOiJidXNpbmVzcyIsInN1YiI6InN1Yl8wMWFub3RoZXJzdWJzY3JpcHRpb24wMDAwIn0.xSgf"
+    "1-wfNXHmEEMYoc9wBTPP7gQ4VQWwMHM0_PQn9leVjrclwB8PO9k0GS52p1fStRlN9FZrpOWCLt445aTzCg")
+FIXTURE_FORGED = (   # same subscription, signed with the wrong key
+    "PARE1.eyJjdXN0b21lciI6Ik1hbGxvcnkiLCJleHAiOiIyMDk5LTAxLTAxIiwiaWQiOiJsaWNfZm9yZ2VkIiwicGxhbiI6ImJ1c2luZXNzIiwi"
+    "c3ViIjoic3ViXzAxdGVzdHN1YnNjcmlwdGlvbjAwMDAwMCJ9.h0spcMI-BnMDNFZjL16NPOPs_EfAZHY33fwANNSMyplNa02OLez6tVkFZ9QEqmHK"
+    "ESQ4Ji-3-3aR_cxSlVGbAg")
+SUB = "sub_01testsubscription000000"
+
+
+class Renewal(unittest.TestCase):
+    def setUp(self):
+        import pare.pro.license as mod
+        self.mod = mod
+        self.public = ed25519.public_key(TEST_SEED)
+        self._env = dict(os.environ)
+        self.tmp = tempfile.TemporaryDirectory()
+        os.environ["XDG_CONFIG_HOME"] = os.path.join(self.tmp.name, "config")
+        os.environ["XDG_CACHE_HOME"] = os.path.join(self.tmp.name, "cache")
+        os.environ.pop("PARE_LICENSE", None)
+        self._saved = (mod.PUBLIC_KEY, mod.request_renewal)
+        mod.PUBLIC_KEY = self.public
+        self.calls = []
+
+    def tearDown(self):
+        self.mod.PUBLIC_KEY, self.mod.request_renewal = self._saved
+        os.environ.clear()
+        os.environ.update(self._env)
+        self.tmp.cleanup()
+
+    @staticmethod
+    def day(offset: int) -> str:
+        import datetime as dt
+        return (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=offset)).isoformat()
+
+    def key(self, offset: int, sub: str | None = SUB, plan="team") -> str:
+        return issue(TEST_SEED, customer="Acme", plan=plan, expires=self.day(offset), key_id="k", repos=25, sub=sub)
+
+    def server(self, reply):
+        """Stand in for the licence server: `reply` is a key, a function of the old key, or an exception."""
+        def fake(key, timeout=None):
+            self.calls.append(key)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply(key) if callable(reply) else reply
+        self.mod.request_renewal = fake
+
+    def install(self, key: str):
+        os.environ["PARE_LICENSE"] = key
+
+    def test_fixtures_match_the_licence_server(self):
+        self.assertEqual(issue(TEST_SEED, customer="Acme Pty Ltd", plan="team", expires="2027-01-12",
+                               key_id="lic_0123456789abcdef", repos=25, sub=SUB), FIXTURE_TEAM)
+        self.assertEqual(issue(TEST_SEED, customer="Zoë Müller — \U0001F600", plan="business",
+                               expires="2027-02-01", key_id="lic_fedcba9876543210",
+                               sub="sub_01anothersubscription0000"), FIXTURE_BUSINESS)
+        lic = parse(FIXTURE_TEAM, self.public)
+        self.assertEqual((lic.sub, lic.repos, lic.plan, lic.renews), (SUB, 25, "team", True))
+        self.assertIn("renews automatically", lic.describe())
+        with self.assertRaises(LicenseError):
+            parse(FIXTURE_FORGED, self.public)
+
+    def test_no_network_while_the_key_has_time_left(self):
+        self.server(AssertionError("must not be called"))
+        self.install(self.key(30))
+        self.assertEqual(require("guard", public=False).plan, "team")
+        self.assertEqual(self.calls, [])
+
+    def test_keys_without_a_subscription_never_call_out(self):
+        self.server(AssertionError("must not be called"))
+        self.install(self.key(-1, sub=None))
+        with self.assertRaises(LicenseError) as cm:
+            require("guard", public=False)
+        self.assertNotIsInstance(cm.exception, self.mod.LicenseServerUnavailable)
+        self.assertEqual(self.calls, [])
+
+    def test_renews_near_expiry_then_uses_the_cached_renewal(self):
+        old, new = self.key(2), self.key(37)
+        self.server(new)
+        self.install(old)
+        lic = require("guard", public=False)
+        self.assertEqual(lic.expires, self.day(37))
+        self.assertEqual(self.calls, [old])
+        self.assertEqual(self.mod.cache_path().read_text().strip(), new)
+        self.assertEqual(oct(self.mod.cache_path().stat().st_mode & 0o777), "0o600")
+        # Next run: the cached renewal has plenty of time left, so nothing is sent.
+        self.assertEqual(require("guard", public=False).expires, self.day(37))
+        self.assertEqual(self.mod.current().expires, self.day(37))
+        self.assertEqual(len(self.calls), 1)
+
+    def test_expired_key_and_unreachable_server(self):
+        self.server(self.mod.LicenseServerUnavailable("connection refused"))
+        self.install(self.key(-1))
+        with self.assertRaises(self.mod.LicenseServerUnavailable) as cm:
+            require("guard", public=False)
+        self.assertIn("connection refused", str(cm.exception))
+
+    def test_valid_key_keeps_working_when_the_server_is_down(self):
+        self.server(self.mod.LicenseServerUnavailable("timed out"))
+        self.install(self.key(1))
+        self.assertEqual(require("guard", public=False).expires, self.day(1))
+        self.assertEqual(len(self.calls), 1)
+
+    def test_refusal(self):
+        self.server(self.mod.LicenseRefused("The subscription was canceled."))
+        self.install(self.key(2))
+        self.assertEqual(require("guard", public=False).expires, self.day(2))   # paid-for days still count
+        self.install(self.key(-2))
+        with self.assertRaises(LicenseError) as cm:
+            require("guard", public=False)
+        self.assertNotIsInstance(cm.exception, self.mod.LicenseServerUnavailable)
+        self.assertIn("canceled", str(cm.exception))
+
+    def test_bad_replies_are_not_trusted(self):
+        self.install(self.key(-1))
+        for reply in (self.key(30, sub="sub_01someoneelse0000000000"), FIXTURE_FORGED, "garbage"):
+            self.server(reply)
+            with self.assertRaises(self.mod.LicenseServerUnavailable):
+                require("guard", public=False)
+        self.assertFalse(self.mod.cache_path().exists())
+
+    def test_cache_for_another_subscription_is_ignored(self):
+        path = self.mod.cache_path()
+        path.parent.mkdir(parents=True)
+        path.write_text(self.key(300, sub="sub_01someoneelse0000000000"))
+        installed = self.key(30)
+        self.assertEqual(self.mod.best(installed)[0], installed)
+
+    def test_ci_steps_aside_only_when_the_server_is_unreachable(self):
+        import contextlib
+        import io
+        from pare.pro import licence_exit
+        down = self.mod.LicenseServerUnavailable("could not reach the licence server")
+        os.environ["GITHUB_ACTIONS"] = "true"
+        summary = Path(self.tmp.name) / "summary.md"
+        os.environ["GITHUB_STEP_SUMMARY"] = str(summary)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(licence_exit(down, "guard"), 0)
+            self.assertEqual(licence_exit(LicenseError("expired"), "guard"), 3)
+        self.assertTrue(out.getvalue().startswith("::warning title=Pare licence::could not reach"))
+        self.assertIn("Skipped `guard`", summary.read_text())
+        del os.environ["GITHUB_ACTIONS"]
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(licence_exit(down, "guard"), 3)
+
+
+class RenewalHTTP(unittest.TestCase):
+    """request_renewal against a real local HTTP server."""
+
+    def setUp(self):
+        import http.server
+        import threading
+        import pare.pro.license as mod
+        self.mod = mod
+        self.reply = (200, b'{"key": "PARE1.new.key"}')
+        self.seen = []
+        test = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", 0))
+                test.seen.append((self.path, self.headers.get("User-Agent"), json.loads(self.rfile.read(length))))
+                status, body = test.reply
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self._env = dict(os.environ)
+        os.environ["PARE_LICENSE_SERVER"] = f"http://127.0.0.1:{self.httpd.server_address[1]}/"
+
+    def tearDown(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        os.environ.clear()
+        os.environ.update(self._env)
+
+    def test_success(self):
+        self.assertEqual(self.mod.request_renewal("PARE1.old.key", timeout=5), "PARE1.new.key")
+        path, agent, body = self.seen[0]
+        self.assertEqual((path, body), ("/v1/renew", {"key": "PARE1.old.key"}))
+        self.assertTrue(agent.startswith("pare/"))
+
+    def test_uses_the_same_tls_context_as_the_scanner(self):
+        # python.org builds on macOS have no CA bundle until "Install Certificates" is run;
+        # ssl_context() falls back to a system or certifi bundle. Renewal must not skip it.
+        import ssl
+        import urllib.request
+        seen = []
+        real = urllib.request.urlopen
+
+        def spy(req, *args, **kwargs):
+            seen.append(kwargs.get("context"))
+            return real(req, *args, **kwargs)
+
+        urllib.request.urlopen = spy
+        try:
+            self.mod.request_renewal("PARE1.old.key", timeout=5)
+        finally:
+            urllib.request.urlopen = real
+        self.assertIsInstance(seen[0], ssl.SSLContext)
+
+    def test_refusal_carries_the_servers_message(self):
+        self.reply = (403, b'{"error": "This subscription was canceled.", "code": "inactive"}')
+        with self.assertRaises(self.mod.LicenseRefused) as cm:
+            self.mod.request_renewal("PARE1.old.key", timeout=5)
+        self.assertEqual(str(cm.exception), "This subscription was canceled.")
+
+    def test_server_trouble_is_unavailable_not_refused(self):
+        for reply in ((503, b'{"error": "upstream"}'), (429, b"{}"), (500, b"oops"), (200, b"not json"), (200, b"{}")):
+            self.reply = reply
+            with self.assertRaises(self.mod.LicenseServerUnavailable):
+                self.mod.request_renewal("PARE1.old.key", timeout=5)
+
+    def test_nothing_listening(self):
+        port = self.httpd.server_address[1]
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        os.environ["PARE_LICENSE_SERVER"] = f"http://127.0.0.1:{port}"
+        with self.assertRaises(self.mod.LicenseServerUnavailable):
+            self.mod.request_renewal("PARE1.old.key", timeout=2)
+        self.httpd = type("Stub", (), {"shutdown": lambda s: None, "server_close": lambda s: None})()
+
+
 class Fixing(unittest.TestCase):
     def ctx(self, **kw):
         return Context(default_branch="main", files={"package-lock.json"}, **kw)
@@ -154,7 +395,27 @@ class Fixing(unittest.TestCase):
     def test_branch_pushes_get_a_ref_based_condition(self):
         res = fix_workflow(P, "on:\n  push:\n  pull_request_target:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n",
                            self.ctx(), include_review=True, only={"superseded-runs"})
-        self.assertIn("github.ref != 'refs/heads/main' || github.event_name == 'pull_request_target'", res.after)
+        cond = "github.ref != 'refs/heads/main' || github.event_name == 'pull_request_target'"
+        conc = parse_yaml(res.after)["concurrency"]
+        self.assertEqual(conc["cancel-in-progress"], "${{ " + cond + " }}")
+        # Pushes to main fall through to github.run_id: a group of their own, never queued or dropped.
+        self.assertEqual(conc["group"], "${{ github.workflow }}-${{ (" + cond + ") && "
+                                        "(github.event.pull_request.number || github.ref) || github.run_id }}")
+
+    def test_runs_that_are_never_cancelled_get_a_group_of_their_own(self):
+        # Sharing one group per branch would hold each push to main pending behind the last, and GitHub drops a
+        # pending run when a newer one queues, so a merged commit could go untested.
+        res = fix_workflow(P, "on:\n  push:\n    branches: [main]\n  pull_request:\n  schedule:\n    - cron: '0 3 * * *'\n"
+                              "jobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n", self.ctx())
+        conc = parse_yaml(res.after)["concurrency"]
+        self.assertEqual(conc["group"], "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}")
+        self.assertEqual(conc["cancel-in-progress"], "${{ github.event_name == 'pull_request' }}")
+
+    def test_reusable_workflows_are_left_for_review(self):
+        res = fix_workflow(P, "on:\n  pull_request:\n  workflow_call:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n",
+                           self.ctx(), only={"superseded-runs"})
+        self.assertFalse(res.changed)
+        self.assertIn("workflow_call", dict((f.rule, why) for f, why in res.skipped)["superseded-runs"])
 
     def test_push_mapping_forms(self):
         bare = fix_workflow(P, "on:\n  push:\n  pull_request:\njobs: {}\n", self.ctx(), True, {"duplicate-runs"})

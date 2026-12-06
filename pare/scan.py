@@ -11,12 +11,97 @@ from typing import Any, Callable
 
 from . import __version__
 from .github import FOREVER, GitHub, GitHubError, RateLimited
-from .history import History, JobSample, Run, choose_samples
+from .history import History, JobSample, Run, choose_samples, parse_time
 from .pricing import PRICING_AS_OF, RATES
 from .rules import Context, Finding, run_rules
 from .workflow import Workflow, WorkflowError, load_workflow
 
 WORKFLOW_DIR = ".github/workflows"
+
+# GitHub returns at most this many runs for a listing filtered by `created`, however many pages are asked for.
+# A busy repository can pass it inside 30 days, so the window is split until each part fits.
+GITHUB_RUN_CAP = 1000
+
+
+def _iso(t: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
+def list_runs(gh: GitHub, owner: str, name: str, since: float, since_s: str, now: float,
+              limit: int) -> tuple[list[dict], bool]:
+    """Every run created since `since`, newest first, up to `limit`. Returns (runs, truncated)."""
+    path = f"/repos/{owner}/{name}/actions/runs"
+    first = list(gh.paginate(path, {"created": f">={since_s}"}, "workflow_runs", min(limit, GITHUB_RUN_CAP)))
+    if len(first) < GITHUB_RUN_CAP or limit <= GITHUB_RUN_CAP:
+        return first, len(first) >= limit
+
+    found: dict[int, dict] = {}
+    hit_cap = False
+
+    def fetch(lo: int, hi: int) -> None:
+        nonlocal hit_cap
+        if len(found) >= limit:
+            return
+        items = list(gh.paginate(path, {"created": f"{_iso(lo)}..{_iso(hi)}"}, "workflow_runs", GITHUB_RUN_CAP))
+        if len(items) >= GITHUB_RUN_CAP:
+            if hi - lo > 60:
+                mid = (lo + hi) // 2
+                fetch(mid + 1, hi)  # newest half first, so a `limit` cut keeps the most recent runs
+                fetch(lo, mid)
+                return
+            hit_cap = True  # over 1,000 runs in one minute: keep what GitHub gives
+        for item in items:
+            found.setdefault(item["id"], item)
+
+    fetch(int(since), int(now))
+    runs = sorted(found.values(), key=lambda r: (r.get("created_at") or "", r["id"]), reverse=True)
+    return runs[:limit], hit_cap or len(runs) >= limit
+
+
+ARTIFACT_PAGES = 3            # read at most the 300 newest artifacts
+ARTIFACT_SAMPLE_SECONDS = 86400  # stop once the artifacts read cover a day of uploads
+ARTIFACT_DEFAULT_KEEP = 90 * 86400
+
+
+def artifact_storage(gh: GitHub, owner: str, name: str, now: float) -> tuple[int | None, int]:
+    """Bytes of artifacts the repository keeps, and how many artifacts an estimate rests on.
+
+    When GitHub lists every artifact, the bytes are the exact sum of those not yet expired and the
+    second value is 0. A longer list can't be scaled by its count, because the count includes
+    expired artifacts: on a busy repository it is mostly history. Instead the newest artifacts give
+    the upload rate, and storage held at a steady rate is what is uploaded per second times the
+    seconds each upload is kept (Little's law), capped at what the listed count could hold.
+    """
+    path = f"/repos/{owner}/{name}/actions/artifacts"
+    listed: list[dict] = []
+    total = 0
+    for page in range(1, ARTIFACT_PAGES + 1):
+        body = gh.get(path, {"per_page": 100, "page": page})
+        items = body.get("artifacts", []) if isinstance(body, dict) else []
+        total = max(total, int(body.get("total_count") or 0) if isinstance(body, dict) else 0)
+        listed.extend(items)
+        if len(items) < 100 or len(listed) >= total:
+            break
+        created = [t for t in (parse_time(a.get("created_at")) for a in listed) if t]
+        if created and now - min(created) >= ARTIFACT_SAMPLE_SECONDS:
+            break
+    if not listed:
+        return None, 0
+    sizes = [int(a.get("size_in_bytes") or 0) for a in listed]
+    if len(listed) >= total:
+        return sum(s for s, a in zip(sizes, listed) if not a.get("expired")), 0
+    created = [parse_time(a.get("created_at")) for a in listed]
+    known = [t for t in created if t]
+    if not known:
+        return None, 0
+    window = max(now - min(known), 3600.0)  # every artifact read was uploaded in this time
+    kept = 0.0
+    for a, s, made in zip(listed, sizes, created):
+        if made:
+            expires = parse_time(a.get("expires_at"))
+            kept += s * (expires - made if expires and expires > made else ARTIFACT_DEFAULT_KEEP)
+    ceiling = sum(sizes) / len(listed) * total
+    return int(min(kept / window, ceiling)), len(listed)
 
 
 @dataclass
@@ -224,10 +309,8 @@ def scan(repo: str, gh: GitHub, opts: Options | None = None, local_root: str | o
 
     say(f"Listing workflow runs from the last {opts.days} days")
     since_s = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(since))
-    raw_runs = list(gh.paginate(f"/repos/{owner}/{name}/actions/runs", {"created": f">={since_s}"},
-                                "workflow_runs", opts.max_runs))
+    raw_runs, truncated = list_runs(gh, owner, name, since, since_s, now, opts.max_runs)
     runs = [Run.from_api(r) for r in raw_runs]
-    truncated = len(runs) >= opts.max_runs
     if truncated:
         notes.append(f"Run list capped at {opts.max_runs:,} runs; the window was shortened to match and monthly "
                      f"figures are scaled from it. Raise --max-runs to cover the full {opts.days} days.")
@@ -276,21 +359,15 @@ def scan(repo: str, gh: GitHub, opts: Options | None = None, local_root: str | o
         notes.append(f"GitHub returned a server error for {server_errors} of the {len(chosen)} sampled runs; "
                      "those runs are priced from their wall-clock time instead of job by job.")
 
-    artifact_bytes = None
     try:
-        arts = gh.get(f"/repos/{owner}/{name}/actions/artifacts", {"per_page": 100})
-        listed = arts.get("artifacts", [])
-        live = [a for a in listed if not a.get("expired")]
-        if listed:
-            scale = max(1.0, arts.get("total_count", len(listed)) / len(listed))
-            artifact_bytes = int(sum(a.get("size_in_bytes", 0) for a in live) * scale)
+        artifact_bytes, artifact_sample = artifact_storage(gh, owner, name, now)
     except GitHubError:
-        pass
+        artifact_bytes, artifact_sample = None, 0
 
     history = History(runs, samples, since=since, now=now, default_branch=default_branch, public=public,
                       rates=opts.rates, truncated=truncated)
     ctx = Context(default_branch=default_branch, history=history, files=files,
-                  artifact_bytes=artifact_bytes, rates=opts.rates)
+                  artifact_bytes=artifact_bytes, artifact_sample=artifact_sample, rates=opts.rates)
     findings = run_rules(workflows, ctx, opts.disabled)
 
     if public:

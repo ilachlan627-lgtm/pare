@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cancel superseded GitHub Actions runs without breaking main · Pare</title>
+<meta name="description" content="Every push to a pull request starts a new run while the old one keeps billing. The concurrency block that stops it, and how to keep it from cancelling or queueing your main-branch builds.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cancel superseded GitHub Actions runs without breaking main">
+<meta property="og:description" content="Every push to a pull request starts a new run while the old one keeps billing. The concurrency block that stops it, and how to keep it from cancelling or queueing your main-branch builds.">
+<meta property="og:image" content="https://ilachlan627-lgtm.github.io/pare/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ilachlan627-lgtm.github.io/pare/cancel-superseded-runs.html">
+<style>
+:root{color-scheme:light;--paper:#f4f1ea;--card:#fffdf8;--ink:#1b1a17;--muted:#6b675e;--rule:#d9d4c7;--waste:#b3261e;--link:#1d4ed8;--code:#ebe7dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Charter,Georgia,serif;font-size:18px;line-height:1.6}
+main{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+nav{display:flex;justify-content:space-between;gap:16px;font-size:14px;margin-bottom:28px}
+nav a,a{color:var(--link)}
+.brand{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--ink);text-decoration:none}
+h1{font-size:clamp(30px,4.6vw,42px);line-height:1.12;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:24px;margin:40px 0 10px}
+.lede{font-size:20px;color:var(--muted);margin:0 0 8px}
+.meta{font-size:14px;color:var(--muted)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre,.cmd{background:var(--ink);color:var(--paper);font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.55;padding:12px 16px;border-radius:6px;overflow-x:auto;white-space:pre}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:4px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:ui-monospace,Menlo,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.waste{color:var(--waste);font-weight:700}
+.small{font-size:14px;color:var(--muted)}
+li{margin:6px 0}
+.calc{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:14px 0}
+.calc .row{display:grid;grid-template-columns:1fr 150px 110px 34px;gap:10px;align-items:center;margin:8px 0}
+.calc select,.calc input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+.calc .out{text-align:right;font-variant-numeric:tabular-nums}
+.calc button{font:inherit;font-size:14px;border:1px solid var(--rule);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer}
+.calc .row button{justify-self:end;width:34px;padding:6px 0}
+.calc .total{display:flex;justify-content:space-between;border-top:1px solid var(--rule);margin-top:12px;padding-top:12px;font-weight:700;font-size:20px}
+.calc label{font-size:15px}
+.calc .pair{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin:8px 0}
+@media (max-width:560px){.calc .row{grid-template-columns:1fr 1fr}.calc .row .out{grid-column:1}.calc .pair{grid-template-columns:1fr}}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<nav><a class="brand" href="./">pare</a><span><a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="./#pricing">Pricing</a> · <a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a></span></nav>
+<h1>Stop paying for GitHub Actions runs nobody will read</h1>
+<p class="lede">Every push to a pull request starts a fresh run. GitHub lets the previous one carry on to the end, and bills every minute of it. Four lines of YAML stop that. Here they are, and the two ways the usual version goes wrong.</p>
+<p class="meta">December 2026</p>
+
+<h2>The block</h2>
+<p>Put this at the top level of the workflow file, next to <code>on:</code> and <code>jobs:</code>:</p>
+<pre><code>concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}</code></pre>
+<ul>
+<li><code>github.workflow</code> keeps workflows out of each other's way: a new lint run never cancels a test run.</li>
+<li>On pull request events, <code>github.event.pull_request.number</code> puts every run of one pull request in the same group, so the newest push cancels the run before it.</li>
+<li>Every other event (pushes to <code>main</code>, tags, schedules, manual runs, merge queues) has no pull request number and falls through to <code>github.run_id</code>, which no other run has. Those runs share a group with nothing, so nothing cancels them and nothing makes them wait.</li>
+<li><code>cancel-in-progress</code> is true only for pull requests. With the group above that is belt and braces: only pull request runs are ever cancelled.</li>
+</ul>
+
+<h2>What leaving it out costs</h2>
+<p>In December 2026 we scanned 30 companies' open-source repositories. In 29 of them, at least one workflow lets a pull request run keep going after a newer commit replaces it: 231 workflows in all (<a href="oss-ci-bills.html">the study</a>). In <code>pydantic/pydantic</code>, run history showed 16 runs in 15 days that kept going after a newer commit, 1,881 minutes in all. At private-repository list prices that is about $77 a month, mostly macOS and Windows minutes. Public repositories don't pay for standard runners, so pydantic isn't billed for it; a private repository with the same workflow would be.</p>
+
+<h2>The version most people copy, and why it bites</h2>
+<p>The block you will find most often groups runs by branch:</p>
+<pre><code>concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true</code></pre>
+<p>On a pull request that works. On your default branch it causes two problems:</p>
+<ol>
+<li><b>It cancels pushes to <code>main</code>.</b> A merge that lands while the previous merge's run is still going cancels that run. The earlier commit never finishes its checks, and a deploy in that run stops halfway.</li>
+<li><b>A shared group queues and drops runs even when nothing is cancelled.</b> Setting <code>cancel-in-progress</code> to false for <code>main</code> isn't enough. GitHub allows one running and one pending run per group: a new run waits for the running one to finish, and when another arrives, the waiting run is cancelled before it starts. Merge three pull requests in quick succession and the middle commit is never tested on <code>main</code>.</li>
+</ol>
+<p>Giving every run that shouldn't be cancelled a group of its own, with <code>github.run_id</code>, avoids both.</p>
+
+<h2>Three more things to check</h2>
+<ul>
+<li><b>Reusable workflows.</b> Inside a workflow called with <code>workflow_call</code>, <code>github.workflow</code> and <code>github.run_id</code> are the caller's. A workflow-level <code>concurrency</code> block in the called workflow that builds the same group as its caller collides with it, and GitHub cancels the run to break the deadlock. Put the block in the caller, or give the called workflow's group a prefix of its own.</li>
+<li><b>Deployments.</b> Don't let a cancellation stop a deploy halfway. Keep deploy jobs on events that are never cancelled, such as pushes to <code>main</code> and tags, or give the deploy job its own job-level group with <code>cancel-in-progress: false</code>.</li>
+<li><b><code>pull_request_target</code>.</b> Those runs have a pull request number too, so they share the pull request's group, but the condition above never cancels them. Add <code>|| github.event_name == 'pull_request_target'</code> to it if you want it to.</li>
+</ul>
+
+<h2>Find out what it costs you</h2>
+<p>Pare reads your repository's real run history, prices every job at GitHub's list rates, and lists the waste with links to the runs that prove it. The scan is free and runs on your machine with a read-only token:</p>
+<div class="cmd">pipx install pare-ci
+pare scan your-org/your-repo</div>
+<p><code>pare fix</code> then writes the patch, leaving your comments and formatting alone. Previews are free, and so is applying fixes on public repositories; on private ones it's part of <a href="./#pricing">Pare Team</a>.</p>
+<p class="small">More: <a href="cancel-superseded-runs.html">Cancel superseded runs</a> · <a href="github-actions-timeouts.html">What a hung job costs</a> · <a href="github-actions-macos-cost.html">macOS and Windows minutes</a> · <a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="oss-ci-bills.html">What 30 open-source projects' CI would cost</a></p>
+<footer>Pare · prices as published by GitHub on 5 December 2026 · not affiliated with GitHub.</footer>
+</main></body></html>

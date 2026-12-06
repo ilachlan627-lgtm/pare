@@ -180,6 +180,13 @@ class Costing(unittest.TestCase):
         self.assertAlmostEqual(h.month, 1.0)
         self.assertAlmostEqual(h.monthly(5), 5)
 
+    def test_runners_priced_with_rate_are_not_reported_as_unpriced(self):
+        r = make_run(1)
+        job = make_job("a", "self-hosted", NOW - 5 * DAY, 90)
+        self.assertEqual(history([r], {1: [job]}).unpriced_minutes(), {"self-hosted": 2})
+        priced = history([r], {1: [job]}, rates={**RATES, "self-hosted": 0.004})
+        self.assertEqual(priced.unpriced_minutes(), {})   # --rate self-hosted=... prices them
+
     def test_truncated_window_scales_up(self):
         h = history([make_run(1, start=NOW - 10 * DAY)], truncated=True)
         self.assertAlmostEqual(h.window_days, 10)
@@ -195,6 +202,23 @@ class MeasuredWaste(unittest.TestCase):
         self.assertEqual(waste["count"], 1)
         self.assertAlmostEqual(waste["minutes"], 8.0)                  # ran 10 min, replaced after 2
         self.assertAlmostEqual(waste["usd"], 8 * 0.006)
+
+    def test_superseded_ends_when_the_jobs_end_not_when_github_last_touched_the_run(self):
+        t = NOW - 5 * DAY
+        old = make_run(1, branch="b", start=t, wall=11 * 3600)        # updated_at bumped 11 hours later
+        new = make_run(2, branch="b", start=t + 120, wall=600)
+        late = make_run(3, branch="c", start=t, wall=11 * 3600)       # unsampled, same problem
+        newer = make_run(4, branch="c", start=t + 120, wall=600)
+        jobless = make_run(5, branch="d", start=t, wall=3 * 3600, conclusion="failure")  # sampled: no jobs ran
+        newest = make_run(6, branch="d", start=t + 120, wall=600)
+        h = history([old, new, late, newer, jobless, newest], {1: [make_job("a", "ubuntu-latest", t, 600)],
+                                                               2: [make_job("a", "ubuntu-latest", t + 120, 600)],
+                                                               5: []})
+        waste = h.superseded()[".github/workflows/ci.yml"]
+        # run 1: its job ran 10 min, replaced after 2 -> 8 min. Run 3's billing is unknown and run 5 billed nothing.
+        self.assertEqual(waste["count"], 1)
+        self.assertAlmostEqual(waste["minutes"], 8.0)
+        self.assertAlmostEqual(h.profile(old["path"]).max_wall, 600)
 
     def test_superseded_ignores_cancelled_same_sha_and_default_branch(self):
         t = NOW - 5 * DAY

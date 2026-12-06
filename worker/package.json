@@ -1,0 +1,13 @@
+{
+  "name": "pare-licence",
+  "private": true,
+  "type": "module",
+  "description": "Issues and renews Pare licence keys for Paddle subscriptions.",
+  "scripts": {
+    "test": "node --test test/",
+    "dev": "node dev/server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

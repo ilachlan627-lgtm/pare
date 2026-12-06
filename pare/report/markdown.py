@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..plans import link_text, next_step
 from ..scan import Report
 from .terminal import FIX_LABEL, money
 
@@ -44,6 +45,10 @@ def render_markdown(report: Report, title: str | None = None) -> str:
             out += ["", "</details>", ""]
     elif report.workflows:
         out += ["No waste found in these workflows.", ""]
+    step = next_step(report.public, sum(1 for f in report.findings if f.fix in ("auto", "review")))
+    if step:
+        text, url = step
+        out += [f"**Next step.** {text}" + (f" [{link_text(url)}]({url})" if url else ""), ""]
     for err in report.errors:
         out.append(f"> Could not parse `{err}`")
     for note in report.notes:

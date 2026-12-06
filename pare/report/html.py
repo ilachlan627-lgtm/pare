@@ -6,6 +6,7 @@ import time
 from html import escape as e
 
 from .. import __version__
+from ..plans import link_text, next_step
 from ..pricing import PRICING_AS_OF
 from ..scan import Report
 from .terminal import FIX_LABEL, money
@@ -148,6 +149,12 @@ def render_html(report: Report) -> str:
             p.append("</div></details>")
     elif report.workflows:
         p.append('<h2>Findings</h2><div class="card">No waste found in these workflows.</div>')
+
+    step = next_step(report.public, sum(1 for f in report.findings if f.fix in ("auto", "review")))
+    if step:
+        text, url = step
+        link = f' <a href="{e(url, quote=True)}">{e(link_text(url))}</a>' if url else ""
+        p.append(f'<h2>Next step</h2><div class="card">{_md_inline(text)}{link}</div>')
 
     notes = list(report.notes) + [f"Could not parse {x}" for x in report.errors]
     if notes:

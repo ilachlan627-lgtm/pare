@@ -2,7 +2,14 @@
 
 A key is ``PARE1.<payload>.<signature>``: a base64url JSON payload and an
 Ed25519 signature over it. Keys are verified offline against the public key
-below, so nothing phones home and CI never depends on a licence server.
+below.
+
+A key bought through the website carries its Paddle subscription ID (``sub``)
+and expires a week after the paid period ends. When such a key is within
+``RENEW_DAYS`` of expiring, Pare sends it to the licence server, which checks
+the subscription with Paddle and returns a fresh key. That is the only network
+call licensing ever makes; keys without ``sub`` never renew and never call out.
+Renewed keys are cached on disk so a machine only asks once per period.
 
 Pro features are free on public repositories; everything else needs a key in
 ``PARE_LICENSE`` or ``~/.config/pare/license``.
@@ -11,19 +18,27 @@ Pro features are free on public repositories; everything else needs a key in
 from __future__ import annotations
 
 import base64
+import datetime as _dt
 import json
 import os
 import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-from .. import HOMEPAGE
+from .. import __version__
+from ..github import ssl_context
+from ..plans import PRICING_URL
 from . import ed25519
 
 PUBLIC_KEY = bytes.fromhex(os.environ.get(
     "PARE_LICENSE_PUBLIC_KEY", "bf6b679dc47727fa4e52b3cf28f636adc508a4bd169d04410a75cc56218692dd"))
+LICENSE_SERVER = "https://pare-licence.ilachlan627.workers.dev"
 PREFIX = "PARE1"
-BUY_URL = f"{HOMEPAGE}#pricing"
+BUY_URL = PRICING_URL   # where checkout is
+RENEW_DAYS = 3          # start renewing this many days before a key expires
+RENEW_TIMEOUT = 8.0     # seconds
 
 PLANS = {
     "trial": "Trial",
@@ -38,6 +53,14 @@ class LicenseError(Exception):
     pass
 
 
+class LicenseRefused(LicenseError):
+    """The licence server answered and will not renew this key (for example, the subscription ended)."""
+
+
+class LicenseServerUnavailable(LicenseError):
+    """The licence server could not be reached or gave an unusable answer. Nothing is known either way."""
+
+
 @dataclass
 class License:
     id: str
@@ -45,14 +68,28 @@ class License:
     plan: str
     expires: str          # YYYY-MM-DD
     repos: int | None = None
+    sub: str | None = None  # Paddle subscription ID: present on keys that renew themselves
 
     @property
     def expired(self) -> bool:
-        return time.strftime("%Y-%m-%d", time.gmtime()) > self.expires
+        return _today() > self.expires
+
+    @property
+    def days_left(self) -> int:
+        return (_dt.date.fromisoformat(self.expires) - _dt.date.fromisoformat(_today())).days
+
+    @property
+    def renews(self) -> bool:
+        return bool(self.sub)
 
     def describe(self) -> str:
         cap = f", up to {self.repos} repositories" if self.repos else ""
-        return f"{PLANS.get(self.plan, self.plan)} plan for {self.customer}{cap}, valid until {self.expires}"
+        tail = ", renews automatically while the subscription is active" if self.sub else ""
+        return f"{PLANS.get(self.plan, self.plan)} plan for {self.customer}{cap}, valid until {self.expires}{tail}"
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())
 
 
 def _b64(data: bytes) -> str:
@@ -63,13 +100,16 @@ def _unb64(text: str) -> bytes:
     return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
 
 
-def issue(secret: bytes, *, customer: str, plan: str, expires: str, key_id: str, repos: int | None = None) -> str:
+def issue(secret: bytes, *, customer: str, plan: str, expires: str, key_id: str, repos: int | None = None,
+          sub: str | None = None) -> str:
     if plan not in PLANS:
         raise LicenseError(f"unknown plan {plan!r}")
     time.strptime(expires, "%Y-%m-%d")
     payload = {"id": key_id, "customer": customer, "plan": plan, "exp": expires}
     if repos:
         payload["repos"] = int(repos)
+    if sub:
+        payload["sub"] = sub
     body = _b64(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode())
     sig = ed25519.sign(secret, f"{PREFIX}.{body}".encode())
     return f"{PREFIX}.{body}.{_b64(sig)}"
@@ -89,15 +129,26 @@ def parse(key: str, public_key: bytes | None = None) -> License:
     if not ok:
         raise LicenseError("licence key signature is not valid")
     try:
+        expires = str(payload["exp"])
+        _dt.date.fromisoformat(expires)
+        sub = payload.get("sub")
         return License(id=str(payload["id"]), customer=str(payload["customer"]), plan=str(payload["plan"]),
-                       expires=str(payload["exp"]), repos=payload.get("repos"))
+                       expires=expires, repos=payload.get("repos"), sub=str(sub) if sub else None)
     except KeyError:
         raise LicenseError("licence key is missing fields") from None
+    except ValueError:
+        raise LicenseError("licence key has an invalid expiry date") from None
 
 
 def config_path() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
     return Path(base) / "pare" / "license"
+
+
+def cache_path() -> Path:
+    """Where renewed keys are kept. Never the file the user installed their key in."""
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    return Path(base) / "pare" / "license-renewed"
 
 
 def find_key() -> str | None:
@@ -109,21 +160,118 @@ def find_key() -> str | None:
     return None
 
 
+def _cached(for_sub: str) -> tuple[str, License] | None:
+    try:
+        key = cache_path().read_text().strip()
+        lic = parse(key)
+    except (OSError, LicenseError):
+        return None
+    return (key, lic) if lic.sub == for_sub else None
+
+
+def _save_cache(key: str) -> None:
+    path = cache_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(key + "\n")
+        tmp.chmod(0o600)
+        tmp.replace(path)
+    except OSError:
+        pass  # a read-only or missing home directory only costs a renewal next time
+
+
+def best(key: str) -> tuple[str, License]:
+    """The installed key, or a newer renewal of the same subscription from the cache."""
+    lic = parse(key)
+    if lic.sub:
+        cached = _cached(lic.sub)
+        if cached and cached[1].expires > lic.expires:
+            return cached
+    return key, lic
+
+
 def current() -> License | None:
-    """The installed licence, or None when absent. Raises LicenseError when present but invalid."""
+    """The licence in use, or None when absent. Raises LicenseError when present but invalid."""
     key = find_key()
-    return parse(key) if key else None
+    return best(key)[1] if key else None
+
+
+def renewal_url() -> str:
+    return (os.environ.get("PARE_LICENSE_SERVER") or LICENSE_SERVER).rstrip("/") + "/v1/renew"
+
+
+def request_renewal(key: str, timeout: float = RENEW_TIMEOUT) -> str:
+    """Ask the licence server for a fresh copy of a subscription key and return it.
+
+    Raises LicenseRefused when the server says no, LicenseServerUnavailable when it can't be asked.
+    """
+    req = urllib.request.Request(
+        renewal_url(), data=json.dumps({"key": key}).encode(), method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json",
+                 "User-Agent": f"pare/{__version__}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
+            body = json.loads(resp.read(65536) or b"{}")
+    except urllib.error.HTTPError as exc:
+        try:
+            body = json.loads(exc.read(65536) or b"{}")
+        except (ValueError, OSError):
+            body = {}
+        finally:
+            exc.close()
+        message = body.get("error") if isinstance(body, dict) else None
+        if 400 <= exc.code < 500 and exc.code not in (408, 429):
+            raise LicenseRefused(message or f"the licence server would not renew this key (HTTP {exc.code})") from None
+        raise LicenseServerUnavailable(f"the licence server returned HTTP {exc.code}") from None
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        reason = getattr(exc, "reason", None) or exc
+        raise LicenseServerUnavailable(f"could not reach the licence server ({reason})") from None
+    new = body.get("key") if isinstance(body, dict) else None
+    if not isinstance(new, str):
+        raise LicenseServerUnavailable("the licence server sent an unexpected reply")
+    return new
+
+
+def renew(key: str, lic: License) -> License:
+    """Fetch, check and cache a renewal of a subscription key. Returns the renewed licence."""
+    new_key = request_renewal(key)
+    try:
+        new = parse(new_key)
+    except LicenseError as exc:
+        raise LicenseServerUnavailable(f"the licence server sent a key that does not verify ({exc})") from None
+    if new.sub != lic.sub:
+        raise LicenseServerUnavailable("the licence server sent a key for a different subscription")
+    _save_cache(new_key)
+    return new
 
 
 def require(feature: str, *, public: bool | None = None, org: bool = False) -> License | None:
-    """Gate a Pro feature. Public repositories are free; otherwise a valid key is needed."""
+    """Gate a Pro feature. Public repositories are free; otherwise a valid key is needed.
+
+    A subscription key close to expiry is renewed first. If that fails, a key that has not
+    expired yet still works; an expired one raises (LicenseServerUnavailable when the server
+    could not be reached, so callers in CI can step aside instead of failing the build).
+    """
     if public is True and not org:
         return None
-    lic = current()
-    if lic is None:
+    key = find_key()
+    if not key:
         raise LicenseError(
             f"`{feature}` is a Pare Pro feature. It is free on public repositories; for private ones, "
-            f"set PARE_LICENSE to a licence key. Plans and trial keys: {BUY_URL}")
+            f"set PARE_LICENSE to a licence key. Plans: {BUY_URL}")
+    key, lic = best(key)
+    if lic.sub and lic.days_left <= RENEW_DAYS:
+        try:
+            lic = renew(key, lic)
+        except LicenseServerUnavailable as exc:
+            if lic.expired:
+                raise LicenseServerUnavailable(
+                    f"Your Pare licence key expired on {lic.expires} and could not be renewed: {exc}. "
+                    "It renews automatically while your subscription is active, so try again shortly.") from None
+        except LicenseRefused as exc:
+            if lic.expired:
+                raise LicenseError(f"Your Pare licence expired on {lic.expires}: {exc}") from None
     if lic.expired:
         raise LicenseError(f"Your Pare licence expired on {lic.expires}. Renew at {BUY_URL}")
     if org and lic.plan not in ORG_PLANS:

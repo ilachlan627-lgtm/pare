@@ -139,8 +139,10 @@ class FakeGitHub:
             return [{"type": "file", "name": p.rsplit("/", 1)[-1], "path": p} for p in self.workflows]
         if path.endswith("/contents/"):
             return [{"type": "file", "path": f} for f in self.files]
-        if path.endswith("/actions/artifacts"):
-            return {"total_count": len(self.artifacts), "artifacts": self.artifacts}
+        if path.endswith("/actions/artifacts"):  # newest first; the count may include expired artifacts
+            per, page = int((params or {}).get("per_page", 30)), int((params or {}).get("page", 1))
+            return {"total_count": getattr(self, "artifact_total", len(self.artifacts)),
+                    "artifacts": self.artifacts[(page - 1) * per:page * per]}
         raise GitHubError(f"unexpected {path}", 404)
 
     def paginate(self, path, params, key, limit, ttl=None):
@@ -148,7 +150,13 @@ class FakeGitHub:
         if path.endswith("/repos"):
             yield from getattr(self, "repos", [])
         elif path.endswith("/actions/runs"):
-            yield from self.runs[:limit]
+            runs = self.runs
+            created = (params or {}).get("created", "")
+            if ".." in created:  # a range, as GitHub's search syntax takes it
+                lo, hi = created.split("..")
+                runs = [r for r in runs if lo <= r["created_at"] <= hi]
+            runs = sorted(runs, key=lambda r: r["created_at"], reverse=True)
+            yield from runs[:min(limit, getattr(self, "run_cap", len(runs) or 1))]
         elif path.endswith("/jobs"):
             run_id = int(path.split("/")[-2])
             yield from self.jobs.get(run_id, [])

@@ -1,0 +1,17 @@
+// Pare licence server. Deployed by Cloudflare Workers Builds from this folder.
+// Secrets live in the Cloudflare dashboard, never here: PARE_SIGNING_KEY and PADDLE_API_KEY.
+{
+  "name": "pare-licence",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "PARE_PUBLIC_KEY": "bf6b679dc47727fa4e52b3cf28f636adc508a4bd169d04410a75cc56218692dd",
+    "PRICE_TEAM": "pri_01m92fdqhrvfcf2t2z014fxvzs",
+    "PRICE_BUSINESS": "pri_01m92ffr3a6780krcb11939w26",
+    "ALLOWED_ORIGINS": "https://ilachlan627-lgtm.github.io",
+    "PADDLE_API_BASE": "https://api.paddle.com"
+  }
+}

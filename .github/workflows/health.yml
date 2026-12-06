@@ -1,0 +1,102 @@
+name: Health
+
+# Every day, check what paying customers rely on: the website and its checkout
+# wiring, the licence server and its access to Paddle, the PyPI package, and the
+# published Action at @v1. If anything fails, GitHub emails the repository owner.
+on:
+  schedule:
+    - cron: "17 20 * * *"   # 06:17 in eastern Australia
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/health.yml"]
+
+permissions:
+  contents: read
+
+env:
+  SITE: https://ilachlan627-lgtm.github.io/pare
+  LICENCE_SERVER: https://pare-licence.ilachlan627.workers.dev
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Website pages load
+        run: |
+          set -euo pipefail
+          # A push that adds a page usually adds it to this list too, and this job can start
+          # before GitHub Pages has deployed it, so a missing page gets two minutes to appear.
+          # Retries add a query string so a cached 404 can't answer them.
+          for page in "" sample-report.html oss-ci-bills.html cancel-superseded-runs.html github-actions-timeouts.html github-actions-macos-cost.html \
+                      github-actions-cost-calculator.html terms.html privacy.html refunds.html og.png og-study.png; do
+            for wait in 0 20 40 60; do
+              sleep "$wait"
+              url="$SITE/$page"; [ "$wait" = 0 ] || url="$url?retry=$wait"
+              code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors "$url" || true)
+              [ "$code" = 200 ] && break
+            done
+            echo "$code /$page"
+            test "$code" = 200
+          done
+
+      - name: Checkout is wired up on the pricing page
+        run: |
+          set -euo pipefail
+          page=$(curl -sS --retry 3 --retry-all-errors "$SITE/")
+          for needle in 'data-plan="team"' 'data-plan="business"' 'https://cdn.paddle.com/paddle/v2/paddle.js' \
+                        "$LICENCE_SERVER/v1/claim" 'https://customer-portal.paddle.com/' 'buy=(team|business)'; do
+            grep -qF -- "$needle" <<<"$page" || { echo "::error::The pricing page no longer contains: $needle"; exit 1; }
+          done
+          echo "Buy buttons, Paddle.js, licence claim, customer portal and Buy links are all present."
+
+      - name: Licence server is healthy and can read from Paddle
+        run: |
+          set -euo pipefail
+          curl -sS --retry 3 --retry-all-errors "$LICENCE_SERVER/v1/health?paddle=1" | tee health.json
+          echo
+          python3 -c 'import json, sys; d = json.load(open("health.json")); sys.exit(0 if d.get("ok") is True else "::error::The licence server reports a problem (see above).")'
+
+      - name: Licence server accepts calls from the website
+        run: |
+          set -euo pipefail
+          allowed=$(curl -sS -o /dev/null -D - -X OPTIONS --retry 3 --retry-all-errors \
+                      -H "Origin: https://ilachlan627-lgtm.github.io" -H "Access-Control-Request-Method: POST" \
+                      "$LICENCE_SERVER/v1/claim" | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
+          echo "allowed origin: $allowed"
+          test "$allowed" = "https://ilachlan627-lgtm.github.io"
+
+      - name: PyPI serves the latest release, and v1 points at it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api() { curl -sS --retry 3 --retry-all-errors -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/$1"; }
+          tag=$(api releases/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+          version=${tag#v}
+          python3 -m venv "$RUNNER_TEMP/pypi"
+          "$RUNNER_TEMP/pypi/bin/pip" install --quiet --disable-pip-version-check --no-cache-dir "pare-ci==$version"
+          "$RUNNER_TEMP/pypi/bin/pare" --version
+          test "$("$RUNNER_TEMP/pypi/bin/pare" --version)" = "pare $version"
+          sha() { api "git/ref/tags/$1" | python3 -c 'import json, sys; print(json.load(sys.stdin)["object"]["sha"])'; }
+          test "$(sha v1)" = "$(sha "$tag")" || { echo "::error::The v1 tag does not point at the latest release ($tag)."; exit 1; }
+          echo "PyPI has $version and v1 points at $tag."
+
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - id: pare
+        uses: ilachlan627-lgtm/pare@v1
+      - name: The published Action produced a report
+        env:
+          SPEND: ${{ steps.pare.outputs.monthly-spend }}
+          FINDINGS: ${{ steps.pare.outputs.findings }}
+        run: |
+          echo "monthly-spend=$SPEND findings=$FINDINGS"
+          test -n "$SPEND" && test -n "$FINDINGS" && test -s pare-report.html

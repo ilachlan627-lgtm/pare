@@ -5,35 +5,41 @@
 Pare reads your real workflow run history, prices every job at GitHub's rates, and shows the waste as an itemised bill: which workflow, which runs, how many dollars a month. Each line links to the runs that prove it. Most of it can be fixed with a patch Pare writes for you.
 
 ```
-$ pare scan encode/httpx
+$ pare scan psf/black --sample 600
 
-Pare · encode/httpx · last 30 days
+Pare · psf/black · last 30 days
 
-  CI spend          $2.41 / month     401 billed min · list price
-  Measured waste    $1.01 / month     42% of spend
-  Further estimate  $0.15 / month     needs a stated assumption
-  89 runs read, 30 sampled down to job level (129 jobs)
+  CI spend          $806.48 / month              48,989 billed min · list price
+  Measured waste    $21.86 / month               3% of spend
+  Further estimate  $648.66 / month              needs a stated assumption
+  2,839 runs read, 600 sampled down to job level (2956 jobs)
 
-Findings (4)
- 1. MEASURED  Jobs can hang for six hours before GitHub stops them  $0.98/mo  [auto-fix]
-    .github/workflows/test-suite.yml:11  missing-timeout
-    1 sampled job ran far past anything a successful run has needed and billed 165 extra
-    minutes before failing or being cancelled.
-    e.g. https://github.com/encode/httpx/actions/runs/43866586030
+Findings (54)
+ 1. MEASURED  Old runs keep billing after a newer commit is pushed  $11.75/mo  [fix with review]
+    .github/workflows/pypi_upload.yml:3  superseded-runs
+    26 runs in the last 30 days kept running after a newer commit had already started the same
+    workflow on the same branch. Nothing cancels them, so they billed 523 minutes for results nobody
+    used.
+    e.g. https://github.com/psf/black/actions/runs/44622071756
 
- 2. MEASURED  Old runs keep billing after a newer commit is pushed  $0.03/mo  [auto-fix]
+ 2. MEASURED  Every pull request commit is built twice  $9.72/mo  [fix with review]
+    .github/workflows/test.yml:4  duplicate-runs
     ...
 ```
 
-That is real output from a real public repository, scanned on 5 December 2026. The numbers are small because httpx is a small, quiet project on cheap Linux runners. The pattern is the point: one test job hung for 2 hours 55 minutes while its four siblings finished in under a minute, and 42% of that month's CI minutes went to it. The same hang on a macOS runner costs ten times as much. [See the full report](https://ilachlan627-lgtm.github.io/pare/sample-report.html), or the [overview page](https://ilachlan627-lgtm.github.io/pare/).
+That is real output from a real public repository, scanned on 5 December 2026. Black tests every pull request on Linux, macOS and Windows, so its CI would cost about $800 a month at private-repository list prices. Pare can prove $21.86 of that was thrown away: wheel builds that kept running after a newer commit replaced them, and commits tested twice, once for `push` and once for `pull_request`. The bigger number is an estimate: macOS and Windows legs on pull requests cost up to $384 a month, and how much of that you save depends on how many PR commits you stop testing there. [See the full report](https://ilachlan627-lgtm.github.io/pare/sample-report.html), or the [overview page](https://ilachlan627-lgtm.github.io/pare/).
+
+We also ran Pare on the public repositories of 30 companies (Next.js, Mattermost, Deno, Pydantic and others): [what their CI would cost at list price, and the patterns behind it](https://ilachlan627-lgtm.github.io/pare/oss-ci-bills.html). The raw results are on the [`study-2026-12`](https://github.com/ilachlan627-lgtm/pare/tree/study-2026-12/data) branch.
+
+Guides: [cancel superseded runs without breaking `main`](https://ilachlan627-lgtm.github.io/pare/cancel-superseded-runs.html) · [what a hung job costs](https://ilachlan627-lgtm.github.io/pare/github-actions-timeouts.html) · [what macOS and Windows minutes cost](https://ilachlan627-lgtm.github.io/pare/github-actions-macos-cost.html) · [GitHub Actions cost calculator](https://ilachlan627-lgtm.github.io/pare/github-actions-cost-calculator.html).
 
 ## Install
 
 ```bash
-pipx install git+https://github.com/ilachlan627-lgtm/pare
+pipx install pare-ci
 ```
 
-Python 3.9 or newer. One dependency (PyYAML). Nothing leaves your machine except calls to the GitHub API. Plain `pip install git+https://github.com/ilachlan627-lgtm/pare` works too.
+The package is `pare-ci` (`pare` on PyPI is an unrelated project); the command it installs is `pare`. Python 3.9 or newer. One dependency (PyYAML). Scans send nothing anywhere except calls to the GitHub API; a paid subscription key also asks the licence server for a fresh copy about once a month. Plain `pip install pare-ci` works too, and `pipx install git+https://github.com/ilachlan627-lgtm/pare` installs the latest unreleased commit.
 
 ## Use
 
@@ -62,7 +68,7 @@ Set `GITHUB_TOKEN` (or log in with `gh`) for a full-depth scan. Without a token 
 | `rerun-tax` | Minutes spent re-running flaky workflows | run history | manual |
 | `stale-scheduled-runs` | Scheduled CI re-testing an unchanged commit | run history | manual |
 | `artifact-retention` | Artifacts kept for the 90-day default | — | review |
-| `artifact-storage` | Artifact storage currently held | artifacts API | manual |
+| `artifact-storage` | Artifact storage the repository keeps | artifacts API | manual |
 
 Findings come in three kinds, and the report never blurs them:
 
@@ -79,7 +85,7 @@ Findings come in three kinds, and the report never blurs them:
 
 Rates are GitHub's published list prices as of 2026-12-05 (`pare/pricing.py`). Standard runners are free in public repositories, so for a public repo Pare shows what the same usage would cost in a private one and says so. Self-hosted and third-party runners are counted in minutes and priced at $0 unless you pass `--rate self-hosted=0.004`.
 
-What it does not know: your negotiated discount and your plan's included minutes. Artifact storage is extrapolated from the 100 most recent artifacts. Treat the output as list-price exposure, not an invoice.
+What it does not know: your negotiated discount and your plan's included minutes. Artifact storage is exact when GitHub lists every artifact; otherwise it is estimated from the upload rate of the newest artifacts (up to 300) and how long each is kept. Treat the output as list-price exposure, not an invoice.
 
 ## Auto-fix
 
@@ -87,7 +93,7 @@ What it does not know: your negotiated discount and your plan's included minutes
 
 ```diff
 +concurrency:
-+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
++  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
 +  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 +
  jobs:
@@ -163,7 +169,11 @@ The Action runs on Linux and macOS runners. Outputs: `monthly-spend`, `measured-
 | Private repositories | | 25 | unlimited |
 | Org-wide scan and ranking | | | ✓ |
 
-A licence is a signed key checked offline (`PARE_LICENSE`). No licence server, no telemetry, nothing in your CI that can go down with ours.
+**[Buy Team](https://ilachlan627-lgtm.github.io/pare/?buy=team)** · **[Buy Business](https://ilachlan627-lgtm.github.io/pare/?buy=business)**: each opens Paddle's checkout on the Pare website. Paddle is our reseller and merchant of record, so it takes the payment, issues the invoice and adds any tax. Monthly, cancel any time in [Paddle's customer portal](https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1), 14-day refund ([terms](https://ilachlan627-lgtm.github.io/pare/terms.html), [refunds](https://ilachlan627-lgtm.github.io/pare/refunds.html)).
+
+Your licence key appears on [the website](https://ilachlan627-lgtm.github.io/pare/#pricing) as soon as checkout finishes. Save it as the `PARE_LICENSE` secret for the Action, or run `pare license <KEY>` on your own machine. The key is checked locally and renews itself while you're subscribed: when it is a few days from expiring, Pare sends it (and nothing else) to the licence server, which checks your subscription with Paddle and returns a fresh one. In CI, where nothing is kept between runs, that means one small request per run once the saved key is a month old. You never need to replace the secret.
+
+If the licence server is down, Pare keeps using the key it has. If that key has expired, paid steps in GitHub Actions are skipped with a warning instead of failing your build. There is no telemetry.
 
 ## Development
 
@@ -172,4 +182,6 @@ python -m venv .venv && .venv/bin/pip install -e .
 .venv/bin/python -m unittest discover -s tests -t .
 ```
 
-The core (`pare/`) is MIT. `pare/pro/` (auto-fix, guard, org scans, licensing) is under the [Pare Commercial License](pare/pro/LICENSE): free on public repositories, paid on private ones.
+The licence server is a Cloudflare Worker in [`worker/`](https://github.com/ilachlan627-lgtm/pare/tree/main/worker). `npm test` there runs its tests, and `npm run dev` runs the whole purchase flow on your machine: the website with a fake checkout, and the licence server talking to a fake Paddle.
+
+The core (`pare/`) is MIT. `pare/pro/` (auto-fix, guard, org scans, licensing) is under the [Pare Commercial License](https://github.com/ilachlan627-lgtm/pare/blob/main/pare/pro/LICENSE): free on public repositories, paid on private ones.

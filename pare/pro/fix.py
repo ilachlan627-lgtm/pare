@@ -131,8 +131,18 @@ def _newline(text: str) -> str:
 
 
 def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
+    """Cancel superseded runs, and give every run that must not be cancelled a group of its own.
+
+    A run that shares a group is not just at risk of cancellation: GitHub holds it pending while
+    another run in the group is in progress, and drops it if a newer one queues behind it. So pushes
+    to the default branch, tags, schedules and merge queues get `github.run_id`, which no other run
+    has, and only the runs that should be cancelled share a group.
+    """
     if wf.concurrency is not None:
         return "workflow already has a `concurrency` block; edit it by hand"
+    if "workflow_call" in wf.triggers:
+        return ("workflow is also reusable (`workflow_call`): inside a call, `github.workflow` is the caller's "
+                "name, so a group here can collide with the caller's and GitHub cancels it; edit it by hand")
     jobs_line = wf.raw.key_line("jobs")
     if jobs_line is None or wf.raw.flow:
         return "no top-level block `jobs:` key"
@@ -147,11 +157,13 @@ def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
         cond = f"github.ref != 'refs/heads/{ctx.default_branch}'"
         if "pull_request_target" in pr_events:
             cond += " || github.event_name == 'pull_request_target'"
+        key = f"({cond}) && (github.event.pull_request.number || github.ref) || github.run_id"
     else:
         cond = " || ".join(f"github.event_name == '{e}'" for e in pr_events)
+        key = "github.event.pull_request.number || github.run_id"  # every PR event has a number
     block = [
         "concurrency:",
-        "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}",
+        f"  group: ${{{{ github.workflow }}}}-${{{{ {key} }}}}",
         f"  cancel-in-progress: ${{{{ {cond} }}}}",
         "",
     ]

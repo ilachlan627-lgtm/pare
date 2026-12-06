@@ -61,6 +61,7 @@ class Context:
     history: History | None = None
     files: set[str] | None = None          # repo file paths, when known (for lockfile checks)
     artifact_bytes: int | None = None
+    artifact_sample: int = 0               # >0: artifact_bytes is estimated from this many recent artifacts
     rates: dict[str, float] = field(default_factory=lambda: dict(RATES))
 
 
@@ -434,12 +435,18 @@ def run_rules(workflows: list[Workflow], ctx: Context, disabled: set[str] | None
     if ctx.artifact_bytes:
         gb = ctx.artifact_bytes / 2**30
         if gb >= 0.5:
+            usd = _usd(gb * STORAGE_PER_GB_MONTH)
+            if ctx.artifact_sample:
+                held = (f"At its current upload rate the repository keeps about {gb:,.1f} GB of artifacts (estimated "
+                        f"from its {ctx.artifact_sample} newest artifacts and how long each is kept). At list price "
+                        f"that is about {usd}")
+            else:
+                held = f"The repository currently holds {gb:,.1f} GB of unexpired artifacts. At list price that is {usd}"
             findings.append(Finding(
                 rule="artifact-storage", title="Artifact storage is adding up",
                 kind="estimate", workflow=None, fix="manual",
                 monthly_usd=gb * STORAGE_PER_GB_MONTH,
-                detail=f"The repository currently holds {gb:,.1f} GB of unexpired artifacts. At list price that is "
-                       f"{_usd(gb * STORAGE_PER_GB_MONTH)} a month before your plan's included storage.",
+                detail=f"{held} a month before your plan's included storage.",
                 remedy="Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
             ))
     if disabled:
