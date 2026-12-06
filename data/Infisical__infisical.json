@@ -1,0 +1,943 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "Infisical/infisical",
+  "generated_at": "2026-12-06T00:18:52Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 1.3,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 1500,
+    "sampled_runs": 80,
+    "sampled_jobs": 162,
+    "truncated": true,
+    "authenticated": true,
+    "api_requests": 211,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 1244.83,
+    "monthly_minutes": 207471.1,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/run-blackbox-tests.yml",
+        "name": "Run blackbox tests",
+        "runs_per_month": 2459.9,
+        "monthly_usd": 542.27,
+        "monthly_minutes": 90378.5,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/run-backend-tests.yml",
+        "name": "Run backend tests",
+        "runs_per_month": 2459.9,
+        "monthly_usd": 267.73,
+        "monthly_minutes": 44622.2,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/check-fe-ts-and-lint.yml",
+        "name": "Check Frontend Type and Lint check",
+        "runs_per_month": 2412.2,
+        "monthly_usd": 76.92,
+        "monthly_minutes": 12819.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/check-api-for-breaking-changes.yml",
+        "name": "Check API For Breaking Changes",
+        "runs_per_month": 2340.5,
+        "monthly_usd": 60.98,
+        "monthly_minutes": 10163.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/check-be-ts-and-lint.yml",
+        "name": "Check Backend PR types and lint",
+        "runs_per_month": 2340.5,
+        "monthly_usd": 52.24,
+        "monthly_minutes": 8707.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/validate-pr-description.yml",
+        "name": "Validate PR Description",
+        "runs_per_month": 5469.1,
+        "monthly_usd": 50.73,
+        "monthly_minutes": 8454.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/validate-pr-title.yml",
+        "name": "Validate PR Title",
+        "runs_per_month": 5373.6,
+        "monthly_usd": 48.51,
+        "monthly_minutes": 8084.3,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/validate-db-schemas.yml",
+        "name": "Validate DB schemas",
+        "runs_per_month": 2340.5,
+        "monthly_usd": 36.29,
+        "monthly_minutes": 6048.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/check-docs-style.yml",
+        "name": "Check docs style",
+        "runs_per_month": 3558.5,
+        "monthly_usd": 31.42,
+        "monthly_minutes": 5236.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/check-non-re2-regex.yml",
+        "name": "Detect Non-RE2 Regex",
+        "runs_per_month": 3558.5,
+        "monthly_usd": 24.5,
+        "monthly_minutes": 4083.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/publish-storybook-chromatic.yml",
+        "name": "Publish Storybook to Chromatic",
+        "runs_per_month": 692.6,
+        "monthly_usd": 11.86,
+        "monthly_minutes": 1976.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/check-v4-design-lint.yml",
+        "name": "Check v4 design lint",
+        "runs_per_month": 1289.7,
+        "monthly_usd": 11.39,
+        "monthly_minutes": 1897.9,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/release-standalone-docker-img-postgres-offical.yml",
+        "name": "Release standalone docker image",
+        "runs_per_month": 23.9,
+        "monthly_usd": 6.59,
+        "monthly_minutes": 1098.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/validate-upgrade-impact.yml",
+        "name": "Validate upgrade impact data",
+        "runs_per_month": 549.3,
+        "monthly_usd": 6.37,
+        "monthly_minutes": 1061.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/check-migration-file-edited.yml",
+        "name": "Check migration file edited",
+        "runs_per_month": 549.3,
+        "monthly_usd": 6.03,
+        "monthly_minutes": 1004.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/publish-openapi-spec.yml",
+        "name": "Publish OpenAPI Spec",
+        "runs_per_month": 143.3,
+        "monthly_usd": 4.65,
+        "monthly_minutes": 774.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/run-helm-chart-tests-infisical-standalone-postgres.yml",
+        "name": "Run Helm Chart Tests for Infisical Standalone Postgres",
+        "runs_per_month": 119.4,
+        "monthly_usd": 3.48,
+        "monthly_minutes": 580.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/helm-release-infisical-core.yml",
+        "name": "Release Infisical Core Helm chart",
+        "runs_per_month": 23.9,
+        "monthly_usd": 1.15,
+        "monthly_minutes": 191.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/run-helm-chart-tests-infisical-gateway.yml",
+        "name": "Run Helm Chart Tests for Gateway",
+        "runs_per_month": 47.8,
+        "monthly_usd": 0.86,
+        "monthly_minutes": 143.3,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/generate-release-changelog.yml",
+        "name": "Generate Changelog",
+        "runs_per_month": 23.9,
+        "monthly_usd": 0.43,
+        "monthly_minutes": 71.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/dependabot/update-graph",
+        "name": "Graph Update: go_modules in /tests #1756972795",
+        "runs_per_month": 23.9,
+        "monthly_usd": 0.29,
+        "monthly_minutes": 47.8,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/issue-labeler.yml",
+        "name": "Issue Product Labeler",
+        "runs_per_month": 23.9,
+        "monthly_usd": 0.14,
+        "monthly_minutes": 23.9,
+        "confidence": "medium",
+        "active": true
+      }
+    ],
+    "by_os": {
+      "linux": 1244.83
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 10.96,
+    "estimated_monthly_usd": 6.58,
+    "auto_fixable": 17
+  },
+  "findings": [
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/check-fe-ts-and-lint.yml",
+      "detail": "6 runs in the last 1 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 26 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 3.69,
+      "monthly_minutes": 614.7,
+      "evidence": [
+        "https://github.com/Infisical/infisical/actions/runs/47444842534",
+        "https://github.com/Infisical/infisical/actions/runs/47411703705",
+        "https://github.com/Infisical/infisical/actions/runs/47400345865"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/check-be-ts-and-lint.yml",
+      "detail": "5 runs in the last 1 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 20 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 2.93,
+      "monthly_minutes": 488.0,
+      "evidence": [
+        "https://github.com/Infisical/infisical/actions/runs/47444842562",
+        "https://github.com/Infisical/infisical/actions/runs/47411704061",
+        "https://github.com/Infisical/infisical/actions/runs/47400345724"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/validate-db-schemas.yml",
+      "detail": "8 runs in the last 1 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 18 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 2.59,
+      "monthly_minutes": 431.4,
+      "evidence": [
+        "https://github.com/Infisical/infisical/actions/runs/47444842648",
+        "https://github.com/Infisical/infisical/actions/runs/47400322813",
+        "https://github.com/Infisical/infisical/actions/runs/47411704008"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/check-non-re2-regex.yml",
+      "detail": "6 runs in the last 1 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 6 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 2,
+      "monthly_usd": 0.91,
+      "monthly_minutes": 151.0,
+      "evidence": [
+        "https://github.com/Infisical/infisical/actions/runs/47411703896",
+        "https://github.com/Infisical/infisical/actions/runs/47400325259",
+        "https://github.com/Infisical/infisical/actions/runs/47400346395"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/check-docs-style.yml",
+      "detail": "2 runs in the last 1 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 6 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 0.85,
+      "monthly_minutes": 141.1,
+      "evidence": [
+        "https://github.com/Infisical/infisical/actions/runs/47411703606",
+        "https://github.com/Infisical/infisical/actions/runs/47411629645"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/run-blackbox-tests.yml",
+      "detail": "1 re-run attempt in the last 1 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 3.18,
+      "monthly_minutes": 530.5,
+      "evidence": [
+        "https://github.com/Infisical/infisical/actions/runs/47445482498"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/run-backend-tests.yml",
+      "detail": "1 re-run attempt in the last 1 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 2.34,
+      "monthly_minutes": 390.2,
+      "evidence": [
+        "https://github.com/Infisical/infisical/actions/runs/47445482461"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-storage",
+      "title": "Artifact storage is adding up",
+      "kind": "estimate",
+      "workflow": null,
+      "detail": "The repository currently holds 4.2 GB of unexpired artifacts. At list price that is $1.06 a month before your plan's included storage.",
+      "remedy": "Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
+      "fix": "manual",
+      "job": null,
+      "line": null,
+      "monthly_usd": 1.06,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/bump-helm-infisical-core-app-version.yml",
+      "detail": "2 jobs (`bump`, `notify`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 25,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "bump": {
+            "minutes": 60,
+            "source": "default",
+            "line": 25
+          },
+          "notify": {
+            "minutes": 60,
+            "source": "default",
+            "line": 338
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/check-dockerfile-pins.yml",
+      "detail": "1 job (`cli-pin`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 11,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "cli-pin": {
+            "minutes": 60,
+            "source": "default",
+            "line": 11
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/check-dockerfile-pins.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/check-docs-style.yml",
+      "detail": "2 jobs (`changes`, `vale`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "review",
+      "job": null,
+      "line": 17,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "changes": {
+            "minutes": 10,
+            "source": "history",
+            "line": 17
+          },
+          "vale": {
+            "minutes": 60,
+            "source": "default",
+            "line": 47
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/check-migration-file-edited.yml",
+      "detail": "1 job (`rename`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 10,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "rename": {
+            "minutes": 10,
+            "source": "history",
+            "line": 10
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/check-migration-file-edited.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/check-non-re2-regex.yml",
+      "detail": "1 job (`check-non-re2-regex`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 7,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "check-non-re2-regex": {
+            "minutes": 10,
+            "source": "history",
+            "line": 7
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/generate-release-changelog.yml",
+      "detail": "1 job (`generate_changelog`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 21,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "generate_changelog": {
+            "minutes": 60,
+            "source": "default",
+            "line": 21
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/helm-docs.yml",
+      "detail": "1 job (`generate-helm-docs`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 4,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "generate-helm-docs": {
+            "minutes": 60,
+            "source": "default",
+            "line": 4
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/helm-release-infisical-core.yml",
+      "detail": "3 jobs (`check-version`, `test-helm`, `release`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 15,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "check-version": {
+            "minutes": 60,
+            "source": "default",
+            "line": 15
+          },
+          "test-helm": {
+            "minutes": 60,
+            "source": "default",
+            "line": 34
+          },
+          "release": {
+            "minutes": 60,
+            "source": "default",
+            "line": 103
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/helm-release-infisical-nkp.yml",
+      "detail": "2 jobs (`test-helm`, `release`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 6,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test-helm": {
+            "minutes": 60,
+            "source": "default",
+            "line": 6
+          },
+          "release": {
+            "minutes": 60,
+            "source": "default",
+            "line": 33
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/issue-labeler.yml",
+      "detail": "1 job (`add-product-label`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 8,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "add-product-label": {
+            "minutes": 60,
+            "source": "default",
+            "line": 8
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release-freeze-check.yml",
+      "detail": "1 job (`freeze-check`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 11,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "freeze-check": {
+            "minutes": 60,
+            "source": "default",
+            "line": 11
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release-standalone-docker-img-postgres-offical.yml",
+      "detail": "3 jobs (`infisical-standalone`, `infisical-fips-standalone`, `trigger-binary-release`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 27,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "infisical-standalone": {
+            "minutes": 60,
+            "source": "default",
+            "line": 27
+          },
+          "infisical-fips-standalone": {
+            "minutes": 60,
+            "source": "default",
+            "line": 153
+          },
+          "trigger-binary-release": {
+            "minutes": 60,
+            "source": "default",
+            "line": 240
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release_helm_gateway.yaml",
+      "detail": "2 jobs (`test-helm`, `release-helm`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 6,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test-helm": {
+            "minutes": 60,
+            "source": "default",
+            "line": 6
+          },
+          "release-helm": {
+            "minutes": 60,
+            "source": "default",
+            "line": 57
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/run-helm-chart-tests-infisical-gateway.yml",
+      "detail": "1 job (`test-helm`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 9,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test-helm": {
+            "minutes": 60,
+            "source": "default",
+            "line": 9
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/run-helm-chart-tests-infisical-gateway.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 2,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/run-helm-chart-tests-infisical-standalone-postgres.yml",
+      "detail": "1 job (`test-helm`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 9,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test-helm": {
+            "minutes": 15,
+            "source": "history",
+            "line": 9
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/run-helm-chart-tests-infisical-standalone-postgres.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 2,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/validate-pr-description.yml",
+      "detail": "1 job (`validate-pr-description`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 11,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "validate-pr-description": {
+            "minutes": 60,
+            "source": "default",
+            "line": 11
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/validate-pr-description.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/validate-pr-title.yml",
+      "detail": "1 job (`validate-pr-title`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 8,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "validate-pr-title": {
+            "minutes": 10,
+            "source": "history",
+            "line": 8
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/validate-pr-title.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/validate-upgrade-impact.yml",
+      "detail": "1 job (`validate`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 12,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "validate": {
+            "minutes": 10,
+            "source": "history",
+            "line": 12
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/validate-upgrade-impact.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    }
+  ],
+  "notes": [
+    "Run list capped at 1,500 runs; the window was shortened to match and monthly figures are scaled from it. Raise --max-runs to cover the full 30 days.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices."
+  ],
+  "errors": []
+}
