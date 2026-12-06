@@ -91,7 +91,7 @@ What it does not know: your negotiated discount and your plan's included minutes
 
 ```diff
 +concurrency:
-+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
++  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
 +  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 +
  jobs:

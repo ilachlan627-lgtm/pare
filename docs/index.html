@@ -152,14 +152,14 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       <div>
         <p class="eyebrow">The patch</p>
         <h2 class="big">Five added lines. Zero reformatting.</h2>
-        <p class="lede">This is part of the patch Pare wrote for the scan above. The timeout was learned from history, so it cannot cut a run that would have passed. Pull requests get cancelled when a newer commit lands; releases and pushes to <code>main</code> never do.</p>
+        <p class="lede">This is part of the patch Pare wrote for the scan above. The timeout was learned from history, so it cannot cut a run that would have passed. Pull requests get cancelled when a newer commit lands. Releases and pushes to <code>main</code> each get a group of their own, so they are never cancelled or held in a queue.</p>
         <p class="lede">Fixes that change behaviour you should think about are held back until you ask for them. Release jobs are never told to restore a cache.</p>
       </div>
 <pre><span class="ctx">   PIP_UPLOADED_PRIOR_TO: P2D
    PROJECT: https://pypi.org/p/black
 </span>
 <span class="add">+concurrency:
-+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
++  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
 +  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 +</span>
 <span class="ctx"> jobs:
