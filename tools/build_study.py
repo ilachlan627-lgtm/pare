@@ -134,7 +134,7 @@ def build(rows: list[dict], failed: list[str]) -> str:
 <meta property="og:type" content="article">
 <meta property="og:title" content="What {n} open-source projects' CI would cost on GitHub Actions">
 <meta property="og:description" content="{money(total)} a month combined at list price. The patterns that waste it, counted across {n} repositories.">
-<meta property="og:image" content="{SITE}og.png">
+<meta property="og:image" content="{SITE}og-study.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{SITE}oss-ci-bills.html">
 <style>
@@ -167,7 +167,7 @@ footer{{margin-top:48px;font-size:13px;color:var(--muted)}}
 <nav><a class="brand" href="./">pare</a><span><a href="./#pricing">Pricing</a> · <a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a></span></nav>
 <h1>What {n} open-source projects' CI would cost on GitHub Actions</h1>
 <p class="lede">We ran Pare on the public repositories of {n} companies that build on GitHub Actions, priced
-every run at private-repository list prices, and counted the patterns that waste minutes.</p>
+their recent run history at private-repository list prices, and counted the patterns that waste minutes.</p>
 <p class="meta">{when} · Pare {e(version)} · data and method below</p>
 """)
     if biggest:
