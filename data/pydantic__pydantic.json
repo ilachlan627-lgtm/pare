@@ -1,0 +1,852 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "pydantic/pydantic",
+  "generated_at": "2026-12-06T00:27:40Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 15.4,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 1500,
+    "sampled_runs": 80,
+    "sampled_jobs": 2209,
+    "truncated": true,
+    "authenticated": true,
+    "api_requests": 190,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 2265.15,
+    "monthly_minutes": 120818.0,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "name": "CI",
+        "runs_per_month": 439.6,
+        "monthly_usd": 2151.39,
+        "monthly_minutes": 101854.3,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/codspeed.yml",
+        "name": "codspeed",
+        "runs_per_month": 437.6,
+        "monthly_usd": 103.0,
+        "monthly_minutes": 17167.3,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/upload-previews.yml",
+        "name": "Upload previews",
+        "runs_per_month": 470.7,
+        "monthly_usd": 3.63,
+        "monthly_minutes": 605.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/coverage.yml",
+        "name": "Post coverage comment",
+        "runs_per_month": 470.7,
+        "monthly_usd": 2.3,
+        "monthly_minutes": 383.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/enforce-issue-assignment.yml",
+        "name": "Enforce issue assignment",
+        "runs_per_month": 315.1,
+        "monthly_usd": 2.22,
+        "monthly_minutes": 370.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/integration.yml",
+        "name": "Pydantic Family Integration Tests",
+        "runs_per_month": 19.4,
+        "monthly_usd": 1.12,
+        "monthly_minutes": 187.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/backport.yml",
+        "name": "backport",
+        "runs_per_month": 118.6,
+        "monthly_usd": 0.79,
+        "monthly_minutes": 131.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/dependabot/dependabot-updates",
+        "name": "cargo in /pydantic-core - Update #1752635259",
+        "runs_per_month": 50.6,
+        "monthly_usd": 0.61,
+        "monthly_minutes": 102.3,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/update-pydantic-people.yml",
+        "name": "Pydantic people update",
+        "runs_per_month": 1.9,
+        "monthly_usd": 0.07,
+        "monthly_minutes": 11.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/dependabot/update-graph",
+        "name": "Graph Update: uv in /. #1737074107",
+        "runs_per_month": 3.9,
+        "monthly_usd": 0.02,
+        "monthly_minutes": 3.9,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/docs-navigation.yml",
+        "name": "Docs Navigation Check",
+        "runs_per_month": 365.6,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/third-party.yml",
+        "name": "Third party tests",
+        "runs_per_month": 223.7,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      }
+    ],
+    "by_os": {
+      "linux": 433.18,
+      "windows": 222.1,
+      "macos": 1609.9,
+      "unknown": 0.0
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 82.73,
+    "estimated_monthly_usd": 1307.28,
+    "auto_fixable": 9
+  },
+  "findings": [
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/ci.yml",
+      "detail": "16 runs in the last 15 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 1,881 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "review",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 77.29,
+      "monthly_minutes": 3659.1,
+      "evidence": [
+        "https://github.com/pydantic/pydantic/actions/runs/44755696818",
+        "https://github.com/pydantic/pydantic/actions/runs/44763527362",
+        "https://github.com/pydantic/pydantic/actions/runs/47005476344"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/codspeed.yml",
+      "detail": "18 runs in the last 15 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 466 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 5.44,
+      "monthly_minutes": 906.9,
+      "evidence": [
+        "https://github.com/pydantic/pydantic/actions/runs/44759578817",
+        "https://github.com/pydantic/pydantic/actions/runs/45584921188",
+        "https://github.com/pydantic/pydantic/actions/runs/44767349622"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "estimate",
+      "workflow": ".github/workflows/ci.yml",
+      "detail": "macOS and Windows jobs are 47% of this workflow's minutes but 85% of its cost. On pull requests alone that premium is about $1,264 a month at list price. This is the ceiling: the saving is whatever share of PR commits you stop testing on those OSes.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "core-build",
+      "line": 81,
+      "monthly_usd": 1264.46,
+      "monthly_minutes": 33039.7,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/ci.yml",
+      "detail": "6 re-run attempts in the last 15 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 34.87,
+      "monthly_minutes": 1606.4,
+      "evidence": [
+        "https://github.com/pydantic/pydantic/actions/runs/45603578116",
+        "https://github.com/pydantic/pydantic/actions/runs/44767659644",
+        "https://github.com/pydantic/pydantic/actions/runs/46643719147"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-storage",
+      "title": "Artifact storage is adding up",
+      "kind": "estimate",
+      "workflow": null,
+      "detail": "The repository currently holds 25.9 GB of unexpired artifacts. At list price that is $6.48 a month before your plan's included storage.",
+      "remedy": "Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
+      "fix": "manual",
+      "job": null,
+      "line": null,
+      "monthly_usd": 6.48,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/codspeed.yml",
+      "detail": "3 re-run attempts in the last 15 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 1.48,
+      "monthly_minutes": 245.8,
+      "evidence": [
+        "https://github.com/pydantic/pydantic/actions/runs/44775948579",
+        "https://github.com/pydantic/pydantic/actions/runs/45371574176",
+        "https://github.com/pydantic/pydantic/actions/runs/46643718940"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/backport.yml",
+      "detail": "1 job (`plan`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 26,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "plan": {
+            "minutes": 10,
+            "source": "history",
+            "line": 26
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci.yml",
+      "detail": "10 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "core-build-sdist",
+      "line": 76,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "core-build-sdist",
+            4
+          ],
+          [
+            "core-build",
+            8
+          ],
+          [
+            "core-build-pgo",
+            7
+          ],
+          [
+            "core-build-pyemscripten",
+            9
+          ],
+          [
+            "build-pydantic",
+            7
+          ],
+          [
+            "test",
+            7
+          ],
+          [
+            "test-mypy",
+            5
+          ],
+          [
+            "coverage-combine",
+            8
+          ],
+          [
+            "coverage-combine",
+            9
+          ],
+          [
+            "coverage-pr-comment",
+            3
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci.yml",
+      "detail": "29 jobs (`lint`, `core-build-sdist`, `core-build`, `core-build-pgo` and 25 more) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $22.32.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "review",
+      "job": null,
+      "line": 20,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "lint": {
+            "minutes": 10,
+            "source": "history",
+            "line": 20
+          },
+          "core-build-sdist": {
+            "minutes": 10,
+            "source": "history",
+            "line": 49
+          },
+          "core-build": {
+            "minutes": 50,
+            "source": "history",
+            "line": 81
+          },
+          "core-build-pgo": {
+            "minutes": 25,
+            "source": "history",
+            "line": 243
+          },
+          "core-build-pyemscripten": {
+            "minutes": 15,
+            "source": "history",
+            "line": 309
+          },
+          "core-bench": {
+            "minutes": 15,
+            "source": "history",
+            "line": 386
+          },
+          "core-test-builds-arch": {
+            "minutes": 25,
+            "source": "history",
+            "line": 409
+          },
+          "core-test-builds-os": {
+            "minutes": 25,
+            "source": "history",
+            "line": 479
+          },
+          "core-test-os": {
+            "minutes": 15,
+            "source": "history",
+            "line": 527
+          },
+          "core-test-graalpy": {
+            "minutes": 10,
+            "source": "history",
+            "line": 566
+          },
+          "core-test-msrv": {
+            "minutes": 10,
+            "source": "history",
+            "line": 609
+          },
+          "core-test-debug": {
+            "minutes": 15,
+            "source": "history",
+            "line": 648
+          },
+          "core-test-python-debug": {
+            "minutes": 60,
+            "source": "default",
+            "line": 689
+          },
+          "test-pyemscripten": {
+            "minutes": 15,
+            "source": "history",
+            "line": 730
+          },
+          "build-pydantic": {
+            "minutes": 60,
+            "source": "default",
+            "line": 769
+          },
+          "docs-build": {
+            "minutes": 10,
+            "source": "history",
+            "line": 812
+          },
+          "test-memray": {
+            "minutes": 25,
+            "source": "history",
+            "line": 841
+          },
+          "test": {
+            "minutes": 25,
+            "source": "history",
+            "line": 860
+          },
+          "test-plugin": {
+            "minutes": 10,
+            "source": "history",
+            "line": 918
+          },
+          "test-mypy": {
+            "minutes": 10,
+            "source": "history",
+            "line": 941
+          },
+          "test-typechecking-integration": {
+            "minutes": 10,
+            "source": "history",
+            "line": 972
+          },
+          "coverage-combine": {
+            "minutes": 10,
+            "source": "history",
+            "line": 1000
+          },
+          "coverage-pr-comment": {
+            "minutes": 10,
+            "source": "history",
+            "line": 1043
+          },
+          "test-typing-extensions": {
+            "minutes": 15,
+            "source": "history",
+            "line": 1074
+          },
+          "check": {
+            "minutes": 10,
+            "source": "history",
+            "line": 1102
+          },
+          "deploy-docs": {
+            "minutes": 10,
+            "source": "history",
+            "line": 1116
+          },
+          "release-pydantic-core": {
+            "minutes": 60,
+            "source": "default",
+            "line": 1139
+          },
+          "release-pydantic": {
+            "minutes": 60,
+            "source": "default",
+            "line": 1214
+          },
+          "send-tweet": {
+            "minutes": 60,
+            "source": "default",
+            "line": 1265
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/codspeed.yml",
+      "detail": "1 job (`codspeed-profiling`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 20,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "codspeed-profiling": {
+            "minutes": 35,
+            "source": "history",
+            "line": 20
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/coverage.yml",
+      "detail": "1 job (`post-coverage-comment`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 10,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "post-coverage-comment": {
+            "minutes": 10,
+            "source": "history",
+            "line": 10
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/enforce-issue-assignment.yml",
+      "detail": "1 job (`check-assignment`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 13,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "check-assignment": {
+            "minutes": 10,
+            "source": "history",
+            "line": 13
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/enforce-issue-assignment.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/integration.yml",
+      "detail": "2 jobs (`test-pydantic-settings`, `test-pydantic-extra-types`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 12,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test-pydantic-settings": {
+            "minutes": 60,
+            "source": "default",
+            "line": 12
+          },
+          "test-pydantic-extra-types": {
+            "minutes": 60,
+            "source": "default",
+            "line": 30
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/third-party.yml",
+      "detail": "18 jobs (`test-fastapi`, `test-sqlmodel`, `test-beanie`, `test-openapi-python-client` and 14 more) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 33,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test-fastapi": {
+            "minutes": 60,
+            "source": "default",
+            "line": 33
+          },
+          "test-sqlmodel": {
+            "minutes": 60,
+            "source": "default",
+            "line": 71
+          },
+          "test-beanie": {
+            "minutes": 60,
+            "source": "default",
+            "line": 111
+          },
+          "test-openapi-python-client": {
+            "minutes": 60,
+            "source": "default",
+            "line": 157
+          },
+          "test-pandera": {
+            "minutes": 60,
+            "source": "default",
+            "line": 199
+          },
+          "test-odmantic": {
+            "minutes": 60,
+            "source": "default",
+            "line": 246
+          },
+          "test-polar": {
+            "minutes": 60,
+            "source": "default",
+            "line": 299
+          },
+          "test-bentoml": {
+            "minutes": 60,
+            "source": "default",
+            "line": 423
+          },
+          "test-semantic-kernel": {
+            "minutes": 60,
+            "source": "default",
+            "line": 468
+          },
+          "test-langchain": {
+            "minutes": 60,
+            "source": "default",
+            "line": 512
+          },
+          "test-dify": {
+            "minutes": 60,
+            "source": "default",
+            "line": 572
+          },
+          "test-cadwyn": {
+            "minutes": 60,
+            "source": "default",
+            "line": 613
+          },
+          "test-pydantic-xml": {
+            "minutes": 60,
+            "source": "default",
+            "line": 651
+          },
+          "test-redis-om": {
+            "minutes": 60,
+            "source": "default",
+            "line": 691
+          },
+          "test-django-ninja": {
+            "minutes": 60,
+            "source": "default",
+            "line": 753
+          },
+          "test-fastdepends": {
+            "minutes": 60,
+            "source": "default",
+            "line": 792
+          },
+          "test-mcp-python-sdk": {
+            "minutes": 60,
+            "source": "default",
+            "line": 831
+          },
+          "test-fastmcp": {
+            "minutes": 60,
+            "source": "default",
+            "line": 877
+          }
+        }
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/third-party.yml",
+      "detail": "`test-beanie` uses `actions/setup-python@v7.0.0` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "auto",
+      "job": "test-beanie",
+      "line": 135,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/third-party.yml",
+      "detail": "`test-pandera` uses `actions/setup-python@v7.0.0` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "auto",
+      "job": "test-pandera",
+      "line": 221,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/third-party.yml",
+      "detail": "`test-pydantic-xml` uses `actions/setup-python@v7.0.0` without its built-in cache, then installs dependencies with poetry. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: poetry` to the `actions/setup-python` step.",
+      "fix": "review",
+      "job": "test-pydantic-xml",
+      "line": 673,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "poetry",
+        "input": "cache",
+        "lockfile_verified": false
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/third-party.yml",
+      "detail": "`test-django-ninja` uses `actions/setup-python@v7.0.0` without its built-in cache, then installs dependencies with pip. Every run re-downloads and rebuilds them.",
+      "remedy": "Add `cache: pip` to the `actions/setup-python` step.",
+      "fix": "auto",
+      "job": "test-django-ninja",
+      "line": 775,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "pip",
+        "input": "cache",
+        "lockfile_verified": true
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/update-pydantic-people.yml",
+      "detail": "1 job (`pydantic-people`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 13,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "pydantic-people": {
+            "minutes": 60,
+            "source": "default",
+            "line": 13
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/upload-previews.yml",
+      "detail": "1 job (`upload-previews`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 12,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "upload-previews": {
+            "minutes": 60,
+            "source": "default",
+            "line": 12
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Run list capped at 1,500 runs; the window was shortened to match and monthly figures are scaled from it. Raise --max-runs to cover the full 30 days.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices.",
+    "1 workflow(s) had no job-level sample and are priced at the repository's average rate (marked low confidence)."
+  ],
+  "errors": []
+}
