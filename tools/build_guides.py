@@ -126,7 +126,7 @@ def page(slug: str, title: str, description: str, body: str, script: str = "") -
 <div class="cmd">pipx install pare-ci
 pare scan your-org/your-repo</div>
 <p><code>pare fix</code> then writes the patch, leaving your comments and formatting alone. Previews are free, and so is applying fixes on public repositories; on private ones it's part of <a href="./#pricing">Pare Team</a>.</p>
-<p class="small">More: <a href="cancel-superseded-runs.html">Cancel superseded runs</a> · <a href="github-actions-timeouts.html">What a hung job costs</a> · <a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="{STUDY}">What 30 open-source projects' CI would cost</a></p>
+<p class="small">More: <a href="cancel-superseded-runs.html">Cancel superseded runs</a> · <a href="github-actions-timeouts.html">What a hung job costs</a> · <a href="github-actions-macos-cost.html">macOS and Windows minutes</a> · <a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="{STUDY}">What 30 open-source projects' CI would cost</a></p>
 <footer>Pare · prices as published by GitHub on {AS_OF} · not affiliated with GitHub.</footer>
 </main>{script}</body></html>
 """
@@ -309,9 +309,90 @@ def calculator() -> str:
                 "and what superseded runs and hung jobs add.", body, script)
 
 
+def macos() -> str:
+    lin, win, mac = RATES["linux"], RATES["windows"], RATES["macos"]
+    mins = 10                # one test job of this length on each system
+    prs, merges = 600, 150   # pushes to pull requests and merges to main in a month
+    run = (lin + win + mac) * mins
+    before = (prs + merges) * run
+    after = prs * lin * mins + merges * run
+    rows = "".join(f'<tr><td>{e(label(sku))}</td><td class="num">{per_min(RATES[sku])}</td>'
+                   f'<td class="num">{usd(RATES[sku] * mins)}</td></tr>' for sku in ("linux", "windows", "macos"))
+    body = f"""<h1>macOS minutes cost {mac / lin:.0f}× Linux. Spend them where they catch something.</h1>
+<p class="lede">GitHub bills a macOS runner at {per_min(mac)} a minute and Linux at {per_min(lin)}. Test on macOS and Windows at every push to every pull request and they can be most of the bill while running a minority of the minutes. Here is how to keep the coverage and drop most of the cost.</p>
+<p class="meta">December 2026</p>
+
+<h2>The arithmetic</h2>
+<div class="card"><table>
+<thead><tr><th>Runner</th><th class="num">Per minute</th><th class="num">A {mins}-minute job</th></tr></thead>
+<tbody>{rows}</tbody></table></div>
+<p class="small">GitHub's list prices on {AS_OF}. Public repositories don't pay for standard runners. <a href="github-actions-cost-calculator.html">Every runner's price</a>.</p>
+<p>Run a {mins}-minute test job on each of the three and the run costs {usd(run)}: macOS and Windows are two thirds of the minutes and {(win + mac) / (lin + win + mac):.0%} of the money.</p>
+<p>Say a team pushes {prs} commits to pull requests in a month and merges {merges}. With all three systems on every push, that is {prs + merges} × {usd(run)} = {usd(before)}. Test pull requests on Linux and run all three on <code>main</code>: {prs} × {usd(lin * mins)} + {merges} × {usd(run)} = {usd(after)}, which is <span class="waste">{usd(before - after)} a month less</span>. Every merged commit is still tested on every system. The price is that a macOS-only failure turns up after the merge instead of before it. A merge queue removes that, and a label lets a reviewer ask for the full set on a change that looks risky.</p>
+
+<h2>What we found in 30 projects</h2>
+<p>In our December 2026 scan of 30 companies' open-source repositories, macOS and Windows jobs were at least half the list-price cost in 4 of the 29 we could price (<a href="{STUDY}">the study</a>). In <code>pydantic/pydantic</code>'s main CI workflow they were 47% of the minutes and 85% of the cost; in <code>denoland/deno</code>'s, 63% of the minutes and 91% of the cost. At private-repository list prices, Pare puts the most that taking them off pull requests could save at about $1,264 a month for pydantic and $1,068 for deno. Both repositories are public, so neither pays for standard runners, and much of that testing is there for good reason: cross-platform code breaks one system at a time.</p>
+
+<h2>Option 1: a job of its own, with a condition</h2>
+<p>If macOS (or Windows) has a job of its own, an <code>if</code> on the job skips it on pull requests unless someone asks for it:</p>
+<pre><code>on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test
+  test-macos:
+    if: >-
+      github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test</code></pre>
+<ul>
+<li>Pushes to <code>main</code> run it, and so does any pull request with the <code>full-ci</code> label.</li>
+<li><code>labeled</code> is in the activity types so that adding the label starts a run straight away; by default only <code>opened</code>, <code>synchronize</code> and <code>reopened</code> do. Adding any label starts a run, so pair this with the <a href="cancel-superseded-runs.html">concurrency block</a> that cancels the run it replaces.</li>
+<li>GitHub reports a job skipped by its <code>if</code> as a success, so this works even when <code>test-macos</code> is a required status check.</li>
+</ul>
+
+<h2>Option 2: a matrix that depends on the event</h2>
+<p>If macOS and Windows are legs of one matrix, a job-level <code>if</code> can't single them out, because the <code>matrix</code> context isn't available to it. A step-level <code>if</code> can see the matrix, but the job has already started a macOS machine by then and bills at least a minute for it. Build the list of systems from the event instead:</p>
+<pre><code>jobs:
+  test:
+    strategy:
+      matrix:
+        os: >-
+          ${{{{ fromJSON(github.event_name == 'pull_request'
+          &amp;&amp; '["ubuntu-latest"]'
+          || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}}}
+    runs-on: ${{{{ matrix.os }}}}
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test</code></pre>
+<p>One catch: a leg that isn't created never reports a status. If <code>test (macos-latest)</code> is a required status check, a pull request waits for it and can't merge. Use the first option for jobs that are required checks.</p>
+
+<h2>With a merge queue, test every system before the merge</h2>
+<p>If you use GitHub's merge queue, add <code>merge_group:</code> under <code>on:</code>. Both options run the full set on every event that isn't a pull request, so each change is then tested on every system before it reaches <code>main</code>: once, in the queue, instead of at every push to its pull request. The catch about required checks applies here too.</p>
+
+<h2>What Pare does about it</h2>
+<p><code>pare scan</code> lists every workflow that runs macOS or Windows on pull requests and, where there is enough run history, prices what those systems cost on pull requests. It doesn't patch this one: which commits to test on which systems is your call.</p>
+"""
+    return page("github-actions-macos-cost.html", f"GitHub Actions macOS minutes cost {mac / lin:.0f}× Linux: where to run them",
+                f"A macOS minute on GitHub Actions costs about {mac / lin:.0f} times a Linux minute, and Windows about "
+                f"{win / lin:.1f} times. What that does to a CI bill, and how to run them only where they catch something.",
+                body)
+
+
 PAGES = {
     "cancel-superseded-runs.html": superseded,
     "github-actions-timeouts.html": timeouts,
+    "github-actions-macos-cost.html": macos,
     "github-actions-cost-calculator.html": calculator,
 }
 
