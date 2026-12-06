@@ -262,6 +262,8 @@ pare scan your-org/your-repo</div>
 <p>Or add it to a workflow with <code>uses: ilachlan627-lgtm/pare@v1</code>. It lists each wasted minute with the run that
 proves it, and writes the patch. Fixes are free on public repositories; on private ones they're part of
 <a href="./#pricing">Pare Team</a>.</p>
+<p class="small">Guides: <a href="cancel-superseded-runs.html">cancel superseded runs without breaking <code>main</code></a> ·
+<a href="github-actions-timeouts.html">what a hung job costs</a> · <a href="github-actions-cost-calculator.html">GitHub Actions cost calculator</a>.</p>
 <p class="small">Maintainers of any project here: if a number looks wrong, email the address on the
 <a href="./">Pare website</a> and it'll be corrected.</p>
 <footer>Pare · prices as published by GitHub · not affiliated with GitHub or any project listed.</footer>

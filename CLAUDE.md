@@ -37,7 +37,8 @@ Run it by hand from the Actions tab after anything risky.
   `sample-report.html`, generated legal pages, and `BUSINESS.md` (plan and assumptions).
 - `tools/`: `issue_license.py` mints keys by hand; `build_legal.py` generates the legal pages;
   `build_study.py` builds `docs/oss-ci-bills.html` (the 30-project study) from the JSON results on
-  the `study-2026-12` branch.
+  the `study-2026-12` branch; `build_guides.py` builds the guide pages and the cost calculator in
+  `docs/` from `pare/pricing.py` (re-run it after changing a rate: `tests/test_site.py` checks).
 - `action.yml` and `scripts/action.sh`: the composite Action.
 
 ## Commands

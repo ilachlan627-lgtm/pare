@@ -31,6 +31,8 @@ That is real output from a real public repository, scanned on 5 December 2026. B
 
 We also ran Pare on the public repositories of 30 companies (Next.js, Mattermost, Deno, Pydantic and others): [what their CI would cost at list price, and the patterns behind it](https://ilachlan627-lgtm.github.io/pare/oss-ci-bills.html). The raw results are on the [`study-2026-12`](https://github.com/ilachlan627-lgtm/pare/tree/study-2026-12/data) branch.
 
+Guides: [cancel superseded runs without breaking `main`](https://ilachlan627-lgtm.github.io/pare/cancel-superseded-runs.html) · [what a hung job costs](https://ilachlan627-lgtm.github.io/pare/github-actions-timeouts.html) · [GitHub Actions cost calculator](https://ilachlan627-lgtm.github.io/pare/github-actions-cost-calculator.html).
+
 ## Install
 
 ```bash
@@ -91,7 +93,7 @@ What it does not know: your negotiated discount and your plan's included minutes
 
 ```diff
 +concurrency:
-+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
++  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
 +  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 +
  jobs:

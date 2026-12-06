@@ -395,7 +395,27 @@ class Fixing(unittest.TestCase):
     def test_branch_pushes_get_a_ref_based_condition(self):
         res = fix_workflow(P, "on:\n  push:\n  pull_request_target:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n",
                            self.ctx(), include_review=True, only={"superseded-runs"})
-        self.assertIn("github.ref != 'refs/heads/main' || github.event_name == 'pull_request_target'", res.after)
+        cond = "github.ref != 'refs/heads/main' || github.event_name == 'pull_request_target'"
+        conc = parse_yaml(res.after)["concurrency"]
+        self.assertEqual(conc["cancel-in-progress"], "${{ " + cond + " }}")
+        # Pushes to main fall through to github.run_id: a group of their own, never queued or dropped.
+        self.assertEqual(conc["group"], "${{ github.workflow }}-${{ (" + cond + ") && "
+                                        "(github.event.pull_request.number || github.ref) || github.run_id }}")
+
+    def test_runs_that_are_never_cancelled_get_a_group_of_their_own(self):
+        # Sharing one group per branch would hold each push to main pending behind the last, and GitHub drops a
+        # pending run when a newer one queues, so a merged commit could go untested.
+        res = fix_workflow(P, "on:\n  push:\n    branches: [main]\n  pull_request:\n  schedule:\n    - cron: '0 3 * * *'\n"
+                              "jobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n", self.ctx())
+        conc = parse_yaml(res.after)["concurrency"]
+        self.assertEqual(conc["group"], "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}")
+        self.assertEqual(conc["cancel-in-progress"], "${{ github.event_name == 'pull_request' }}")
+
+    def test_reusable_workflows_are_left_for_review(self):
+        res = fix_workflow(P, "on:\n  pull_request:\n  workflow_call:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n",
+                           self.ctx(), only={"superseded-runs"})
+        self.assertFalse(res.changed)
+        self.assertIn("workflow_call", dict((f.rule, why) for f, why in res.skipped)["superseded-runs"])
 
     def test_push_mapping_forms(self):
         bare = fix_workflow(P, "on:\n  push:\n  pull_request:\njobs: {}\n", self.ctx(), True, {"duplicate-runs"})
