@@ -1,0 +1,1215 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "astral-sh/ruff",
+  "generated_at": "2026-12-06T00:22:25Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 1.0,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 1500,
+    "sampled_runs": 80,
+    "sampled_jobs": 1271,
+    "truncated": true,
+    "authenticated": true,
+    "api_requests": 201,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 0.0,
+    "monthly_minutes": 1450559.4,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/release.yml",
+        "name": "Release",
+        "runs_per_month": 12810.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 15248.2,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/typing_conformance.yaml",
+        "name": "Run typing conformance",
+        "runs_per_month": 5160.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 15993.6,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/memory_report.yaml",
+        "name": "Run memory report",
+        "runs_per_month": 5190.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 23590.3,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci.yaml",
+        "name": "CI",
+        "runs_per_month": 13260.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 1330998.4,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ty-ecosystem-analyzer.yaml",
+        "name": "ty ecosystem-analyzer",
+        "runs_per_month": 5160.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 58358.7,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pull-request-labels-and-title.yml",
+        "name": "Label pull requests and prefix ty titles",
+        "runs_per_month": 840.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 960.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/publish-ty-playground.yml",
+        "name": "[ty Playground] Release",
+        "runs_per_month": 240.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 2385.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/sync-ruff-security.yml",
+        "name": "Sync ruff-security",
+        "runs_per_month": 420.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 501.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/sync-ruff-dev.yml",
+        "name": "Sync ruff-dev",
+        "runs_per_month": 420.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 619.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pull-request-reviewers.yml",
+        "name": "Select pull request reviewers",
+        "runs_per_month": 1410.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 1573.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ai-policy.yml",
+        "name": "AI policy",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 30.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/daily_fuzz.yaml",
+        "name": "Daily parser fuzz",
+        "runs_per_month": 30.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 300.0,
+        "confidence": "medium",
+        "active": true
+      }
+    ],
+    "by_os": {
+      "linux": 0.0,
+      "macos": 0.0,
+      "windows": 0.0
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 0,
+    "estimated_monthly_usd": 1733.81,
+    "auto_fixable": 4
+  },
+  "findings": [
+    {
+      "rule": "artifact-storage",
+      "title": "Artifact storage is adding up",
+      "kind": "estimate",
+      "workflow": null,
+      "detail": "The repository currently holds 6,935.2 GB of unexpired artifacts. At list price that is $1,734 a month before your plan's included storage.",
+      "remedy": "Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
+      "fix": "manual",
+      "job": null,
+      "line": null,
+      "monthly_usd": 1733.81,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/ci.yaml",
+      "detail": "9 re-run attempts in the last 1 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 0.0,
+      "monthly_minutes": 22503.8,
+      "evidence": [
+        "https://github.com/astral-sh/ruff/actions/runs/47559681917",
+        "https://github.com/astral-sh/ruff/actions/runs/47548796956",
+        "https://github.com/astral-sh/ruff/actions/runs/47547647070"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-binaries.yml",
+      "detail": "17 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "sdist",
+      "line": 75,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "sdist",
+            5
+          ],
+          [
+            "macos-x86_64",
+            5
+          ],
+          [
+            "macos-x86_64",
+            7
+          ],
+          [
+            "macos-aarch64",
+            8
+          ],
+          [
+            "macos-aarch64",
+            10
+          ],
+          [
+            "windows",
+            8
+          ],
+          [
+            "windows",
+            10
+          ],
+          [
+            "linux",
+            7
+          ],
+          [
+            "linux",
+            9
+          ],
+          [
+            "linux-aarch64",
+            7
+          ],
+          [
+            "linux-aarch64",
+            9
+          ],
+          [
+            "linux-cross",
+            5
+          ],
+          [
+            "linux-cross",
+            7
+          ],
+          [
+            "musllinux",
+            5
+          ],
+          [
+            "musllinux",
+            7
+          ],
+          [
+            "musllinux-cross",
+            5
+          ],
+          [
+            "musllinux-cross",
+            7
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "expensive-os-on-prs",
+      "title": "macOS and Windows jobs run on every pull request commit",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-binaries.yml",
+      "detail": "macOS runners bill at 10.3x the Linux rate and Windows runners bill at 1.7x the Linux rate. Running the full OS matrix on every PR push pays that premium for commits that usually pass or fail on Linux first.",
+      "remedy": "Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
+      "fix": "manual",
+      "job": "macos-x86_64",
+      "line": 82,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-binaries.yml",
+      "detail": "9 jobs (`sdist`, `macos-x86_64`, `macos-aarch64`, `windows` and 5 more) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $22.32.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 42,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "sdist": {
+            "minutes": 60,
+            "source": "default",
+            "line": 42
+          },
+          "macos-x86_64": {
+            "minutes": 60,
+            "source": "default",
+            "line": 82
+          },
+          "macos-aarch64": {
+            "minutes": 60,
+            "source": "default",
+            "line": 134
+          },
+          "windows": {
+            "minutes": 60,
+            "source": "default",
+            "line": 204
+          },
+          "linux": {
+            "minutes": 60,
+            "source": "default",
+            "line": 293
+          },
+          "linux-aarch64": {
+            "minutes": 60,
+            "source": "default",
+            "line": 371
+          },
+          "linux-cross": {
+            "minutes": 60,
+            "source": "default",
+            "line": 446
+          },
+          "musllinux": {
+            "minutes": 60,
+            "source": "default",
+            "line": 537
+          },
+          "musllinux-cross": {
+            "minutes": 60,
+            "source": "default",
+            "line": 604
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-docker.yml",
+      "detail": "4 jobs (`docker-build`, `docker-publish`, `docker-publish-extra`, `docker-republish`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 33,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "docker-build": {
+            "minutes": 60,
+            "source": "default",
+            "line": 33
+          },
+          "docker-publish": {
+            "minutes": 60,
+            "source": "default",
+            "line": 114
+          },
+          "docker-publish-extra": {
+            "minutes": 60,
+            "source": "default",
+            "line": 188
+          },
+          "docker-republish": {
+            "minutes": 60,
+            "source": "default",
+            "line": 296
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-docker.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "review",
+      "job": null,
+      "line": 10,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-playground.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build",
+      "line": 47,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build",
+            7
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-playground.yml",
+      "detail": "1 job (`build`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 23,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "build": {
+            "minutes": 60,
+            "source": "default",
+            "line": 23
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-wasm.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build",
+      "line": 61,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build",
+            8
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-wasm.yml",
+      "detail": "1 job (`build`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 34,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "build": {
+            "minutes": 60,
+            "source": "default",
+            "line": 34
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci.yaml",
+      "detail": "4 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "ecosystem",
+      "line": 868,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "ecosystem",
+            12
+          ],
+          [
+            "ecosystem",
+            14
+          ],
+          [
+            "fuzz-ty",
+            10
+          ],
+          [
+            "minimize-ty-fuzz",
+            5
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci.yaml",
+      "detail": "4 jobs (`determine_changes`, `cargo-shear`, `ty-completion-evaluation`, `required-checks-passed`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 62,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "determine_changes": {
+            "minutes": 10,
+            "source": "history",
+            "line": 62
+          },
+          "cargo-shear": {
+            "minutes": 10,
+            "source": "history",
+            "line": 1184
+          },
+          "ty-completion-evaluation": {
+            "minutes": 10,
+            "source": "history",
+            "line": 1198
+          },
+          "required-checks-passed": {
+            "minutes": 10,
+            "source": "history",
+            "line": 1760
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/daily_fuzz.yaml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "fuzz",
+      "line": 84,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "fuzz",
+            7
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/daily_fuzz.yaml",
+      "detail": "1 job (`create-issue-on-failure`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 96,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "create-issue-on-failure": {
+            "minutes": 60,
+            "source": "default",
+            "line": 96
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/memory_report.yaml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "memory_report",
+      "line": 125,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "memory_report",
+            8
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/notify-dependents.yml",
+      "detail": "1 job (`update-dependents`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 21,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "update-dependents": {
+            "minutes": 60,
+            "source": "default",
+            "line": 21
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-crates.yml",
+      "detail": "1 job (`crates-publish-ruff`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 19,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "crates-publish-ruff": {
+            "minutes": 60,
+            "source": "default",
+            "line": 19
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-docs.yml",
+      "detail": "1 job (`mkdocs`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 29,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "mkdocs": {
+            "minutes": 60,
+            "source": "default",
+            "line": 29
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-mirror.yml",
+      "detail": "1 job (`publish-mirror`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 24,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "publish-mirror": {
+            "minutes": 60,
+            "source": "default",
+            "line": 24
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-playground.yml",
+      "detail": "1 job (`publish`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 32,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "publish": {
+            "minutes": 60,
+            "source": "default",
+            "line": 32
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-pypi.yml",
+      "detail": "1 job (`pypi-publish`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 23,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "pypi-publish": {
+            "minutes": 60,
+            "source": "default",
+            "line": 23
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-ty-playground.yml",
+      "detail": "2 jobs (`build`, `publish`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 33,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "build": {
+            "minutes": 25,
+            "source": "history",
+            "line": 33
+          },
+          "publish": {
+            "minutes": 10,
+            "source": "history",
+            "line": 70
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-versions.yml",
+      "detail": "1 job (`publish-versions`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 21,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "publish-versions": {
+            "minutes": 60,
+            "source": "default",
+            "line": 21
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/publish-wasm.yml",
+      "detail": "1 job (`publish`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 19,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "publish": {
+            "minutes": 60,
+            "source": "default",
+            "line": 19
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release-prepare.yml",
+      "detail": "1 job (`prepare-release`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 18,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "prepare-release": {
+            "minutes": 60,
+            "source": "default",
+            "line": 18
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release.yml",
+      "detail": "5 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "plan",
+      "line": 102,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "plan",
+            4
+          ],
+          [
+            "plan",
+            6
+          ],
+          [
+            "generate-checksum-manifest",
+            7
+          ],
+          [
+            "build-global-artifacts",
+            7
+          ],
+          [
+            "host",
+            7
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release.yml",
+      "detail": "6 jobs (`release-gate`, `plan`, `generate-checksum-manifest`, `build-global-artifacts` and 2 more) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "review",
+      "job": null,
+      "line": 40,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "release-gate": {
+            "minutes": 60,
+            "source": "default",
+            "line": 40
+          },
+          "plan": {
+            "minutes": 10,
+            "source": "history",
+            "line": 58
+          },
+          "generate-checksum-manifest": {
+            "minutes": 60,
+            "source": "default",
+            "line": 185
+          },
+          "build-global-artifacts": {
+            "minutes": 60,
+            "source": "default",
+            "line": 243
+          },
+          "host": {
+            "minutes": 60,
+            "source": "default",
+            "line": 308
+          },
+          "announce": {
+            "minutes": 60,
+            "source": "default",
+            "line": 425
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "review",
+      "job": null,
+      "line": 22,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/sign-release-binaries.yml",
+      "detail": "9 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "prepare",
+      "line": 97,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "prepare",
+            7
+          ],
+          [
+            "prepare",
+            8
+          ],
+          [
+            "prepare",
+            9
+          ],
+          [
+            "sign-macos",
+            2
+          ],
+          [
+            "sign-windows",
+            2
+          ],
+          [
+            "assemble",
+            5
+          ],
+          [
+            "assemble",
+            6
+          ],
+          [
+            "assemble",
+            7
+          ],
+          [
+            "assemble",
+            8
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/sign-release-binaries.yml",
+      "detail": "6 jobs (`prepare`, `sign-macos`, `sign-windows`, `assemble` and 2 more) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $3.60.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 23,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "prepare": {
+            "minutes": 60,
+            "source": "default",
+            "line": 23
+          },
+          "sign-macos": {
+            "minutes": 60,
+            "source": "default",
+            "line": 125
+          },
+          "sign-windows": {
+            "minutes": 60,
+            "source": "default",
+            "line": 170
+          },
+          "assemble": {
+            "minutes": 60,
+            "source": "default",
+            "line": 209
+          },
+          "verify-macos": {
+            "minutes": 60,
+            "source": "default",
+            "line": 302
+          },
+          "verify-windows": {
+            "minutes": 60,
+            "source": "default",
+            "line": 365
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/sync-ruff-dev.yml",
+      "detail": "1 job (`sync`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $0.72.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 18,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "sync": {
+            "minutes": 10,
+            "source": "history",
+            "line": 18
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/sync-ruff-security.yml",
+      "detail": "1 job (`sync`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 15,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "sync": {
+            "minutes": 10,
+            "source": "history",
+            "line": 15
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/sync_typeshed.yaml",
+      "detail": "1 job (`create-issue-on-failure`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 406,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "create-issue-on-failure": {
+            "minutes": 60,
+            "source": "default",
+            "line": 406
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ty-ecosystem-analyzer.yaml",
+      "detail": "6 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build-ty",
+      "line": 112,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build-ty",
+            5
+          ],
+          [
+            "build-ty",
+            6
+          ],
+          [
+            "build-ty",
+            7
+          ],
+          [
+            "analyze-shards",
+            3
+          ],
+          [
+            "generate-report",
+            4
+          ],
+          [
+            "generate-report",
+            5
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/typing_conformance.yaml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "typing_conformance",
+      "line": 121,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "typing_conformance",
+            8
+          ]
+        ],
+        "days": 7
+      }
+    }
+  ],
+  "notes": [
+    "Run list capped at 1,500 runs; the window was shortened to match and monthly figures are scaled from it. Raise --max-runs to cover the full 30 days.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices.",
+    "Some jobs run on runners GitHub does not bill (third-party (2,516 sampled min), unknown (1,521 sampled min)). Their minutes are counted but priced at $0; pass --rate to price them."
+  ],
+  "errors": []
+}
