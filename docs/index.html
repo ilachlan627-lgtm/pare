@@ -100,6 +100,10 @@ dialog.key ol{margin:18px 0 0;padding-left:22px;font-size:16px}
 dialog.key li{margin:8px 0}
 dialog.key .row{justify-content:flex-start;align-items:center;flex-wrap:wrap}
 dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
+.offer{margin-top:32px;padding:22px 24px;border:1px dashed var(--waste);border-radius:6px;background:var(--card)}
+.offer h3{margin:0 0 6px;font-size:19px}
+.offer p{margin:0;color:var(--muted);font-size:16px}
+.offer .btn{margin-top:16px}
 </style>
 </head>
 <body>
@@ -215,6 +219,11 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
     <button type="button" class="btn buy primary" id="licence-reopen" hidden>Show my licence key again</button>
     <p class="under">Your licence key appears on this page as soon as you've paid, and renews itself every month while you're subscribed. To renew, Pare sends our licence server the key and nothing else: no code, no telemetry. If that server is ever down, paid steps are skipped with a warning instead of failing your build.</p>
     <p class="under">Questions about a plan, an invoice or your licence key? Email <a href="mailto:ilachlan627@gmail.com">ilachlan627@gmail.com</a>.</p>
+    <div class="offer" id="free-business">
+      <h3>Business free, for a scan and 20 minutes</h3>
+      <p>Run a scan on a private organisation, then spend 20 minutes on a call walking us through the result. In return you get the Business plan free. We are looking for real numbers from real CI bills, and yours are worth more to us than $499.</p>
+      <a class="btn" href="mailto:ilachlan627@gmail.com?subject=Pare%20free%20Business%20plan">Email us to set it up →</a>
+    </div>
   </section>
 
   <section>
