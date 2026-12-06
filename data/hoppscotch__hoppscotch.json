@@ -1,0 +1,319 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "hoppscotch/hoppscotch",
+  "generated_at": "2026-12-06T00:18:08Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 30.0,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 217,
+    "sampled_runs": 78,
+    "sampled_jobs": 101,
+    "truncated": false,
+    "authenticated": true,
+    "api_requests": 90,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 5.54,
+    "monthly_minutes": 923.6,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/tests.yml",
+        "name": "Node.js CI",
+        "runs_per_month": 181.9,
+        "monthly_usd": 2.52,
+        "monthly_minutes": 420.8,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": "dynamic/github-code-scanning/codeql",
+        "name": "Scheduled",
+        "runs_per_month": 7.0,
+        "monthly_usd": 1.43,
+        "monthly_minutes": 237.9,
+        "confidence": "high",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/release-push-docker.yml",
+        "name": "Push containers to Docker Hub on release",
+        "runs_per_month": 2.0,
+        "monthly_usd": 0.91,
+        "monthly_minutes": 151.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/agents/copilot-pull-request-reviewer",
+        "name": "Running Copilot Code Review",
+        "runs_per_month": 26.0,
+        "monthly_usd": 0.68,
+        "monthly_minutes": 113.0,
+        "confidence": "high",
+        "active": false
+      }
+    ],
+    "by_os": {
+      "linux": 5.54
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 0.18,
+    "estimated_monthly_usd": 0.74,
+    "auto_fixable": 1
+  },
+  "findings": [
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/tests.yml",
+      "detail": "7 runs in the last 30 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 30 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 0.18,
+      "monthly_minutes": 29.7,
+      "evidence": [
+        "https://github.com/hoppscotch/hoppscotch/actions/runs/45149584338",
+        "https://github.com/hoppscotch/hoppscotch/actions/runs/43557121775",
+        "https://github.com/hoppscotch/hoppscotch/actions/runs/44261066023"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/tests.yml",
+      "detail": "12 re-run attempts in the last 30 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 0.74,
+      "monthly_minutes": 123.9,
+      "evidence": [
+        "https://github.com/hoppscotch/hoppscotch/actions/runs/43558297269",
+        "https://github.com/hoppscotch/hoppscotch/actions/runs/43557121775",
+        "https://github.com/hoppscotch/hoppscotch/actions/runs/42294120378"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hoppscotch-agent.yml",
+      "detail": "7 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build-macos-x86_64",
+      "line": 144,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build-macos-x86_64",
+            12
+          ],
+          [
+            "build-macos-aarch64",
+            12
+          ],
+          [
+            "build-linux-deb",
+            11
+          ],
+          [
+            "build-linux-appimage",
+            11
+          ],
+          [
+            "build-windows-installer",
+            11
+          ],
+          [
+            "build-windows-portable",
+            13
+          ],
+          [
+            "create-update-manifest",
+            3
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hoppscotch-agent.yml",
+      "detail": "1 job (`create-update-manifest`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 624,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "create-update-manifest": {
+            "minutes": 60,
+            "source": "default",
+            "line": 624
+          }
+        }
+      }
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hoppscotch-desktop.yml",
+      "detail": "5 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build-linux",
+      "line": 152,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build-linux",
+            13
+          ],
+          [
+            "build-windows",
+            14
+          ],
+          [
+            "build-macos-x64",
+            14
+          ],
+          [
+            "build-macos-arm64",
+            14
+          ],
+          [
+            "create-update-manifest",
+            2
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/build-hoppscotch-desktop.yml",
+      "detail": "5 jobs (`build-linux`, `build-windows`, `build-macos-x64`, `build-macos-arm64` and 1 more) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $22.32.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 56,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "build-linux": {
+            "minutes": 60,
+            "source": "default",
+            "line": 56
+          },
+          "build-windows": {
+            "minutes": 60,
+            "source": "default",
+            "line": 157
+          },
+          "build-macos-x64": {
+            "minutes": 60,
+            "source": "default",
+            "line": 265
+          },
+          "build-macos-arm64": {
+            "minutes": 60,
+            "source": "default",
+            "line": 362
+          },
+          "create-update-manifest": {
+            "minutes": 60,
+            "source": "default",
+            "line": 459
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release-push-docker.yml",
+      "detail": "2 jobs (`build`, `assemble-and-push-to-docker-hub`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "review",
+      "job": null,
+      "line": 12,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "build": {
+            "minutes": 205,
+            "source": "history",
+            "line": 12
+          },
+          "assemble-and-push-to-docker-hub": {
+            "minutes": 60,
+            "source": "default",
+            "line": 121
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/tests.yml",
+      "detail": "1 job (`test`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 10,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "test": {
+            "minutes": 60,
+            "source": "default",
+            "line": 10
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices."
+  ],
+  "errors": []
+}
