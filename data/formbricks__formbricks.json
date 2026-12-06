@@ -1,0 +1,451 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "formbricks/formbricks",
+  "generated_at": "2026-12-06T00:14:44Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 2.7,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 1500,
+    "sampled_runs": 80,
+    "sampled_jobs": 397,
+    "truncated": true,
+    "authenticated": true,
+    "api_requests": 196,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 1133.99,
+    "monthly_minutes": 215645.7,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/pr.yml",
+        "name": "PR Update",
+        "runs_per_month": 1987.6,
+        "monthly_usd": 641.3,
+        "monthly_minutes": 122813.7,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/integration-tests.yml",
+        "name": "Integration Tests",
+        "runs_per_month": 1953.8,
+        "monthly_usd": 185.88,
+        "monthly_minutes": 30979.3,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/docker-build-validation.yml",
+        "name": "Docker Build Validation",
+        "runs_per_month": 1987.6,
+        "monthly_usd": 132.54,
+        "monthly_minutes": 32806.4,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": "dynamic/github-code-scanning/codeql",
+        "name": "PR #10355",
+        "runs_per_month": 1818.2,
+        "monthly_usd": 102.28,
+        "monthly_minutes": 17047.0,
+        "confidence": "high",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/sonarqube.yml",
+        "name": "SonarQube",
+        "runs_per_month": 101.6,
+        "monthly_usd": 26.28,
+        "monthly_minutes": 4380.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/translation-check.yml",
+        "name": "Translation Validation",
+        "runs_per_month": 1795.7,
+        "monthly_usd": 16.66,
+        "monthly_minutes": 2776.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/container-security.yml",
+        "name": "Container Security",
+        "runs_per_month": 22.6,
+        "monthly_usd": 9.55,
+        "monthly_minutes": 1592.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/cube-image.yml",
+        "name": "Cube Image",
+        "runs_per_month": 768.0,
+        "monthly_usd": 8.19,
+        "monthly_minutes": 1365.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/api-v3-spec.yml",
+        "name": "API v3 Spec",
+        "runs_per_month": 508.2,
+        "monthly_usd": 4.71,
+        "monthly_minutes": 785.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/dependabot/dependabot-updates",
+        "name": "helm in /charts/formbricks, /charts/spicedb-operator - Update #1756360072",
+        "runs_per_month": 90.3,
+        "monthly_usd": 2.39,
+        "monthly_minutes": 397.7,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/chromatic.yml",
+        "name": "Chromatic",
+        "runs_per_month": 101.6,
+        "monthly_usd": 2.28,
+        "monthly_minutes": 379.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/dependabot-to-linear.yml",
+        "name": "Dependabot Alerts to Linear",
+        "runs_per_month": 33.9,
+        "monthly_usd": 0.81,
+        "monthly_minutes": 135.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/linear-release.yml",
+        "name": "Linear Release Sync",
+        "runs_per_month": 101.6,
+        "monthly_usd": 0.71,
+        "monthly_minutes": 119.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/docker-security-scan.yml",
+        "name": "Docker Security Scan",
+        "runs_per_month": 22.6,
+        "monthly_usd": 0.41,
+        "monthly_minutes": 67.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/semantic-pull-requests.yml",
+        "name": "Check PR",
+        "runs_per_month": 2608.8,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/labeler.yml",
+        "name": "Pull Request Labeler",
+        "runs_per_month": 1694.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-label-sync.yml",
+        "name": "PR Label Sync",
+        "runs_per_month": 1163.2,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/dependabot-reviewer.yml",
+        "name": "Dependabot reviewer",
+        "runs_per_month": 180.7,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      }
+    ],
+    "by_os": {
+      "linux": 1133.99,
+      "unknown": 0.0
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 10.26,
+    "estimated_monthly_usd": 70.41,
+    "auto_fixable": 5
+  },
+  "findings": [
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/docker-build-validation.yml",
+      "detail": "30 runs in the last 3 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 223 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 10.19,
+      "monthly_minutes": 2522.3,
+      "evidence": [
+        "https://github.com/formbricks/formbricks/actions/runs/47360480330",
+        "https://github.com/formbricks/formbricks/actions/runs/47241902735",
+        "https://github.com/formbricks/formbricks/actions/runs/47448680961"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/translation-check.yml",
+      "detail": "1 runs in the last 3 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 1 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 7,
+      "monthly_usd": 0.07,
+      "monthly_minutes": 11.2,
+      "evidence": [
+        "https://github.com/formbricks/formbricks/actions/runs/47360480587"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-storage",
+      "title": "Artifact storage is adding up",
+      "kind": "estimate",
+      "workflow": null,
+      "detail": "The repository currently holds 183.7 GB of unexpired artifacts. At list price that is $45.93 a month before your plan's included storage.",
+      "remedy": "Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
+      "fix": "manual",
+      "job": null,
+      "line": null,
+      "monthly_usd": 45.93,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/pr.yml",
+      "detail": "9 re-run attempts in the last 3 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 24.48,
+      "monthly_minutes": 4719.4,
+      "evidence": [
+        "https://github.com/formbricks/formbricks/actions/runs/47401661228",
+        "https://github.com/formbricks/formbricks/actions/runs/47391915770",
+        "https://github.com/formbricks/formbricks/actions/runs/47077776970"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/api-v3-contract-tests.yml",
+      "detail": "3 `upload-artifact` steps set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "contract-tests",
+      "line": 373,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "contract-tests",
+            23
+          ],
+          [
+            "contract-tests",
+            27
+          ],
+          [
+            "contract-tests",
+            29
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "uncached-dependencies",
+      "title": "Dependencies are downloaded from scratch on every run",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/container-security.yml",
+      "detail": "`inventory` uses `actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1` without its built-in cache, then installs dependencies with npm. Every run re-downloads and rebuilds them. The install step averages 4s across 2 sampled jobs. At that size a cache rarely moves a job across a billed-minute boundary, so it buys faster feedback rather than a smaller bill.",
+      "remedy": "Add `cache: npm` to the `actions/setup-node` step.",
+      "fix": "review",
+      "job": "inventory",
+      "line": 36,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "step": 2,
+        "manager": "npm",
+        "input": "cache",
+        "lockfile_verified": false
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/dependabot-reviewer.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 10,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/e2e.yml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "build",
+      "line": 519,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "build",
+            28
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/pr.yml",
+      "detail": "1 job (`required`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 125,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "required": {
+            "minutes": 10,
+            "source": "history",
+            "line": 125
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/release-helm-chart.yml",
+      "detail": "1 job (`publish`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 29,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "publish": {
+            "minutes": 60,
+            "source": "default",
+            "line": 29
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/semantic-pull-requests.yml",
+      "detail": "1 job (`validate-pr`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 15,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "validate-pr": {
+            "minutes": 60,
+            "source": "default",
+            "line": 15
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/semantic-pull-requests.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    }
+  ],
+  "notes": [
+    "Run list capped at 1,500 runs; the window was shortened to match and monthly figures are scaled from it. Raise --max-runs to cover the full 30 days.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices.",
+    "Some jobs run on runners GitHub does not bill (third-party (166 sampled min)). Their minutes are counted but priced at $0; pass --rate to price them.",
+    "4 workflow(s) had no job-level sample and are priced at the repository's average rate (marked low confidence)."
+  ],
+  "errors": []
+}
