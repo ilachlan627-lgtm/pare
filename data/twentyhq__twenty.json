@@ -1,0 +1,726 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "twentyhq/twenty",
+  "generated_at": "2026-12-05T23:59:59Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 1.0,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 1500,
+    "sampled_runs": 80,
+    "sampled_jobs": 284,
+    "truncated": true,
+    "authenticated": true,
+    "api_requests": 274,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 1550.14,
+    "monthly_minutes": 254200.0,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/ci-server.yaml",
+        "name": "CI Server",
+        "runs_per_month": 420.0,
+        "monthly_usd": 894.65,
+        "monthly_minutes": 149108.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-blocked-contributors.yaml",
+        "name": "Blocked Contributors Check",
+        "runs_per_month": 14310.0,
+        "monthly_usd": 61.96,
+        "monthly_minutes": 10326.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-main.yaml",
+        "name": "CI Main",
+        "runs_per_month": 60.0,
+        "monthly_usd": 59.88,
+        "monthly_minutes": 8460.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-cli.yaml",
+        "name": "CI CLI",
+        "runs_per_month": 420.0,
+        "monthly_usd": 59.33,
+        "monthly_minutes": 7251.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/github-code-scanning/codeql",
+        "name": "PR #32485",
+        "runs_per_month": 420.0,
+        "monthly_usd": 49.55,
+        "monthly_minutes": 8259.0,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/ci-sensitive-paths-approval.yaml",
+        "name": "Sensitive Paths Approval",
+        "runs_per_month": 4620.0,
+        "monthly_usd": 41.4,
+        "monthly_minutes": 6900.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-review-relay.yaml",
+        "name": "PR Review Relay",
+        "runs_per_month": 2820.0,
+        "monthly_usd": 29.99,
+        "monthly_minutes": 4998.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/github-code-quality/codeql",
+        "name": "Code Quality: PR #32485",
+        "runs_per_month": 420.0,
+        "monthly_usd": 29.64,
+        "monthly_minutes": 4940.5,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/ci-zapier.yaml",
+        "name": "CI Zapier",
+        "runs_per_month": 360.0,
+        "monthly_usd": 29.11,
+        "monthly_minutes": 4851.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-breaking-changes.yaml",
+        "name": "GraphQL and OpenAPI Breaking Changes Detection",
+        "runs_per_month": 510.0,
+        "monthly_usd": 22.67,
+        "monthly_minutes": 3779.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-sdk.yaml",
+        "name": "CI SDK",
+        "runs_per_month": 420.0,
+        "monthly_usd": 22.64,
+        "monthly_minutes": 3772.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-knip.yaml",
+        "name": "CI Knip",
+        "runs_per_month": 420.0,
+        "monthly_usd": 20.48,
+        "monthly_minutes": 3413.3,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-example-app-postcard.yaml",
+        "name": "CI Example App Postcard",
+        "runs_per_month": 360.0,
+        "monthly_usd": 17.81,
+        "monthly_minutes": 2968.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-example-app-hello-world.yaml",
+        "name": "CI Example App Hello World",
+        "runs_per_month": 360.0,
+        "monthly_usd": 15.28,
+        "monthly_minutes": 2546.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/preview-env-dispatch.yaml",
+        "name": "Preview Environment Dispatch",
+        "runs_per_month": 2040.0,
+        "monthly_usd": 14.36,
+        "monthly_minutes": 2393.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-review-dispatch.yaml",
+        "name": "PR Review Dispatch",
+        "runs_per_month": 2040.0,
+        "monthly_usd": 13.77,
+        "monthly_minutes": 2295.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-utils.yaml",
+        "name": "CI Utils",
+        "runs_per_month": 1950.0,
+        "monthly_usd": 12.48,
+        "monthly_minutes": 2080.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/visual-regression-dispatch.yaml",
+        "name": "Visual Regression Dispatch",
+        "runs_per_month": 960.0,
+        "monthly_usd": 11.13,
+        "monthly_minutes": 1855.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-front.yaml",
+        "name": "CI Front",
+        "runs_per_month": 420.0,
+        "monthly_usd": 11.12,
+        "monthly_minutes": 1853.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-front-component-renderer.yaml",
+        "name": "CI Front Component Renderer",
+        "runs_per_month": 420.0,
+        "monthly_usd": 8.65,
+        "monthly_minutes": 1441.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-emails.yaml",
+        "name": "CI Emails",
+        "runs_per_month": 360.0,
+        "monthly_usd": 8.53,
+        "monthly_minutes": 1421.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-client-sdk.yaml",
+        "name": "CI Client SDK",
+        "runs_per_month": 420.0,
+        "monthly_usd": 8.34,
+        "monthly_minutes": 1390.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-website.yaml",
+        "name": "CI Website",
+        "runs_per_month": 420.0,
+        "monthly_usd": 8.3,
+        "monthly_minutes": 1384.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-shared.yaml",
+        "name": "CI Shared",
+        "runs_per_month": 420.0,
+        "monthly_usd": 8.22,
+        "monthly_minutes": 1369.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-app-docs-drift.yaml",
+        "name": "CI App Docs Drift",
+        "runs_per_month": 360.0,
+        "monthly_usd": 8.22,
+        "monthly_minutes": 1369.3,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-ui.yaml",
+        "name": "CI UI",
+        "runs_per_month": 420.0,
+        "monthly_usd": 8.2,
+        "monthly_minutes": 1366.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-test-docker-compose.yaml",
+        "name": "CI Docker",
+        "runs_per_month": 420.0,
+        "monthly_usd": 8.19,
+        "monthly_minutes": 1364.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-companion.yaml",
+        "name": "CI Desktop",
+        "runs_per_month": 360.0,
+        "monthly_usd": 7.55,
+        "monthly_minutes": 1258.8,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-agent-skills-drift.yaml",
+        "name": "CI Agent Skills Drift",
+        "runs_per_month": 360.0,
+        "monthly_usd": 7.35,
+        "monthly_minutes": 1225.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/docs-i18n-pull.yaml",
+        "name": "Pull docs translations from Crowdin",
+        "runs_per_month": 120.0,
+        "monthly_usd": 7.13,
+        "monthly_minutes": 1188.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-merge-queue.yaml",
+        "name": "CI - Merge Queue",
+        "runs_per_month": 1740.0,
+        "monthly_usd": 6.66,
+        "monthly_minutes": 1110.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-docs.yaml",
+        "name": "CI Docs",
+        "runs_per_month": 360.0,
+        "monthly_usd": 6.04,
+        "monthly_minutes": 1005.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-twenty-apps.yaml",
+        "name": "CI Twenty Apps",
+        "runs_per_month": 420.0,
+        "monthly_usd": 5.9,
+        "monthly_minutes": 982.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-e2e-main.yaml",
+        "name": "CI E2E Main",
+        "runs_per_month": 630.0,
+        "monthly_usd": 5.55,
+        "monthly_minutes": 925.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-utils-test.yaml",
+        "name": "CI Utils Test",
+        "runs_per_month": 360.0,
+        "monthly_usd": 4.89,
+        "monthly_minutes": 815.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/i18n-pull.yaml",
+        "name": "Pull translations from Crowdin",
+        "runs_per_month": 90.0,
+        "monthly_usd": 3.95,
+        "monthly_minutes": 658.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/post-ci-comments.yaml",
+        "name": "Post CI Comments",
+        "runs_per_month": 600.0,
+        "monthly_usd": 2.79,
+        "monthly_minutes": 465.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/publish-npm-packages.yaml",
+        "name": "Publish npm packages",
+        "runs_per_month": 60.0,
+        "monthly_usd": 2.52,
+        "monthly_minutes": 420.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/ci-agent-skills.yaml",
+        "name": "CI Agent Skills",
+        "runs_per_month": 360.0,
+        "monthly_usd": 2.35,
+        "monthly_minutes": 391.9,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/website-i18n-pull.yaml",
+        "name": "Pull website translations from Crowdin",
+        "runs_per_month": 90.0,
+        "monthly_usd": 1.7,
+        "monthly_minutes": 282.6,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/i18n-push.yaml",
+        "name": "Push translations to Crowdin",
+        "runs_per_month": 30.0,
+        "monthly_usd": 1.08,
+        "monthly_minutes": 180.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/cd-deploy-main.yaml",
+        "name": "CD deploy main",
+        "runs_per_month": 60.0,
+        "monthly_usd": 0.78,
+        "monthly_minutes": 130.0,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/app-prod-parity-e2e-dispatch.yaml",
+        "name": "App Prod-Parity E2E Dispatch",
+        "runs_per_month": 1980.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      },
+      {
+        "path": "BuildFailed",
+        "name": "BuildFailed",
+        "runs_per_month": 690.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/external-contributor-pr-auto-draft.yaml",
+        "name": "Auto-Draft External PRs",
+        "runs_per_month": 120.0,
+        "monthly_usd": 0.0,
+        "monthly_minutes": 0.0,
+        "confidence": "low",
+        "active": true
+      }
+    ],
+    "by_os": {
+      "linux": 1550.14,
+      "unknown": 0.0
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 0.13,
+    "estimated_monthly_usd": 12.84,
+    "auto_fixable": 4
+  },
+  "findings": [
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/ci-utils.yaml",
+      "detail": "1 runs in the last 1 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 1 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "manual",
+      "job": null,
+      "line": 16,
+      "monthly_usd": 0.13,
+      "monthly_minutes": 21.3,
+      "evidence": [
+        "https://github.com/twentyhq/twenty/actions/runs/47541714013"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "artifact-storage",
+      "title": "Artifact storage is adding up",
+      "kind": "estimate",
+      "workflow": null,
+      "detail": "The repository currently holds 45.3 GB of unexpired artifacts. At list price that is $11.31 a month before your plan's included storage.",
+      "remedy": "Lower `retention-days` on CI artifacts and the repository's default artifact retention.",
+      "fix": "manual",
+      "job": null,
+      "line": null,
+      "monthly_usd": 11.31,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/ci-example-app-postcard.yaml",
+      "detail": "1 re-run attempt in the last 1 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 1.52,
+      "monthly_minutes": 253.7,
+      "evidence": [
+        "https://github.com/twentyhq/twenty/actions/runs/47569053800"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/app-prod-parity-e2e-dispatch.yaml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "manual",
+      "job": null,
+      "line": 11,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-agent-skills.yaml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-companion.yaml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "artifact-retention",
+      "title": "Artifacts are kept for the 90-day default",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-cross-version-upgrade.yaml",
+      "detail": "1 `upload-artifact` step set no `retention-days`. Artifacts then sit in billed storage for the repository default (90 days unless changed), at $0.25 per GB-month beyond your plan's allowance.",
+      "remedy": "Set `retention-days: 7` on CI artifacts nobody downloads after the run; keep longer retention only for release assets.",
+      "fix": "review",
+      "job": "cross-version-upgrade",
+      "line": 329,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "steps": [
+          [
+            "cross-version-upgrade",
+            25
+          ]
+        ],
+        "days": 7
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-cross-version-upgrade.yaml",
+      "detail": "1 job (`no-op`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 42,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "no-op": {
+            "minutes": 60,
+            "source": "default",
+            "line": 42
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-merge-queue.yaml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 10,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/ci-sensitive-paths-approval.yaml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "manual",
+      "job": null,
+      "line": 22,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/docs-i18n-pull.yaml",
+      "detail": "1 job (`pull_docs_translations`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 35,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "pull_docs_translations": {
+            "minutes": 60,
+            "source": "default",
+            "line": 35
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/docs-i18n-push.yaml",
+      "detail": "1 job (`push_docs`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 34,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "push_docs": {
+            "minutes": 60,
+            "source": "default",
+            "line": 34
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/external-contributor-pr-auto-draft.yaml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/i18n-push.yaml",
+      "detail": "1 job (`extract_translations`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 22,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "extract_translations": {
+            "minutes": 60,
+            "source": "default",
+            "line": 22
+          }
+        }
+      }
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/website-i18n-push.yaml",
+      "detail": "1 job (`extract_website_translations`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. With no run history to learn from, Pare suggests 60.",
+      "fix": "review",
+      "job": null,
+      "line": 23,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "extract_website_translations": {
+            "minutes": 60,
+            "source": "default",
+            "line": 23
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Run list capped at 1,500 runs; the window was shortened to match and monthly figures are scaled from it. Raise --max-runs to cover the full 30 days.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices."
+  ],
+  "errors": []
+}
