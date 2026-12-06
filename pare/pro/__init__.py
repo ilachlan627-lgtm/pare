@@ -17,7 +17,7 @@ from ..report.terminal import Style, money, use_color
 from ..rules import Context
 from ..scan import Options, load_local_workflows, local_files, repo_from_git, scan
 from .license import (LicenseError, LicenseServerUnavailable, best, config_path, find_key, parse, renew,
-                      require)
+                      require, write_private)
 
 
 def licence_exit(exc: LicenseError, feature: str) -> int:
@@ -109,6 +109,8 @@ def cmd_fix(args) -> int:
     if remote:
         print("pare: --write needs a local checkout", file=sys.stderr)
         return 2
+    if public is None:
+        public = _is_public_from_event()   # no run history (--no-history, or the API failed): ask the CI event
     try:
         require("fix --write", public=public)
     except LicenseError as exc:
@@ -193,8 +195,7 @@ def cmd_license(args) -> int:
             return 3
         path = config_path()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(args.key.strip() + "\n")
-        path.chmod(0o600)
+        write_private(path, args.key.strip() + "\n")
         print(f"Licence saved to {path}\n{lic.describe()}")
         return 0
     key = find_key()

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Issues and renews Pare licence keys for Paddle subscriptions.",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "dev": "node dev/server.mjs"
   },
   "engines": {
