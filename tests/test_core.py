@@ -180,6 +180,13 @@ class Costing(unittest.TestCase):
         self.assertAlmostEqual(h.month, 1.0)
         self.assertAlmostEqual(h.monthly(5), 5)
 
+    def test_runners_priced_with_rate_are_not_reported_as_unpriced(self):
+        r = make_run(1)
+        job = make_job("a", "self-hosted", NOW - 5 * DAY, 90)
+        self.assertEqual(history([r], {1: [job]}).unpriced_minutes(), {"self-hosted": 2})
+        priced = history([r], {1: [job]}, rates={**RATES, "self-hosted": 0.004})
+        self.assertEqual(priced.unpriced_minutes(), {})   # --rate self-hosted=... prices them
+
     def test_truncated_window_scales_up(self):
         h = history([make_run(1, start=NOW - 10 * DAY)], truncated=True)
         self.assertAlmostEqual(h.window_days, 10)
