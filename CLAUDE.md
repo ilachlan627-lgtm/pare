@@ -35,7 +35,9 @@ Run it by hand from the Actions tab after anything risky.
   local end-to-end environment (`dev/server.mjs`) and non-secret config (`wrangler.jsonc`).
 - `docs/`: the website (`index.html` holds the Paddle checkout and the licence-key dialog),
   `sample-report.html`, generated legal pages, and `BUSINESS.md` (plan and assumptions).
-- `tools/`: `issue_license.py` mints keys by hand; `build_legal.py` generates the legal pages.
+- `tools/`: `issue_license.py` mints keys by hand; `build_legal.py` generates the legal pages;
+  `build_study.py` builds `docs/oss-ci-bills.html` (the 30-project study) from the JSON results on
+  the `study-2026-12` branch.
 - `action.yml` and `scripts/action.sh`: the composite Action.
 
 ## Commands

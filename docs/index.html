@@ -114,7 +114,7 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       <h1>You paid for these CI minutes. <em>Nobody used them.</em></h1>
       <p class="lede">Pare reads your GitHub Actions run history, prices every job at GitHub's rates, and itemises the waste: which workflow, which runs, how many dollars a month. Then it writes the patch.</p>
       <div class="cmd">pipx install pare-ci &amp;&amp; pare scan your-org/your-repo</div>
-      <p class="under">Free to scan. Runs on your machine. Read-only token. <a href="sample-report.html">See a real report</a></p>
+      <p class="under">Free to scan. Runs on your machine. Read-only token. <a href="sample-report.html">See a real report</a> · <a href="oss-ci-bills.html">30 open-source projects priced</a></p>
     </div>
     <aside class="receipt" aria-label="Itemised result of a real scan of psf/black">
       <h2>PARE</h2>
@@ -186,6 +186,7 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       <li><b>stale-scheduled-runs</b><span>Scheduled CI re-testing a commit that has not changed.</span></li>
       <li><b>artifact-retention</b><span>Build artifacts held in billed storage for 90 days.</span></li>
     </ul>
+    <p class="under" style="font-size:16px;margin-top:24px">We ran Pare on 30 companies' open-source repositories: 29 had pull request runs that nothing cancels, and 29 had jobs with no timeout. <a href="oss-ci-bills.html">What their CI would cost, and the patterns behind it</a>.</p>
   </section>
 
   <section id="pricing">

@@ -29,6 +29,8 @@ Findings (54)
 
 That is real output from a real public repository, scanned on 5 December 2026. Black tests every pull request on Linux, macOS and Windows, so its CI would cost about $800 a month at private-repository list prices. Pare can prove $21.86 of that was thrown away: wheel builds that kept running after a newer commit replaced them, and commits tested twice, once for `push` and once for `pull_request`. The bigger number is an estimate: macOS and Windows legs on pull requests cost up to $384 a month, and how much of that you save depends on how many PR commits you stop testing there. [See the full report](https://ilachlan627-lgtm.github.io/pare/sample-report.html), or the [overview page](https://ilachlan627-lgtm.github.io/pare/).
 
+We also ran Pare on the public repositories of 30 companies (Next.js, Mattermost, Deno, Pydantic and others): [what their CI would cost at list price, and the patterns behind it](https://ilachlan627-lgtm.github.io/pare/oss-ci-bills.html). The raw results are on the [`study-2026-12`](https://github.com/ilachlan627-lgtm/pare/tree/study-2026-12/data) branch.
+
 ## Install
 
 ```bash
@@ -64,7 +66,7 @@ Set `GITHUB_TOKEN` (or log in with `gh`) for a full-depth scan. Without a token 
 | `rerun-tax` | Minutes spent re-running flaky workflows | run history | manual |
 | `stale-scheduled-runs` | Scheduled CI re-testing an unchanged commit | run history | manual |
 | `artifact-retention` | Artifacts kept for the 90-day default | — | review |
-| `artifact-storage` | Artifact storage currently held | artifacts API | manual |
+| `artifact-storage` | Artifact storage the repository keeps | artifacts API | manual |
 
 Findings come in three kinds, and the report never blurs them:
 
@@ -81,7 +83,7 @@ Findings come in three kinds, and the report never blurs them:
 
 Rates are GitHub's published list prices as of 2026-12-05 (`pare/pricing.py`). Standard runners are free in public repositories, so for a public repo Pare shows what the same usage would cost in a private one and says so. Self-hosted and third-party runners are counted in minutes and priced at $0 unless you pass `--rate self-hosted=0.004`.
 
-What it does not know: your negotiated discount and your plan's included minutes. Artifact storage is extrapolated from the 100 most recent artifacts. Treat the output as list-price exposure, not an invoice.
+What it does not know: your negotiated discount and your plan's included minutes. Artifact storage is exact when GitHub lists every artifact; otherwise it is estimated from the upload rate of the newest artifacts (up to 300) and how long each is kept. Treat the output as list-price exposure, not an invoice.
 
 ## Auto-fix
 

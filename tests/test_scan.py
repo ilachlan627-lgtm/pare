@@ -195,6 +195,39 @@ class EdgeCases(unittest.TestCase):
         self.assertAlmostEqual(priced.monthly_usd, 10 * 0.004)
 
 
+def artifact(age_s, keep_days, size, expired=False):
+    from .helpers import iso
+    made = NOW - age_s
+    return {"size_in_bytes": size, "expired": expired, "created_at": iso(made), "expires_at": iso(made + keep_days * 86400)}
+
+
+class ArtifactStorage(unittest.TestCase):
+    def test_a_complete_list_is_summed_exactly(self):
+        from pare.scan import artifact_storage
+        gh = FakeGitHub(artifacts=[artifact(3600, 90, 2 * 2**30), artifact(7200, 1, 2**30, expired=True)])
+        self.assertEqual(artifact_storage(gh, "acme", "shop", NOW), (2 * 2**30, 0))
+
+    def test_expired_artifacts_in_githubs_count_do_not_inflate_the_estimate(self):
+        # One 100 MB artifact every 10 minutes, each kept 3 days, so 432 are held at any time. GitHub's count
+        # (100,000) is mostly expired history; scaling the newest page by it would claim about 10 TB.
+        gh = scenario()
+        gh.artifacts = [artifact(600 * (i + 1), 3, 100 * 10**6) for i in range(300)]
+        gh.artifact_total = 100_000
+        from pare.scan import artifact_storage
+        self.assertEqual(artifact_storage(gh, "acme", "shop", NOW), (432 * 100 * 10**6, 200))  # stops at a day
+        report = scan("acme/shop", gh, Options(now=NOW))
+        f = next(f for f in report.findings if f.rule == "artifact-storage")
+        self.assertAlmostEqual(f.monthly_usd, 432 * 100 * 10**6 / 2**30 * 0.25)
+        self.assertIn("estimated from its 200 newest artifacts", f.detail)
+
+    def test_a_burst_of_uploads_is_capped_by_the_listed_count(self):
+        # 100 artifacts in the last 100 minutes, each kept 90 days, but GitHub lists only 150 in all.
+        from pare.scan import artifact_storage
+        gh = FakeGitHub(artifacts=[artifact(60 * (i + 1), 90, 10**8) for i in range(100)])
+        gh.artifact_total = 150
+        self.assertEqual(artifact_storage(gh, "acme", "shop", NOW), (150 * 10**8, 100))
+
+
 class OrgScan(unittest.TestCase):
     def test_active_repos_are_scanned_and_ranked(self):
         import time
