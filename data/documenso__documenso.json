@@ -1,0 +1,246 @@
+{
+  "tool": {
+    "name": "pare",
+    "version": "0.1.5"
+  },
+  "repo": "documenso/documenso",
+  "generated_at": "2026-12-06T00:12:12Z",
+  "public": true,
+  "default_branch": "main",
+  "window_days": 23.5,
+  "pricing_as_of": "2026-12-05",
+  "coverage": {
+    "mode": "history",
+    "runs": 1500,
+    "sampled_runs": 80,
+    "sampled_jobs": 137,
+    "truncated": true,
+    "authenticated": true,
+    "api_requests": 153,
+    "cache_hits": 0
+  },
+  "spend": {
+    "monthly_usd": 25.48,
+    "monthly_minutes": 10357.1,
+    "by_workflow": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "name": "Continuous Integration",
+        "runs_per_month": 321.0,
+        "monthly_usd": 10.33,
+        "monthly_minutes": 1722.0,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/codeql-analysis.yml",
+        "name": "CodeQL",
+        "runs_per_month": 319.8,
+        "monthly_usd": 7.92,
+        "monthly_minutes": 1320.4,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/semantic-pull-requests.yml",
+        "name": "Validate PR Name",
+        "runs_per_month": 347.9,
+        "monthly_usd": 1.67,
+        "monthly_minutes": 278.2,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/translations-pull.yml",
+        "name": "Pull translations",
+        "runs_per_month": 115.1,
+        "monthly_usd": 1.43,
+        "monthly_minutes": 238.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/pr-labeler.yml",
+        "name": "PR Labeler",
+        "runs_per_month": 291.6,
+        "monthly_usd": 1.38,
+        "monthly_minutes": 229.3,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/e2e-tests.yml",
+        "name": "Playwright Tests",
+        "runs_per_month": 315.9,
+        "monthly_usd": 0.91,
+        "monthly_minutes": 6249.0,
+        "confidence": "high",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/stale.yml",
+        "name": "Mark Stale Issues and PRs",
+        "runs_per_month": 90.8,
+        "monthly_usd": 0.58,
+        "monthly_minutes": 97.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/translations-upload.yml",
+        "name": "Extract and upload translations",
+        "runs_per_month": 28.1,
+        "monthly_usd": 0.36,
+        "monthly_minutes": 60.1,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/issue-opened.yml",
+        "name": "Label Issues",
+        "runs_per_month": 33.3,
+        "monthly_usd": 0.31,
+        "monthly_minutes": 51.5,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/first-interaction.yml",
+        "name": "Welcome New Contributors",
+        "runs_per_month": 33.3,
+        "monthly_usd": 0.24,
+        "monthly_minutes": 40.4,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": "dynamic/agents/copilot-pull-request-reviewer",
+        "name": "Running Copilot Code Review",
+        "runs_per_month": 3.8,
+        "monthly_usd": 0.15,
+        "monthly_minutes": 24.3,
+        "confidence": "medium",
+        "active": false
+      },
+      {
+        "path": ".github/workflows/issue-labeler.yml",
+        "name": "Auto Label Assigned Issues",
+        "runs_per_month": 15.3,
+        "monthly_usd": 0.14,
+        "monthly_minutes": 23.2,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/publish.yml",
+        "name": "Publish Docker",
+        "runs_per_month": 1.3,
+        "monthly_usd": 0.05,
+        "monthly_minutes": 21.7,
+        "confidence": "medium",
+        "active": true
+      },
+      {
+        "path": ".github/workflows/deploy.yml",
+        "name": "Deploy to Production",
+        "runs_per_month": 1.3,
+        "monthly_usd": 0.01,
+        "monthly_minutes": 1.3,
+        "confidence": "medium",
+        "active": true
+      }
+    ],
+    "by_os": {
+      "linux": 25.47
+    }
+  },
+  "savings": {
+    "measured_monthly_usd": 0.19,
+    "estimated_monthly_usd": 0.06,
+    "auto_fixable": 3
+  },
+  "findings": [
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "measured",
+      "workflow": ".github/workflows/codeql-analysis.yml",
+      "detail": "5 runs in the last 23 days kept running after a newer commit had already started the same workflow on the same branch. Nothing cancels them, so they billed 25 minutes for results nobody used.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": 0.19,
+      "monthly_minutes": 32.4,
+      "evidence": [
+        "https://github.com/documenso/documenso/actions/runs/45759606385",
+        "https://github.com/documenso/documenso/actions/runs/45348939526",
+        "https://github.com/documenso/documenso/actions/runs/44083639871"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "rerun-tax",
+      "title": "Re-runs are paying for flaky jobs",
+      "kind": "estimate",
+      "workflow": ".github/workflows/e2e-tests.yml",
+      "detail": "12 re-run attempts in the last 23 days. Each one is somebody clicking \u201cRe-run\u201d on a failure they did not trust. Estimate assumes each earlier attempt cost what the final one did; re-running only failed jobs costs less.",
+      "remedy": "Find the jobs that fail and then pass on the same commit, and quarantine or retry those tests inside the job instead of re-running the workflow.",
+      "fix": "manual",
+      "job": null,
+      "line": 1,
+      "monthly_usd": 0.06,
+      "monthly_minutes": 389.5,
+      "evidence": [
+        "https://github.com/documenso/documenso/actions/runs/46748819742",
+        "https://github.com/documenso/documenso/actions/runs/45926850643",
+        "https://github.com/documenso/documenso/actions/runs/43351982493"
+      ],
+      "data": {}
+    },
+    {
+      "rule": "missing-timeout",
+      "title": "Jobs can hang for six hours before GitHub stops them",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/e2e-tests.yml",
+      "detail": "1 job (`e2e_tests_result`) set no `timeout-minutes`, so a hung test or a stuck network call bills until GitHub's 360-minute default. One hung job here costs up to $2.16.",
+      "remedy": "Set `timeout-minutes` on each job. Pare picks a limit no past successful run would have hit (twice the slowest success, at least 10 minutes).",
+      "fix": "auto",
+      "job": null,
+      "line": 100,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {
+        "timeouts": {
+          "e2e_tests_result": {
+            "minutes": 10,
+            "source": "history",
+            "line": 100
+          }
+        }
+      }
+    },
+    {
+      "rule": "superseded-runs",
+      "title": "Old runs keep billing after a newer commit is pushed",
+      "kind": "hygiene",
+      "workflow": ".github/workflows/semantic-pull-requests.yml",
+      "detail": "This workflow has no `concurrency` group that cancels in-progress runs, so every push to a pull request leaves the previous run burning minutes to produce a result nobody will read.",
+      "remedy": "Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
+      "fix": "auto",
+      "job": null,
+      "line": 3,
+      "monthly_usd": null,
+      "monthly_minutes": null,
+      "evidence": [],
+      "data": {}
+    }
+  ],
+  "notes": [
+    "Run list capped at 1,500 runs; the window was shortened to match and monthly figures are scaled from it. Raise --max-runs to cover the full 30 days.",
+    "Public repository: GitHub does not bill standard runners here. Dollar figures show the same usage at private-repository list prices.",
+    "Some jobs run on runners GitHub does not bill (third-party (373 sampled min)). Their minutes are counted but priced at $0; pass --rate to price them."
+  ],
+  "errors": []
+}
