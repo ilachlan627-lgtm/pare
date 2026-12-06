@@ -23,6 +23,7 @@ const FIXTURE_NO_SUB =
   "NX0.X4t_bbi8s6xV6sTVgCD_gXWFZrUjryjxfQtm_N32wu9Vz0_uFUysxnEb23yDDHZ3TvndJnFpOoYbm8yxzgBgDw";
 
 const ORIGIN = "https://ilachlan627-lgtm.github.io";
+const STARTER = "pri_01starter000000000000000";
 const TEAM = "pri_01team0000000000000000000";
 const BUSINESS = "pri_01business000000000000000";
 const SUB = "sub_01testsubscription000000";
@@ -33,6 +34,7 @@ const ENV = {
   PARE_SIGNING_KEY: SEED,
   PARE_PUBLIC_KEY: PUBLIC,
   PADDLE_API_KEY: "pdl_test_key",
+  PRICE_STARTER: STARTER,
   PRICE_TEAM: TEAM,
   PRICE_BUSINESS: BUSINESS,
   ALLOWED_ORIGINS: ORIGIN,
@@ -142,6 +144,14 @@ describe("key format", () => {
       { plan: "team", repos: 50 });
     assert.deepEqual(planFor(ENV, subscription({ items: [{ quantity: 1, price: { id: BUSINESS } }] })),
       { plan: "business", repos: null });
+    assert.deepEqual(planFor(ENV, subscription({ items: [{ quantity: 1, price: { id: STARTER } }] })),
+      { plan: "starter", repos: 5 });
+    assert.deepEqual(planFor(ENV, subscription({ items: [{ quantity: 3, price: { id: STARTER } }] })),
+      { plan: "starter", repos: 15 });
+    assert.deepEqual(planFor(ENV, subscription({ items: [{ quantity: 1, price: { id: STARTER } }, { quantity: 1, price: { id: TEAM } }] })),
+      { plan: "team", repos: 30 });
+    assert.deepEqual(planFor(ENV, subscription({ items: [{ quantity: 1, price: { id: STARTER } }, { quantity: 1, price: { id: BUSINESS } }] })),
+      { plan: "business", repos: null });
     assert.equal(planFor(ENV, subscription({ items: [{ status: "inactive", price: { id: TEAM } }] })), null);
     assert.equal(planFor(ENV, subscription({ items: [{ price: { id: "pri_someoneelse" } }] })), null);
   });
@@ -175,6 +185,13 @@ describe("claim", () => {
     const res = await call("/v1/claim", { body: claimBody() });
     assert.equal(res.body.plan, "business");
     assert.equal(payloadOf(res.body.key).repos, undefined);
+  });
+
+  test("starter plan is capped at five repositories", async () => {
+    paddle[`/subscriptions/${SUB}`] = subscription({ items: [{ status: "active", quantity: 1, price: { id: STARTER } }] });
+    const res = await call("/v1/claim", { body: claimBody() });
+    assert.equal(res.body.plan, "starter");
+    assert.equal(payloadOf(res.body.key).repos, 5);
   });
 
   test("asks the page to wait while Paddle finishes", async () => {
@@ -322,6 +339,9 @@ describe("plumbing", () => {
     assert.match(res.body.signing_key, /does not match/);
     res = await call("/v1/health", { method: "GET", env: { ...ENV, PADDLE_API_KEY: "" } });
     assert.equal(res.body.paddle_api_key, "missing");
+    res = await call("/v1/health", { method: "GET", env: { ...ENV, PRICE_STARTER: "pri_STARTER_REPLACE_ME" } });
+    assert.equal(res.body.ok, false);
+    assert.equal(res.body.prices, "missing");
     paddle["/transactions"] = [];
     paddle["/customers"] = [];
     paddle["/subscriptions"] = 403;

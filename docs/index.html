@@ -199,17 +199,18 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
     <h2 class="big">The scan is free. Pay when it has shown you the number.</h2>
     <div class="tablewrap">
     <table>
-      <thead><tr><th></th><th>Free<small>$0</small></th><th>Team<small>$99 / month</small></th><th>Business<small>$499 / month</small></th></tr></thead>
+      <thead><tr><th></th><th>Free<small>$0</small></th><th>Starter<small>$30 / month</small></th><th>Team<small>$99 / month</small></th><th>Business<small>$499 / month</small></th></tr></thead>
       <tbody>
-        <tr><td>Scan, lint, HTML / JSON / Markdown reports</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Fix preview</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Apply fixes and PR guard, public repositories</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Apply fixes and PR guard, private repositories</td><td></td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Private repositories</td><td></td><td>25</td><td>unlimited</td></tr>
-        <tr><td>Org-wide scan, every repo ranked by waste</td><td></td><td></td><td class="y">✓</td></tr>
+        <tr><td>Scan, lint, HTML / JSON / Markdown reports</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Fix preview</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Apply fixes and PR guard, public repositories</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Apply fixes and PR guard, private repositories</td><td></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Private repositories</td><td></td><td>5</td><td>25</td><td>unlimited</td></tr>
+        <tr><td>Org-wide scan, every repo ranked by waste</td><td></td><td></td><td></td><td class="y">✓</td></tr>
       </tbody>
       <tfoot><tr><td></td>
         <td><a class="btn buy" href="https://github.com/ilachlan627-lgtm/pare">Get it free</a></td>
+        <td><button type="button" class="btn buy primary" data-plan="starter">Buy Starter</button></td>
         <td><button type="button" class="btn buy primary" data-plan="team">Buy Team</button></td>
         <td><button type="button" class="btn buy primary" data-plan="business">Buy Business</button></td>
       </tr></tfoot>
@@ -268,7 +269,7 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
 // which checks the purchase with Paddle and signs a key that renews itself.
 (function () {
   var TOKEN = "live_cfc648ddd3c3003c800598234ba"; // Paddle client-side token: public by design
-  var PRICES = { team: "pri_01m92fdqhrvfcf2t2z014fxvzs", business: "pri_01m92ffr3a6780krcb11939w26" };
+  var PRICES = { starter: "pri_STARTER_REPLACE_ME", team: "pri_01m92fdqhrvfcf2t2z014fxvzs", business: "pri_01m92ffr3a6780krcb11939w26" };
   var CLAIM_URL = "https://pare-licence.ilachlan627.workers.dev/v1/claim";
   var CONTACT = "ilachlan627@gmail.com";
   var PATIENCE_MS = 90000; // how long to wait for Paddle to finish setting up a new subscription
@@ -382,7 +383,7 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       keyBox.style.height = "auto";   // show the whole key, however the width wraps it
       keyBox.style.height = keyBox.scrollHeight + 2 + "px";
       closeBtn.textContent = "Done";
-      status.textContent = "Thank you. Your " + (result.plan === "business" ? "Business" : "Team") + " licence is ready.";
+      status.textContent = "Thank you. Your " + ({ starter: "Starter", team: "Team", business: "Business" }[result.plan] || "Pare") + " licence is ready.";
       say("Thank you for subscribing. If you lose your licence key, email " + CONTACT + ".");
       copyBtn.focus();
     }
@@ -451,9 +452,9 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
     });
   });
 
-  // Buy links used elsewhere (README, Marketplace, PyPI): ?buy=team or ?buy=business opens that
+  // Buy links used elsewhere (README, Marketplace, PyPI): ?buy=starter, ?buy=team or ?buy=business opens that
   // plan's checkout straight away. The parameter is dropped so a reload doesn't reopen checkout.
-  var wanted = (location.search.match(/[?&]buy=(team|business)(?:&|$)/) || [])[1];
+  var wanted = (location.search.match(/[?&]buy=(starter|team|business)(?:&|$)/) || [])[1];
   if (wanted) {
     if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + "#pricing");
     document.getElementById("pricing").scrollIntoView();

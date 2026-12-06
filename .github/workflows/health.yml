@@ -45,8 +45,8 @@ jobs:
         run: |
           set -euo pipefail
           page=$(curl -sS --retry 3 --retry-all-errors "$SITE/")
-          for needle in 'data-plan="team"' 'data-plan="business"' 'https://cdn.paddle.com/paddle/v2/paddle.js' \
-                        "$LICENCE_SERVER/v1/claim" 'https://customer-portal.paddle.com/' 'buy=(team|business)'; do
+          for needle in 'data-plan="starter"' 'data-plan="team"' 'data-plan="business"' 'https://cdn.paddle.com/paddle/v2/paddle.js' \
+                        "$LICENCE_SERVER/v1/claim" 'https://customer-portal.paddle.com/' 'buy=(starter|team|business)'; do
             grep -qF -- "$needle" <<<"$page" || { echo "::error::The pricing page no longer contains: $needle"; exit 1; }
           done
           echo "Buy buttons, Paddle.js, licence claim, customer portal and Buy links are all present."
