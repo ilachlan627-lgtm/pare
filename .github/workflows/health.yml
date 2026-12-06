@@ -26,9 +26,17 @@ jobs:
       - name: Website pages load
         run: |
           set -euo pipefail
+          # A push that adds a page usually adds it to this list too, and this job can start
+          # before GitHub Pages has deployed it, so a missing page gets two minutes to appear.
+          # Retries add a query string so a cached 404 can't answer them.
           for page in "" sample-report.html oss-ci-bills.html cancel-superseded-runs.html github-actions-timeouts.html github-actions-macos-cost.html \
                       github-actions-cost-calculator.html terms.html privacy.html refunds.html og.png og-study.png; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors "$SITE/$page")
+            for wait in 0 20 40 60; do
+              sleep "$wait"
+              url="$SITE/$page"; [ "$wait" = 0 ] || url="$url?retry=$wait"
+              code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors "$url" || true)
+              [ "$code" = 200 ] && break
+            done
             echo "$code /$page"
             test "$code" = 200
           done
