@@ -328,11 +328,11 @@ class History:
         return dict(totals)
 
     def unpriced_minutes(self) -> dict[str, float]:
-        """Sampled minutes on runners GitHub does not bill (self-hosted, third-party)."""
+        """Sampled minutes on runners GitHub does not bill (self-hosted, third-party) and no --rate prices."""
         out: dict[str, float] = defaultdict(float)
         for jobs in self.samples.values():
             for j in jobs:
-                if not j.runner.hosted:
+                if not j.runner.hosted and not self.rates.get(j.runner.sku):
                     out[j.runner.sku] += j.minutes
         return dict(out)
 
