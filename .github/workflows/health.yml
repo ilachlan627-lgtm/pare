@@ -26,7 +26,7 @@ jobs:
       - name: Website pages load
         run: |
           set -euo pipefail
-          for page in "" sample-report.html terms.html privacy.html refunds.html og.png; do
+          for page in "" sample-report.html oss-ci-bills.html terms.html privacy.html refunds.html og.png; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors "$SITE/$page")
             echo "$code /$page"
             test "$code" = 200
