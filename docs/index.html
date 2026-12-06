@@ -13,9 +13,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Pare: an itemised receipt of wasted GitHub Actions minutes">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pare: the itemised bill for your GitHub Actions waste">
+<meta name="twitter:description" content="Prices every job in your GitHub Actions run history, shows the minutes nobody used, then patches the workflows. Free to scan; Team $99/month to fix and guard private repos.">
+<meta name="twitter:image" content="https://ilachlan627-lgtm.github.io/pare/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pare","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","url":"https://ilachlan627-lgtm.github.io/pare/","description":"Pare reads your GitHub Actions run history, prices every job at GitHub's rates, itemises the waste and writes the patch.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Team","price":"99","priceCurrency":"USD","description":"Per month. Apply fixes and PR guard on up to 25 private repositories."},{"@type":"Offer","name":"Business","price":"499","priceCurrency":"USD","description":"Per month. Unlimited private repositories and the org-wide scan."}]}
+</script>
 <link rel="canonical" href="https://ilachlan627-lgtm.github.io/pare/">
-<title>Pare — the itemised bill for your GitHub Actions waste</title>
-<meta name="description" content="Pare reads your GitHub Actions run history, prices every job, and shows the minutes you paid for and nobody used. Then it writes the patch.">
+<title>Pare: find and fix wasted GitHub Actions minutes</title>
+<meta name="description" content="Cut your GitHub Actions bill. Pare reads your run history, prices every job, shows the CI minutes you paid for and nobody used, then writes the patch. Free to scan.">
 <style>
 :root{color-scheme:light;--paper:#f4f1ea;--card:#fffdf8;--ink:#1b1a17;--muted:#6b675e;--rule:#d9d4c7;--waste:#b3261e;--ok:#1f6f43;--link:#1d4ed8;--code:#ebe7dc}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#141311;--card:#1c1b18;--ink:#eeeae0;--muted:#a09a8c;--rule:#33312b;--waste:#ff8a80;--ok:#7bd4a2;--link:#8ab4ff;--code:#26241f}}
@@ -104,13 +110,24 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
 .offer h3{margin:0 0 6px;font-size:19px}
 .offer p{margin:0;color:var(--muted);font-size:16px}
 .offer .btn{margin-top:16px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.ctas .btn{margin-top:0}
+nav .links a.navcta{color:var(--ink);border:1px solid var(--ink);padding:6px 12px;border-radius:6px}
+nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
+@media (max-width:560px){nav .links a:not(.navcta){display:none}}
+.proof{padding:0 0 40px;color:var(--muted);font-size:15px}
+.proof b{color:var(--ink)}
+.proof .names{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;margin-top:6px;line-height:1.9}
+.proof .names span{white-space:nowrap;margin-right:16px}
+.pays{margin-top:28px;padding:20px 24px;border-left:3px solid var(--ok);background:var(--card)}
+.pays p{margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <a class="brand" href="#">pare</a>
-    <div class="links"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a></div>
+    <div class="links"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a><a class="navcta" href="#pricing">Plans from $99</a></div>
   </nav>
 
   <header class="hero">
@@ -119,6 +136,10 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       <p class="lede">Pare reads your GitHub Actions run history, prices every job at GitHub's rates, and itemises the waste: which workflow, which runs, how many dollars a month. Then it writes the patch.</p>
       <div class="cmd">pipx install pare-ci &amp;&amp; pare scan your-org/your-repo</div>
       <p class="under">Free to scan. Runs on your machine. Read-only token. <a href="sample-report.html">See a real report</a> · <a href="oss-ci-bills.html">30 open-source projects priced</a></p>
+      <div class="ctas">
+        <a class="btn buy primary" href="https://github.com/ilachlan627-lgtm/pare#install">Scan my repos free</a>
+        <a class="btn buy" href="#subscribe">Fix it for me: Team, $99/mo</a>
+      </div>
     </div>
     <aside class="receipt" aria-label="Itemised result of a real scan of psf/black">
       <h2>PARE</h2>
@@ -139,6 +160,11 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
       <p class="fine">A real scan of a busy public project, at private-repository list prices. Measured waste is only what run history proves; the macOS and Windows line is a ceiling that depends on how many PR commits you stop testing there.</p>
     </aside>
   </header>
+
+  <div class="proof">
+    <p><b>Priced by Pare from public run history:</b> 30 companies' open-source repositories, $97,685 a month of CI combined at private-repository list prices, plus psf/black, pypa/pip, python-poetry/poetry and BurntSushi/ripgrep.</p>
+    <p class="names"><span>vercel/next.js</span> <span>hashicorp/terraform</span> <span>pydantic/pydantic</span> <span>prisma/prisma</span> <span>grafana/grafana</span> <span>supabase/supabase</span> <span>getsentry/sentry</span> <span>astral-sh/ruff</span> <span>denoland/deno</span> <span><a href="oss-ci-bills.html">see all 30 →</a></span></p>
+  </div>
 
   <section id="how">
     <p class="eyebrow">How it works</p>
@@ -192,6 +218,21 @@ dialog.key .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22
     </ul>
     <p class="under" style="font-size:16px;margin-top:24px">We ran Pare on 30 companies' open-source repositories: 29 had pull request runs that nothing cancels, and 29 had jobs with no timeout. <a href="oss-ci-bills.html">What their CI would cost, and the patterns behind it</a>.</p>
     <p class="under" style="font-size:16px">Guides: <a href="cancel-superseded-runs.html">cancel superseded runs without breaking <code>main</code></a> · <a href="github-actions-timeouts.html">what a hung job costs</a> · <a href="github-actions-macos-cost.html">what macOS and Windows minutes cost</a> · <a href="github-actions-cost-calculator.html">GitHub Actions cost calculator</a>.</p>
+  </section>
+
+  <section id="subscribe">
+    <p class="eyebrow">Why teams subscribe</p>
+    <h2 class="big">The free scan finds the waste. A subscription removes it, and keeps it gone.</h2>
+    <p class="lede">Knowing the number doesn't lower the bill. Team and Business do the part that does, on every private repository you own.</p>
+    <div class="three">
+      <div><div class="k">fix --write</div><h3>Patch every workflow in one command</h3><p>Pare writes the timeouts, concurrency groups and caches into your private repositories' workflows, without anyone hand-editing 40 YAML files or reformatting a line.</p></div>
+      <div><div class="k">guard</div><h3>Stop the waste coming back</h3><p>Waste returns one pull request at a time. The guard runs in CI and fails the PR that drops a timeout or adds a duplicate trigger, with the fix in the annotation.</p></div>
+      <div><div class="k">org · Business</div><h3>One ranked table for the whole org</h3><p>Every repository ranked by waste in dollars, so you fix the expensive ones first. It's the table you forward when someone asks why CI costs what it does.</p></div>
+    </div>
+    <div class="pays">
+      <p><b>Team costs $99 a month.</b> Run the free scan on your own organisation first. If it finds less waste than that, stay on Free. If it finds more, Team pays for itself the month you apply the patch. Monthly, cancel any time, 14-day refund.</p>
+      <div class="ctas"><button type="button" class="btn buy primary" data-plan="team">Start Team, $99/month</button><a class="btn buy" href="#pricing">Compare plans</a></div>
+    </div>
   </section>
 
   <section id="pricing">
