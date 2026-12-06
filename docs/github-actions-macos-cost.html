@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Actions macOS minutes cost 10× Linux: where to run them · Pare</title>
+<meta name="description" content="A macOS minute on GitHub Actions costs about 10 times a Linux minute, and Windows about 1.7 times. What that does to a CI bill, and how to run them only where they catch something.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GitHub Actions macOS minutes cost 10× Linux: where to run them">
+<meta property="og:description" content="A macOS minute on GitHub Actions costs about 10 times a Linux minute, and Windows about 1.7 times. What that does to a CI bill, and how to run them only where they catch something.">
+<meta property="og:image" content="https://ilachlan627-lgtm.github.io/pare/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ilachlan627-lgtm.github.io/pare/github-actions-macos-cost.html">
+<style>
+:root{color-scheme:light;--paper:#f4f1ea;--card:#fffdf8;--ink:#1b1a17;--muted:#6b675e;--rule:#d9d4c7;--waste:#b3261e;--link:#1d4ed8;--code:#ebe7dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Charter,Georgia,serif;font-size:18px;line-height:1.6}
+main{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+nav{display:flex;justify-content:space-between;gap:16px;font-size:14px;margin-bottom:28px}
+nav a,a{color:var(--link)}
+.brand{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--ink);text-decoration:none}
+h1{font-size:clamp(30px,4.6vw,42px);line-height:1.12;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:24px;margin:40px 0 10px}
+.lede{font-size:20px;color:var(--muted);margin:0 0 8px}
+.meta{font-size:14px;color:var(--muted)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre,.cmd{background:var(--ink);color:var(--paper);font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.55;padding:12px 16px;border-radius:6px;overflow-x:auto;white-space:pre}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:4px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:ui-monospace,Menlo,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.waste{color:var(--waste);font-weight:700}
+.small{font-size:14px;color:var(--muted)}
+li{margin:6px 0}
+.calc{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:14px 0}
+.calc .row{display:grid;grid-template-columns:1fr 150px 110px 34px;gap:10px;align-items:center;margin:8px 0}
+.calc select,.calc input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+.calc .out{text-align:right;font-variant-numeric:tabular-nums}
+.calc button{font:inherit;font-size:14px;border:1px solid var(--rule);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer}
+.calc .row button{justify-self:end;width:34px;padding:6px 0}
+.calc .total{display:flex;justify-content:space-between;border-top:1px solid var(--rule);margin-top:12px;padding-top:12px;font-weight:700;font-size:20px}
+.calc label{font-size:15px}
+.calc .pair{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin:8px 0}
+@media (max-width:560px){.calc .row{grid-template-columns:1fr 1fr}.calc .row .out{grid-column:1}.calc .pair{grid-template-columns:1fr}}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<nav><a class="brand" href="./">pare</a><span><a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="./#pricing">Pricing</a> · <a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a></span></nav>
+<h1>macOS minutes cost 10× Linux. Spend them where they catch something.</h1>
+<p class="lede">GitHub bills a macOS runner at $0.062 a minute and Linux at $0.006. Test on macOS and Windows at every push to every pull request and they can be most of the bill while running a minority of the minutes. Here is how to keep the coverage and drop most of the cost.</p>
+<p class="meta">December 2026</p>
+
+<h2>The arithmetic</h2>
+<div class="card"><table>
+<thead><tr><th>Runner</th><th class="num">Per minute</th><th class="num">A 10-minute job</th></tr></thead>
+<tbody><tr><td>Linux 2-core (ubuntu-latest)</td><td class="num">$0.006</td><td class="num">$0.06</td></tr><tr><td>Windows 2-core (windows-latest)</td><td class="num">$0.010</td><td class="num">$0.10</td></tr><tr><td>macOS (macos-latest)</td><td class="num">$0.062</td><td class="num">$0.62</td></tr></tbody></table></div>
+<p class="small">GitHub's list prices on 5 December 2026. Public repositories don't pay for standard runners. <a href="github-actions-cost-calculator.html">Every runner's price</a>.</p>
+<p>Run a 10-minute test job on each of the three and the run costs $0.78: macOS and Windows are two thirds of the minutes and 92% of the money.</p>
+<p>Say a team pushes 600 commits to pull requests in a month and merges 150. With all three systems on every push, that is 750 × $0.78 = $585.00. Test pull requests on Linux and run all three on <code>main</code>: 600 × $0.06 + 150 × $0.78 = $153.00, which is <span class="waste">$432.00 a month less</span>. Every merged commit is still tested on every system. The price is that a macOS-only failure turns up after the merge instead of before it. A merge queue removes that, and a label lets a reviewer ask for the full set on a change that looks risky.</p>
+
+<h2>What we found in 30 projects</h2>
+<p>In our December 2026 scan of 30 companies' open-source repositories, macOS and Windows jobs were at least half the list-price cost in 4 of the 29 we could price (<a href="oss-ci-bills.html">the study</a>). In <code>pydantic/pydantic</code>'s main CI workflow they were 47% of the minutes and 85% of the cost; in <code>denoland/deno</code>'s, 63% of the minutes and 91% of the cost. At private-repository list prices, Pare puts the most that taking them off pull requests could save at about $1,264 a month for pydantic and $1,068 for deno. Both repositories are public, so neither pays for standard runners, and much of that testing is there for good reason: cross-platform code breaks one system at a time.</p>
+
+<h2>Option 1: a job of its own, with a condition</h2>
+<p>If macOS (or Windows) has a job of its own, an <code>if</code> on the job skips it on pull requests unless someone asks for it:</p>
+<pre><code>on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test
+  test-macos:
+    if: >-
+      github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test</code></pre>
+<ul>
+<li>Pushes to <code>main</code> run it, and so does any pull request with the <code>full-ci</code> label.</li>
+<li><code>labeled</code> is in the activity types so that adding the label starts a run straight away; by default only <code>opened</code>, <code>synchronize</code> and <code>reopened</code> do. Adding any label starts a run, so pair this with the <a href="cancel-superseded-runs.html">concurrency block</a> that cancels the run it replaces.</li>
+<li>GitHub reports a job skipped by its <code>if</code> as a success, so this works even when <code>test-macos</code> is a required status check.</li>
+</ul>
+
+<h2>Option 2: a matrix that depends on the event</h2>
+<p>If macOS and Windows are legs of one matrix, a job-level <code>if</code> can't single them out, because the <code>matrix</code> context isn't available to it. A step-level <code>if</code> can see the matrix, but the job has already started a macOS machine by then and bills at least a minute for it. Build the list of systems from the event instead:</p>
+<pre><code>jobs:
+  test:
+    strategy:
+      matrix:
+        os: >-
+          ${{ fromJSON(github.event_name == 'pull_request'
+          &amp;&amp; '["ubuntu-latest"]'
+          || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test</code></pre>
+<p>One catch: a leg that isn't created never reports a status. If <code>test (macos-latest)</code> is a required status check, a pull request waits for it and can't merge. Use the first option for jobs that are required checks.</p>
+
+<h2>With a merge queue, test every system before the merge</h2>
+<p>If you use GitHub's merge queue, add <code>merge_group:</code> under <code>on:</code>. Both options run the full set on every event that isn't a pull request, so each change is then tested on every system before it reaches <code>main</code>: once, in the queue, instead of at every push to its pull request. The catch about required checks applies here too.</p>
+
+<h2>What Pare does about it</h2>
+<p><code>pare scan</code> lists every workflow that runs macOS or Windows on pull requests and, where there is enough run history, prices what those systems cost on pull requests. It doesn't patch this one: which commits to test on which systems is your call.</p>
+
+<h2>Find out what it costs you</h2>
+<p>Pare reads your repository's real run history, prices every job at GitHub's list rates, and lists the waste with links to the runs that prove it. The scan is free and runs on your machine with a read-only token:</p>
+<div class="cmd">pipx install pare-ci
+pare scan your-org/your-repo</div>
+<p><code>pare fix</code> then writes the patch, leaving your comments and formatting alone. Previews are free, and so is applying fixes on public repositories; on private ones it's part of <a href="./#pricing">Pare Team</a>.</p>
+<p class="small">More: <a href="cancel-superseded-runs.html">Cancel superseded runs</a> · <a href="github-actions-timeouts.html">What a hung job costs</a> · <a href="github-actions-macos-cost.html">macOS and Windows minutes</a> · <a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="oss-ci-bills.html">What 30 open-source projects' CI would cost</a></p>
+<footer>Pare · prices as published by GitHub on 5 December 2026 · not affiliated with GitHub.</footer>
+</main></body></html>

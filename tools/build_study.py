@@ -263,7 +263,8 @@ pare scan your-org/your-repo</div>
 proves it, and writes the patch. Fixes are free on public repositories; on private ones they're part of
 <a href="./#pricing">Pare Team</a>.</p>
 <p class="small">Guides: <a href="cancel-superseded-runs.html">cancel superseded runs without breaking <code>main</code></a> ·
-<a href="github-actions-timeouts.html">what a hung job costs</a> · <a href="github-actions-cost-calculator.html">GitHub Actions cost calculator</a>.</p>
+<a href="github-actions-timeouts.html">what a hung job costs</a> · <a href="github-actions-macos-cost.html">what macOS and Windows minutes cost</a> ·
+<a href="github-actions-cost-calculator.html">GitHub Actions cost calculator</a>.</p>
 <p class="small">Maintainers of any project here: if a number looks wrong, email the address on the
 <a href="./">Pare website</a> and it'll be corrected.</p>
 <footer>Pare · prices as published by GitHub · not affiliated with GitHub or any project listed.</footer>
