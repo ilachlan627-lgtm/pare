@@ -56,7 +56,7 @@ Thirty-six thousand organisations running a scan is a large open-source-tool aud
 ## First 90 days
 
 1. **Publish.** Push the repository public, release to PyPI, tag `v1`, list the Action on GitHub Marketplace (free listing).
-2. **Get 20 real scans of private organisations.** Ask platform engineers directly; offer the Business plan free for the scan data and a conversation. This tests the 10–25% waste assumption, which everything else depends on.
+2. **Get 20 real scans of private organisations.** Ask platform engineers directly; offer the Business plan free for 3 months for the scan data and a conversation (live on the pricing page since 7 December 2026). This tests the 10–25% waste assumption, which everything else depends on.
 3. **Sell 10 Team plans by hand** with a Stripe payment link and manually issued keys. No billing automation until ten people have paid.
 4. **Then** build what the first customers ask for. Likely candidates: scheduled org reports by email/Slack, a GitHub App so guard needs no workflow file, fix pull requests opened automatically.
 
