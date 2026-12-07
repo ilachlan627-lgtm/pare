@@ -38,5 +38,25 @@ class Checkout(unittest.TestCase):
             self.assertIn(f'data-plan="{plan}"', html)
 
 
+
+class Analytics(unittest.TestCase):
+    def test_every_page_carries_the_beacon_once(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from site_beacon import BEACON, TOKEN
+        self.assertRegex(TOKEN, r"^[0-9a-f]{32}$", "TOKEN needs the site tag from Cloudflare Web Analytics")
+        pages = sorted((ROOT / "docs").glob("*.html"))
+        self.assertGreater(len(pages), 5)
+        for page in pages:
+            html = page.read_text(encoding="utf-8")
+            self.assertEqual(html.count("static.cloudflareinsights.com"), 1, f"docs/{page.name}")
+            self.assertEqual(html.count(BEACON), 1, f"docs/{page.name}")
+            self.assertLess(html.index(BEACON), html.index("</body>"), f"docs/{page.name}")
+
+    def test_reports_never_carry_the_beacon(self):
+        # A report is the user's own file: opening one must not contact anyone.
+        for path in (ROOT / "pare").rglob("*.py"):
+            self.assertNotIn("cloudflareinsights", path.read_text(encoding="utf-8"), str(path))
+
+
 if __name__ == "__main__":
     unittest.main()

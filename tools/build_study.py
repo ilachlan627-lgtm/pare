@@ -15,6 +15,8 @@ import time
 from html import escape as e
 from pathlib import Path
 
+from site_beacon import BEACON
+
 DATA_URL = "https://github.com/ilachlan627-lgtm/pare/tree/study-2026-12/data"
 SITE = "https://ilachlan627-lgtm.github.io/pare/"
 
@@ -271,7 +273,7 @@ proves it, and writes the patch. Fixes are free on public repositories; on priva
 <p class="small">Maintainers of any project here: if a number looks wrong, email the address on the
 <a href="./">Pare website</a> and it'll be corrected.</p>
 <footer>Pare · prices as published by GitHub · not affiliated with GitHub or any project listed.</footer>
-</main></body></html>
+</main>{BEACON}</body></html>
 """)
     return "".join(p)
 

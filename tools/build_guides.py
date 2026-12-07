@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from pare.pricing import PRICING_AS_OF, RATES  # noqa: E402
+from site_beacon import BEACON  # noqa: E402
 
 SITE = "https://ilachlan627-lgtm.github.io/pare/"
 REPO = "https://github.com/ilachlan627-lgtm/pare"
@@ -128,7 +129,7 @@ pare scan your-org/your-repo</div>
 <p><code>pare fix</code> then writes the patch, leaving your comments and formatting alone. Previews are free, and so is applying fixes on public repositories; on private ones it's part of <a href="./#pricing">every paid plan</a>, from $30 a month.</p>
 <p class="small">More: <a href="cancel-superseded-runs.html">Cancel superseded runs</a> · <a href="github-actions-timeouts.html">What a hung job costs</a> · <a href="github-actions-macos-cost.html">macOS and Windows minutes</a> · <a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="{STUDY}">What 30 open-source projects' CI would cost</a></p>
 <footer>Pare · prices as published by GitHub on {AS_OF} · not affiliated with GitHub.</footer>
-</main>{script}</body></html>
+</main>{script}{BEACON}</body></html>
 """
 
 

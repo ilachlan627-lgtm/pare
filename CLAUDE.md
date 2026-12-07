@@ -16,6 +16,7 @@ plus the org-wide scan).
 | CLI | PyPI package `pare-ci`; the command is `pare`. (`pare` on PyPI is an unrelated project.) |
 | GitHub Action | Marketplace listing "Pare CI cost audit". Users pin `ilachlan627-lgtm/pare@v1`. |
 | Licence server | https://pare-licence.ilachlan627.workers.dev, a Cloudflare Worker built from `worker/` |
+| Web analytics | Cloudflare Web Analytics (no cookies) in the owner's Cloudflare account. Every `docs/` page carries the beacon from `tools/site_beacon.py`; `tests/test_site.py` checks |
 
 Pushing to `main` publishes the website and redeploys the licence server. The CLI and the
 Action only change when a release is made (see `RELEASING.md`), which also moves `v1`.
@@ -40,6 +41,8 @@ Run it by hand from the Actions tab after anything risky.
   `build_study.py` builds `docs/oss-ci-bills.html` (the 30-project study) from the JSON results on
   the `study-2026-12` branch; `build_guides.py` builds the guide pages and the cost calculator in
   `docs/` from `pare/pricing.py` (re-run it after changing a rate: `tests/test_site.py` checks).
+  The three builders add the analytics beacon from `site_beacon.py`; hand-written pages carry it
+  too. Never put it in `pare/report/`: reports are the user's own files.
 - `action.yml` and `scripts/action.sh`: the composite Action.
 
 ## Commands
