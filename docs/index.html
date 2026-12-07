@@ -14,10 +14,10 @@
 <meta property="og:image:alt" content="Pare: an itemised receipt of wasted GitHub Actions minutes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pare: the itemised bill for your GitHub Actions waste">
-<meta name="twitter:description" content="Prices every job in your GitHub Actions run history, shows the minutes nobody used, then patches the workflows. Free to scan; Team $99/month to fix and guard private repos.">
+<meta name="twitter:description" content="Prices every job in your GitHub Actions run history, shows the minutes nobody used, then patches the workflows. Free to scan; plans from $30/month to fix and guard private repos.">
 <meta name="twitter:image" content="https://ilachlan627-lgtm.github.io/pare/og.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pare","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","url":"https://ilachlan627-lgtm.github.io/pare/","description":"Pare reads your GitHub Actions run history, prices every job at GitHub's rates, itemises the waste and writes the patch.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Team","price":"99","priceCurrency":"USD","description":"Per month. Apply fixes and PR guard on up to 25 private repositories."},{"@type":"Offer","name":"Business","price":"499","priceCurrency":"USD","description":"Per month. Unlimited private repositories and the org-wide scan."}]}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pare","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","url":"https://ilachlan627-lgtm.github.io/pare/","description":"Pare reads your GitHub Actions run history, prices every job at GitHub's rates, itemises the waste and writes the patch.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Starter","price":"30","priceCurrency":"USD","description":"Per month. Apply fixes and PR guard on up to 5 private repositories."},{"@type":"Offer","name":"Team","price":"99","priceCurrency":"USD","description":"Per month. Apply fixes and PR guard on up to 25 private repositories."},{"@type":"Offer","name":"Business","price":"499","priceCurrency":"USD","description":"Per month. Unlimited private repositories and the org-wide scan."}]}
 </script>
 <link rel="canonical" href="https://ilachlan627-lgtm.github.io/pare/">
 <title>Pare: find and fix wasted GitHub Actions minutes</title>
@@ -78,9 +78,9 @@ ul.rules li{padding:14px 0;border-top:1px dashed var(--rule);font-size:16px}
 ul.rules b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:600;margin-bottom:2px}
 ul.rules span{color:var(--muted)}
 .tablewrap{overflow-x:auto;margin-top:28px}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:700px}
 th,td{padding:12px 14px;border-bottom:1px solid var(--rule);text-align:center}
-th:first-child,td:first-child{text-align:left}
+th:first-child,td:first-child{text-align:left;min-width:210px}
 thead th{font-size:15px;vertical-align:bottom}
 thead th small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
 td.y{color:var(--ok);font-weight:700}
@@ -127,7 +127,7 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
 <div class="wrap">
   <nav>
     <a class="brand" href="#">pare</a>
-    <div class="links"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a><a class="navcta" href="#pricing">Plans from $99</a></div>
+    <div class="links"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="https://github.com/ilachlan627-lgtm/pare">GitHub</a><a class="navcta" href="#pricing">Plans from $30</a></div>
   </nav>
 
   <header class="hero">
@@ -138,7 +138,7 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
       <p class="under">Free to scan. Runs on your machine. Read-only token. <a href="sample-report.html">See a real report</a> · <a href="oss-ci-bills.html">30 open-source projects priced</a></p>
       <div class="ctas">
         <a class="btn buy primary" href="https://github.com/ilachlan627-lgtm/pare#install">Scan my repos free</a>
-        <a class="btn buy" href="#subscribe">Fix it for me: Team, $99/mo</a>
+        <a class="btn buy" href="#subscribe">Fix it for me: from $30/mo</a>
       </div>
     </div>
     <aside class="receipt" aria-label="Itemised result of a real scan of psf/black">
@@ -223,15 +223,15 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
   <section id="subscribe">
     <p class="eyebrow">Why teams subscribe</p>
     <h2 class="big">The free scan finds the waste. A subscription removes it, and keeps it gone.</h2>
-    <p class="lede">Knowing the number doesn't lower the bill. Team and Business do the part that does, on every private repository you own.</p>
+    <p class="lede">Knowing the number doesn't lower the bill. A paid plan does the part that does, on your private repositories.</p>
     <div class="three">
       <div><div class="k">fix --write</div><h3>Patch every workflow in one command</h3><p>Pare writes the timeouts, concurrency groups and caches into your private repositories' workflows, without anyone hand-editing 40 YAML files or reformatting a line.</p></div>
       <div><div class="k">guard</div><h3>Stop the waste coming back</h3><p>Waste returns one pull request at a time. The guard runs in CI and fails the PR that drops a timeout or adds a duplicate trigger, with the fix in the annotation.</p></div>
       <div><div class="k">org · Business</div><h3>One ranked table for the whole org</h3><p>Every repository ranked by waste in dollars, so you fix the expensive ones first. It's the table you forward when someone asks why CI costs what it does.</p></div>
     </div>
     <div class="pays">
-      <p><b>Team costs $99 a month.</b> Run the free scan on your own organisation first. If it finds less waste than that, stay on Free. If it finds more, Team pays for itself the month you apply the patch. Monthly, cancel any time, 14-day refund.</p>
-      <div class="ctas"><button type="button" class="btn buy primary" data-plan="team">Start Team, $99/month</button><a class="btn buy" href="#pricing">Compare plans</a></div>
+      <p><b>Starter is $30 a month for up to 5 private repositories; Team is $99 for up to 25.</b> Run the free scan on your own organisation first. If it finds less waste than the plan costs, stay on Free. If it finds more, the plan pays for itself the month you apply the patch. Monthly, cancel any time, 14-day refund.</p>
+      <div class="ctas"><button type="button" class="btn buy primary" data-plan="starter">Start Starter, $30/month</button><button type="button" class="btn buy" data-plan="team">Start Team, $99/month</button><a class="btn buy" href="#pricing">Compare plans</a></div>
     </div>
   </section>
 
@@ -240,17 +240,18 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
     <h2 class="big">The scan is free. Pay when it has shown you the number.</h2>
     <div class="tablewrap">
     <table>
-      <thead><tr><th></th><th>Free<small>$0</small></th><th>Team<small>$99 / month</small></th><th>Business<small>$499 / month</small></th></tr></thead>
+      <thead><tr><th></th><th>Free<small>$0</small></th><th>Starter<small>$30 / month</small></th><th>Team<small>$99 / month</small></th><th>Business<small>$499 / month</small></th></tr></thead>
       <tbody>
-        <tr><td>Scan, lint, HTML / JSON / Markdown reports</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Fix preview</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Apply fixes and PR guard, public repositories</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Apply fixes and PR guard, private repositories</td><td></td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Private repositories</td><td></td><td>25</td><td>unlimited</td></tr>
-        <tr><td>Org-wide scan, every repo ranked by waste</td><td></td><td></td><td class="y">✓</td></tr>
+        <tr><td>Scan, lint, HTML / JSON / Markdown reports</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Fix preview</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Apply fixes and PR guard, public repositories</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Apply fixes and PR guard, private repositories</td><td></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Private repositories</td><td></td><td>5</td><td>25</td><td>unlimited</td></tr>
+        <tr><td>Org-wide scan, every repo ranked by waste</td><td></td><td></td><td></td><td class="y">✓</td></tr>
       </tbody>
       <tfoot><tr><td></td>
         <td><a class="btn buy" href="https://github.com/ilachlan627-lgtm/pare">Get it free</a></td>
+        <td><button type="button" class="btn buy primary" data-plan="starter">Buy Starter</button></td>
         <td><button type="button" class="btn buy primary" data-plan="team">Buy Team</button></td>
         <td><button type="button" class="btn buy primary" data-plan="business">Buy Business</button></td>
       </tr></tfoot>
@@ -309,7 +310,12 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
 // which checks the purchase with Paddle and signs a key that renews itself.
 (function () {
   var TOKEN = "live_cfc648ddd3c3003c800598234ba"; // Paddle client-side token: public by design
-  var PRICES = { team: "pri_01m92fdqhrvfcf2t2z014fxvzs", business: "pri_01m92ffr3a6780krcb11939w26" };
+  var PRICES = {
+    starter: "pri_01m97r4ev44aaamkp29snh8a3c",
+    team: "pri_01m92fdqhrvfcf2t2z014fxvzs",
+    business: "pri_01m92ffr3a6780krcb11939w26"
+  };
+  var PLAN_NAMES = { starter: "Starter", team: "Team", business: "Business" };
   var CLAIM_URL = "https://pare-licence.ilachlan627.workers.dev/v1/claim";
   var CONTACT = "ilachlan627@gmail.com";
   var PATIENCE_MS = 90000; // how long to wait for Paddle to finish setting up a new subscription
@@ -423,7 +429,7 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
       keyBox.style.height = "auto";   // show the whole key, however the width wraps it
       keyBox.style.height = keyBox.scrollHeight + 2 + "px";
       closeBtn.textContent = "Done";
-      status.textContent = "Thank you. Your " + (result.plan === "business" ? "Business" : "Team") + " licence is ready.";
+      status.textContent = "Thank you. Your " + (PLAN_NAMES[result.plan] || "Pare") + " licence is ready.";
       say("Thank you for subscribing. If you lose your licence key, email " + CONTACT + ".");
       copyBtn.focus();
     }
@@ -492,9 +498,10 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
     });
   });
 
-  // Buy links used elsewhere (README, Marketplace, PyPI): ?buy=team or ?buy=business opens that
-  // plan's checkout straight away. The parameter is dropped so a reload doesn't reopen checkout.
-  var wanted = (location.search.match(/[?&]buy=(team|business)(?:&|$)/) || [])[1];
+  // Buy links used elsewhere (README, Marketplace, PyPI, reports): ?buy=starter, ?buy=team or
+  // ?buy=business opens that plan's checkout straight away. The parameter is dropped so a reload
+  // doesn't reopen checkout.
+  var wanted = (location.search.match(/[?&]buy=(starter|team|business)(?:&|$)/) || [])[1];
   if (wanted) {
     if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + "#pricing");
     document.getElementById("pricing").scrollIntoView();

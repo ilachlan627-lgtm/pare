@@ -23,6 +23,7 @@ const FIXTURE_NO_SUB =
   "NX0.X4t_bbi8s6xV6sTVgCD_gXWFZrUjryjxfQtm_N32wu9Vz0_uFUysxnEb23yDDHZ3TvndJnFpOoYbm8yxzgBgDw";
 
 const ORIGIN = "https://ilachlan627-lgtm.github.io";
+const STARTER = "pri_01starter00000000000000000";
 const TEAM = "pri_01team0000000000000000000";
 const BUSINESS = "pri_01business000000000000000";
 const SUB = "sub_01testsubscription000000";
@@ -33,6 +34,7 @@ const ENV = {
   PARE_SIGNING_KEY: SEED,
   PARE_PUBLIC_KEY: PUBLIC,
   PADDLE_API_KEY: "pdl_test_key",
+  PRICE_STARTER: STARTER,
   PRICE_TEAM: TEAM,
   PRICE_BUSINESS: BUSINESS,
   ALLOWED_ORIGINS: ORIGIN,
@@ -144,6 +146,19 @@ describe("key format", () => {
       { plan: "business", repos: null });
     assert.equal(planFor(ENV, subscription({ items: [{ status: "inactive", price: { id: TEAM } }] })), null);
     assert.equal(planFor(ENV, subscription({ items: [{ price: { id: "pri_someoneelse" } }] })), null);
+  });
+
+  test("Starter covers five repositories a seat, and a subscription with several plans gets the highest", () => {
+    const items = (...list) => subscription({ items: list.map(([id, quantity]) => ({ status: "active", quantity, price: { id } })) });
+    assert.deepEqual(planFor(ENV, items([STARTER, 1])), { plan: "starter", repos: 5 });
+    assert.deepEqual(planFor(ENV, items([STARTER, 2])), { plan: "starter", repos: 10 });
+    assert.deepEqual(planFor(ENV, items([STARTER, 1], [TEAM, 1])), { plan: "team", repos: 30 });
+    assert.deepEqual(planFor(ENV, items([TEAM, 1], [BUSINESS, 1])), { plan: "business", repos: null });
+    assert.deepEqual(planFor(ENV, items([BUSINESS, 1], [STARTER, 1])), { plan: "business", repos: null });
+    // A price that isn't configured matches nothing, even when an item has no price at all.
+    const { PRICE_STARTER, ...noStarter } = ENV;
+    assert.equal(planFor(noStarter, items([STARTER, 1])), null);
+    assert.equal(planFor(noStarter, subscription({ items: [{ status: "active", quantity: 1 }] })), null);
   });
 });
 
@@ -322,6 +337,8 @@ describe("plumbing", () => {
     assert.match(res.body.signing_key, /does not match/);
     res = await call("/v1/health", { method: "GET", env: { ...ENV, PADDLE_API_KEY: "" } });
     assert.equal(res.body.paddle_api_key, "missing");
+    res = await call("/v1/health", { method: "GET", env: { ...ENV, PRICE_STARTER: "" } });
+    assert.deepEqual([res.body.ok, res.body.prices], [false, "missing"]);
     paddle["/transactions"] = [];
     paddle["/customers"] = [];
     paddle["/subscriptions"] = 403;

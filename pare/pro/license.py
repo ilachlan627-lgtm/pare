@@ -42,6 +42,7 @@ RENEW_TIMEOUT = 8.0     # seconds
 
 PLANS = {
     "trial": "Trial",
+    "starter": "Starter",
     "team": "Team",
     "business": "Business",
     "enterprise": "Enterprise",

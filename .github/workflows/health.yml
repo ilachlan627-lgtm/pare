@@ -44,11 +44,21 @@ jobs:
       - name: Checkout is wired up on the pricing page
         run: |
           set -euo pipefail
-          page=$(curl -sS --retry 3 --retry-all-errors "$SITE/")
-          for needle in 'data-plan="team"' 'data-plan="business"' 'https://cdn.paddle.com/paddle/v2/paddle.js' \
-                        "$LICENCE_SERVER/v1/claim" 'https://customer-portal.paddle.com/' 'buy=(team|business)'; do
-            grep -qF -- "$needle" <<<"$page" || { echo "::error::The pricing page no longer contains: $needle"; exit 1; }
+          needles=('data-plan="starter"' 'data-plan="team"' 'data-plan="business"' 'https://cdn.paddle.com/paddle/v2/paddle.js'
+                   "$LICENCE_SERVER/v1/claim" 'https://customer-portal.paddle.com/' 'buy=(starter|team|business)')
+          # A push that changes the pricing page usually changes this list too, and this job can start
+          # before GitHub Pages has deployed it, so the page gets two minutes to catch up.
+          for wait in 0 20 40 60; do
+            sleep "$wait"
+            url="$SITE/"; [ "$wait" = 0 ] || url="$url?retry=$wait"
+            page=$(curl -sS --retry 3 --retry-all-errors "$url")
+            missing=""
+            for needle in "${needles[@]}"; do
+              grep -qF -- "$needle" <<<"$page" || missing="$needle"
+            done
+            [ -z "$missing" ] && break
           done
+          [ -z "$missing" ] || { echo "::error::The pricing page no longer contains: $missing"; exit 1; }
           echo "Buy buttons, Paddle.js, licence claim, customer portal and Buy links are all present."
 
       - name: Licence server is healthy and can read from Paddle

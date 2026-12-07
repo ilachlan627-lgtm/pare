@@ -3,8 +3,9 @@
 Pare prices GitHub Actions waste from a repository's real run history and patches the
 workflows that cause it. It is open core: scan, lint, reports and fix previews are free
 (MIT); `fix --write`, `guard` and `org` are Pro (`pare/pro/`, commercial licence) and are
-free on public repositories. Paddle is the merchant of record. Plans: Team $99/month (up
-to 25 private repositories) and Business $499/month (unlimited, plus the org-wide scan).
+free on public repositories. Paddle is the merchant of record. Plans: Starter $30/month (up
+to 5 private repositories), Team $99/month (up to 25) and Business $499/month (unlimited,
+plus the org-wide scan).
 
 ## What is live
 
