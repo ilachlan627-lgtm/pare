@@ -545,6 +545,16 @@ class Guarding(unittest.TestCase):
         self.git("commit", "-q", "-m", "add ci")
         self.assertEqual(guard(self.root, "main").new, [])               # now it is the baseline
 
+    def test_renaming_a_workflow_adds_no_new_waste(self):
+        self.write("ci.yml", CI_YML)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.git("mv", ".github/workflows/ci.yml", ".github/workflows/build.yml")
+        result = guard(self.root, "main")
+        self.assertEqual((result.new, result.fixed), ([], []))
+        self.git("commit", "-q", "-m", "rename")
+        self.assertEqual(guard(self.root, "main~1", "main").new, [])      # between two commits too
+
     def test_fixes_are_credited(self):
         self.write("ci.yml", CI_YML)
         self.git("add", "-A")

@@ -44,6 +44,20 @@ def workflows_at(root: str, ref: str) -> list[Workflow]:
     return out
 
 
+def renamed_workflows(root: str, base: str, head: str | None = None) -> dict[str, str]:
+    """Workflow files moved between base and head (or the working tree), old path -> new path."""
+    try:
+        out = _git(root, "diff", "-M", "--name-status", base, *([head] if head else []), "--", f"{WORKFLOW_DIR}/")
+    except GuardError:
+        return {}
+    moves = {}
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 3 and parts[0].startswith("R"):
+            moves[parts[1]] = parts[2]
+    return moves
+
+
 @dataclass
 class GuardResult:
     base: str
@@ -89,11 +103,15 @@ def guard(root: str, base: str, head: str | None = None, default_branch: str = "
     else:
         workflows, _errors = load_local_workflows(root)
         after = run_rules(workflows, ctx, disabled)
-    before_keys = {f.key for f in before}
+    # A renamed workflow keeps its findings: they are not new just because the path changed.
+    moves = renamed_workflows(root, base, head)
+    def moved(f: Finding) -> tuple:
+        return (f.rule, moves.get(f.workflow, f.workflow), f.job)
+    before_keys = {moved(f) for f in before}
     after_keys = {f.key for f in after}
     return GuardResult(
         base=base,
         new=[f for f in after if f.key not in before_keys],
-        fixed=[f for f in before if f.key not in after_keys],
+        fixed=[f for f in before if moved(f) not in after_keys],
         unchanged=len(before_keys & after_keys),
     )
