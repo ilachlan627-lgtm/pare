@@ -57,6 +57,7 @@ def terms(v: dict) -> str:
 <h2>2. What you get</h2>
 <p>Pare is a command-line tool and GitHub Action that analyses GitHub Actions usage. Its core is open source under the MIT licence and is free to use. The Pro features (applying fixes, the pull request guard and organisation-wide scans) are covered by the <a href="{REPO}/blob/main/pare/pro/LICENSE">Pare Commercial License</a>. They are free on public repositories and need a paid plan on private ones.</p>
 <ul>
+<li><strong>Starter</strong>, $30 per month: Pro features on up to 5 private repositories in one organisation.</li>
 <li><strong>Team</strong>, $99 per month: Pro features on up to 25 private repositories in one organisation.</li>
 <li><strong>Business</strong>, $499 per month: Pro features on unlimited private repositories in one organisation, plus organisation-wide scans.</li>
 </ul>

@@ -73,6 +73,7 @@ def load(data_dir: Path) -> tuple[list[dict], list[str]]:
             "rule_counts": {rule: sum(1 for f in findings if f["rule"] == rule) for rule in {f["rule"] for f in findings}},
             "unpriced_runners": any("runners GitHub does not bill" in n for n in notes),
             "version": (d.get("tool") or {}).get("version", "") if isinstance(d.get("tool"), dict) else "",
+            "scanned": str(d.get("generated_at") or "")[:10],
         })
     rows.sort(key=lambda r: r["usd"], reverse=True)
     return rows, failed
@@ -99,7 +100,9 @@ def build(rows: list[dict], failed: list[str]) -> str:
     heavy_os = sum(1 for r in priced if r["mac_win"] >= 0.5)
     superseded_share = (sum(f["monthly_usd"] for r in rows for f in r["measured_findings"] if f["rule"] == "superseded-runs")
                         / measured) if measured else 0.0
-    when = time.strftime("%-d %B %Y")
+    # The date of the newest scan, so rebuilding the page later doesn't make the data look newer than it is.
+    newest = max((r["scanned"] for r in rows if r["scanned"]), default="")
+    when = time.strftime("%-d %B %Y", time.strptime(newest, "%Y-%m-%d") if newest else time.localtime())
     version = next((r["version"] for r in rows if r["version"]), "")
 
     if unpriced:
@@ -261,7 +264,7 @@ including expired ones, which overstates busy repositories; that was fixed after
 pare scan your-org/your-repo</div>
 <p>Or add it to a workflow with <code>uses: ilachlan627-lgtm/pare@v1</code>. It lists each wasted minute with the run that
 proves it, and writes the patch. Fixes are free on public repositories; on private ones they're part of
-<a href="./#pricing">Pare Team</a>.</p>
+<a href="./#pricing">every paid plan</a>, from $30 a month.</p>
 <p class="small">Guides: <a href="cancel-superseded-runs.html">cancel superseded runs without breaking <code>main</code></a> ·
 <a href="github-actions-timeouts.html">what a hung job costs</a> · <a href="github-actions-macos-cost.html">what macOS and Windows minutes cost</a> ·
 <a href="github-actions-cost-calculator.html">GitHub Actions cost calculator</a>.</p>

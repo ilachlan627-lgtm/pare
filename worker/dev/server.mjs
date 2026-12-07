@@ -54,7 +54,9 @@ const newId = (prefix) => `${prefix}_01dev${randomBytes(10).toString("hex")}`;
 const iso = (ms) => new Date(ms).toISOString();
 
 function checkout({ price_id: priceId, email }) {
-  if (![ENV.PRICE_TEAM, ENV.PRICE_BUSINESS].includes(priceId) || !email) return [400, { error: "unknown price or no email" }];
+  if (![ENV.PRICE_STARTER, ENV.PRICE_TEAM, ENV.PRICE_BUSINESS].includes(priceId) || !email) {
+    return [400, { error: "unknown price or no email" }];
+  }
   let customer = [...db.customers.values()].find((c) => c.email === email);
   if (!customer) {
     customer = { id: newId("ctm"), email, name: null };
