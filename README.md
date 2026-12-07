@@ -4,6 +4,8 @@
 
 Pare reads your real workflow run history, prices every job at GitHub's rates, and shows the waste as an itemised bill: which workflow, which runs, how many dollars a month. Each line links to the runs that prove it. Most of it can be fixed with a patch Pare writes for you.
 
+The scanner is open source (MIT) and runs on your machine; nothing but GitHub API calls leaves it. Applying fixes and the pull request guard are free on public repositories and paid on private ones ([plans from $30 a month](https://ilachlan627-lgtm.github.io/pare/#pricing)).
+
 ```
 $ pare scan psf/black --sample 600
 
