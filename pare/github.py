@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import shutil
@@ -163,7 +164,9 @@ class GitHub:
                 except ValueError:
                     msg = body[:200]
                 raise GitHubError(f"GitHub API {exc.code}: {msg}", exc.code) from None
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            except (OSError, http.client.HTTPException) as exc:
+                # URLError, timeouts (socket.timeout on Python 3.9 is not TimeoutError), resets, and
+                # a response cut off mid-body (IncompleteRead) are all worth a retry.
                 last = exc
                 if attempt < 2:
                     time.sleep(1.5 * (attempt + 1))

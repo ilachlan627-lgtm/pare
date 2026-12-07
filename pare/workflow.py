@@ -34,6 +34,7 @@ class Map(dict):
         self.flow = False      # written as {a: b}
         self.key_pos: dict[str, tuple[int, int]] = {}
         self.val_pos: dict[str, tuple[int, int, int, int]] = {}  # start line/col, end line/col
+        self.duplicates: list[str] = []   # keys written twice; GitHub rejects such a workflow
 
     def key_line(self, key: str) -> int | None:
         p = self.key_pos.get(key)
@@ -65,6 +66,8 @@ def _convert(node: yaml.Node, loader) -> Any:
                 continue
             # Keep keys as written: YAML 1.1 would turn `on:` into True.
             key = k_node.value if isinstance(k_node, yaml.ScalarNode) else str(_convert(k_node, loader))
+            if key in out.key_pos:
+                out.duplicates.append(key)
             out[key] = _convert(v_node, loader)
             out.key_pos[key] = (k_node.start_mark.line, k_node.start_mark.column)
             out.val_pos[key] = (

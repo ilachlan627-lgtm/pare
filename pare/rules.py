@@ -109,12 +109,19 @@ def rule_superseded(wf: Workflow, ctx: Context) -> list[Finding]:
     return [f]
 
 
+def _matches_every_branch(patterns: Any) -> bool:
+    items = patterns if isinstance(patterns, list) else [patterns]
+    return any(str(p).strip() in ("*", "**") for p in items if p is not None)
+
+
 def _push_limited_to(cfg: Any, default_branch: str) -> bool:
     """True when `push` cannot fire for ordinary feature branches."""
     if not isinstance(cfg, dict):
         return False
-    if "branches" in cfg or "branches-ignore" in cfg:
-        return True
+    if "branches" in cfg:
+        return not _matches_every_branch(cfg["branches"])        # `branches: ['**']` is every branch
+    if "branches-ignore" in cfg:
+        return _matches_every_branch(cfg["branches-ignore"])     # ignoring a few still fires for the rest
     if ("tags" in cfg or "tags-ignore" in cfg) and "paths" not in cfg:
         return True  # tags-only: branch pushes do not trigger
     return False

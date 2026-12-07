@@ -107,6 +107,47 @@ class Licensing(unittest.TestCase):
         finally:
             lic_mod.PUBLIC_KEY = original
 
+    def test_installed_key_is_never_readable_by_others(self):
+        import contextlib, io
+        import pare.pro.license as lic_mod
+        from pare.cli import main
+        original, old_umask = lic_mod.PUBLIC_KEY, os.umask(0o022)
+        lic_mod.PUBLIC_KEY = self.public
+        try:
+            path = lic_mod.config_path()
+            path.parent.mkdir(parents=True)
+            path.write_text("old\n")
+            path.chmod(0o644)                     # an earlier install left it world-readable
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["license", self.key()]), 0)
+            self.assertEqual(oct(path.stat().st_mode & 0o777), "0o600")
+            self.assertEqual(path.read_text().strip(), self.key())
+            new = path.with_name("fresh")
+            lic_mod.write_private(new, "x")       # created with 0600, not the umask's 0644
+            self.assertEqual(oct(new.stat().st_mode & 0o777), "0o600")
+        finally:
+            os.umask(old_umask)
+            lic_mod.PUBLIC_KEY = original
+
+    def test_fix_write_without_history_is_free_on_a_public_repo_in_ci(self):
+        import contextlib, io
+        from pare.cli import main
+        repo = Path(self.tmp.name) / "repo"
+        (repo / ".github" / "workflows").mkdir(parents=True)
+        wf = repo / ".github" / "workflows" / "ci.yml"
+        wf.write_text("on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n"
+                      "    steps:\n      - run: echo hi\n")
+        event = Path(self.tmp.name) / "event.json"
+        os.environ["GITHUB_EVENT_PATH"] = str(event)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            event.write_text(json.dumps({"repository": {"private": True}}))
+            self.assertEqual(main(["fix", str(repo), "--no-history", "--write"]), 3)   # private: needs a key
+            self.assertNotIn("concurrency", wf.read_text())
+            event.write_text(json.dumps({"repository": {"private": False}}))
+            self.assertEqual(main(["fix", str(repo), "--no-history", "--write"]), 0)   # public: free
+        self.assertIn("concurrency", wf.read_text())
+
     def test_starter_key_covers_private_repositories_but_not_org_scans(self):
         import pare.pro.license as lic_mod
         original = lic_mod.PUBLIC_KEY
@@ -393,6 +434,19 @@ class Fixing(unittest.TestCase):
         again = fix_workflow(P, after, self.ctx(), include_review=True)
         self.assertFalse(again.changed)
 
+    def test_job_reused_through_an_anchor_gets_one_timeout_line(self):
+        src = ("on: pull_request\njobs:\n  a: &j\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n"
+               "  b: *j\n")
+        res = fix_workflow(P, src, self.ctx(), include_review=True, only={"missing-timeout"})
+        self.assertEqual(res.after.count("timeout-minutes"), 1)   # twice would be a key GitHub rejects
+        data = parse_yaml(res.after)
+        self.assertEqual(data["jobs"]["a"]["timeout-minutes"], data["jobs"]["b"]["timeout-minutes"])
+
+    def test_verify_refuses_a_patch_that_repeats_a_key(self):
+        before = "on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n"
+        after = before + "    timeout-minutes: 5\n"
+        self.assertIn("repeat the key jobs.a.timeout-minutes", verify(before, after, [("jobs", "a", "timeout-minutes")]))
+
     def test_default_applies_only_safe_fixes(self):
         res = fix_workflow(P, CI_YML, self.ctx())
         self.assertEqual({a.finding.rule for a in res.applied}, {"superseded-runs", "uncached-dependencies"})
@@ -505,6 +559,16 @@ class Guarding(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "add ci")
         self.assertEqual(guard(self.root, "main").new, [])               # now it is the baseline
+
+    def test_renaming_a_workflow_adds_no_new_waste(self):
+        self.write("ci.yml", CI_YML)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.git("mv", ".github/workflows/ci.yml", ".github/workflows/build.yml")
+        result = guard(self.root, "main")
+        self.assertEqual((result.new, result.fixed), ([], []))
+        self.git("commit", "-q", "-m", "rename")
+        self.assertEqual(guard(self.root, "main~1", "main").new, [])      # between two commits too
 
     def test_fixes_are_credited(self):
         self.write("ci.yml", CI_YML)

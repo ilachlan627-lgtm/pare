@@ -40,6 +40,14 @@ class Pricing(unittest.TestCase):
     def test_published_rates(self):
         self.assertEqual((RATES["linux"], RATES["windows"], RATES["macos"]), (0.006, 0.010, 0.062))
 
+    def test_rate_flag_rejects_bad_prices_with_a_message(self):
+        from pare.cli import _rates
+        self.assertEqual(_rates(["self-hosted=0.004"])["self-hosted"], 0.004)
+        for bad in ("linux=abc", "linux=-1", "linux=nan", "linux=inf", "=0.01"):
+            with self.assertRaises(SystemExit) as cm:
+                _rates([bad])
+            self.assertIn("USD per minute", str(cm.exception), bad)
+
 
 class Parsing(unittest.TestCase):
     def test_on_is_not_turned_into_a_boolean(self):
@@ -279,3 +287,50 @@ class Sampling(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GitHubClientRetries(unittest.TestCase):
+    def test_timeouts_and_cut_off_replies_are_retried_not_raised(self):
+        import http.client
+        import socket
+        import urllib.request
+        from unittest import mock
+        from pare import github as gh_mod
+
+        class Reply:
+            headers = {}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'{"ok": true}'
+
+        for failure in (socket.timeout("timed out"), http.client.IncompleteRead(b"{")):
+            calls = []
+            def flaky(req, timeout=None, context=None, failure=failure):
+                calls.append(req.full_url)
+                if len(calls) == 1:
+                    raise failure
+                return Reply()
+            with mock.patch.object(urllib.request, "urlopen", flaky), mock.patch.object(gh_mod.time, "sleep"):
+                self.assertEqual(gh_mod.GitHub().get("/x"), {"ok": True}, type(failure).__name__)
+            self.assertEqual(len(calls), 2)
+
+
+class PushBranchFilters(unittest.TestCase):
+    def rules_for(self, push):
+        src = (f"on:\n  pull_request:\n  push:\n{push}jobs:\n  a:\n    runs-on: ubuntu-latest\n"
+               "    timeout-minutes: 5\n    steps:\n      - run: echo\n")
+        return {f.rule for f in run_rules([load_workflow(".github/workflows/ci.yml", src)], Context())}
+
+    def test_filters_that_still_match_feature_branches_are_flagged(self):
+        for push in ("    branches: ['**']\n", "    branches: ['*']\n", "    branches-ignore: [gh-pages]\n"):
+            self.assertIn("duplicate-runs", self.rules_for(push), push)
+        for push in ("    branches: [main]\n", "    branches: [main, 'release/*']\n", "    branches-ignore: ['**']\n"):
+            self.assertNotIn("duplicate-runs", self.rules_for(push), push)
+
+    def test_fix_leaves_an_existing_branch_filter_alone(self):
+        from pare.pro.fix import fix_workflow
+        src = ("on:\n  pull_request:\n  push:\n    branches-ignore: [gh-pages]\njobs:\n  a:\n"
+               "    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo\n")
+        res = fix_workflow(".github/workflows/ci.yml", src, Context(), include_review=True, only={"duplicate-runs"})
+        self.assertFalse(res.changed)   # adding `branches` next to `branches-ignore` is invalid on GitHub
+        self.assertIn("already filters branches", res.skipped[0][1])

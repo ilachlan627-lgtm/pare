@@ -170,13 +170,23 @@ def _cached(for_sub: str) -> tuple[str, License] | None:
     return (key, lic) if lic.sub == for_sub else None
 
 
+def write_private(path: Path, text: str) -> None:
+    """Write a file only its owner can read, from the first byte (no window at the umask's mode)."""
+    fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)   # O_CREAT's mode is ignored when the file already exists
+        os.write(fd, text.encode())
+    finally:
+        os.close(fd)
+
+
 def _save_cache(key: str) -> None:
     path = cache_path()
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(key + "\n")
-        tmp.chmod(0o600)
+        write_private(tmp, key + "\n")
         tmp.replace(path)
     except OSError:
         pass  # a read-only or missing home directory only costs a renewal next time
