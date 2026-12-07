@@ -98,12 +98,35 @@ class _Missing:
     pass
 
 
+def _duplicate_keys(data: Any, path: Path = (), seen: set | None = None) -> set[Path]:
+    """Every mapping key written twice, by path. An anchor's node is visited once."""
+    seen = set() if seen is None else seen
+    out: set[Path] = set()
+    if id(data) in seen:
+        return out
+    if isinstance(data, (dict, list)):
+        seen.add(id(data))
+    if isinstance(data, Map):
+        out |= {path + (k,) for k in data.duplicates}
+    if isinstance(data, dict):
+        for k, v in data.items():
+            out |= _duplicate_keys(v, path + (k,), seen)
+    elif isinstance(data, list):
+        for i, v in enumerate(data):
+            out |= _duplicate_keys(v, path + (i,), seen)
+    return out
+
+
 def verify(before: str, after: str, allowed: list[Path]) -> str | None:
     """None when `after` differs from `before` only at allowed paths; else the reason."""
     try:
-        old, new = _normalise(parse_yaml(before)), _normalise(parse_yaml(after))
+        raw_old, raw_new = parse_yaml(before), parse_yaml(after)
     except WorkflowError as exc:
         return f"patched file does not parse ({exc})"
+    added = _duplicate_keys(raw_new) - _duplicate_keys(raw_old)
+    if added:
+        return "patch would repeat the key " + ".".join(str(p) for p in sorted(added, key=str)[0])
+    old, new = _normalise(raw_old), _normalise(raw_new)
     changes = _diff(old, new)
     if not changes:
         return "patch changed nothing"
@@ -217,8 +240,12 @@ def patch_timeouts(wf: Workflow, f: Finding, ctx: Context) -> list[Patch] | str:
             at, col = m.key_pos["steps"]
         else:
             continue
-        patches.append(Patch(at, at, [f"{_indent(col)}timeout-minutes: {int(t['minutes'])}"],
-                             [("jobs", job.id, "timeout-minutes")]))
+        lines = [f"{_indent(col)}timeout-minutes: {int(t['minutes'])}"]
+        same = next((p for p in patches if p.start == at and p.lines == lines), None)
+        if same:   # a job reused through a YAML anchor: one insertion covers both
+            same.allowed.append(("jobs", job.id, "timeout-minutes"))
+            continue
+        patches.append(Patch(at, at, lines, [("jobs", job.id, "timeout-minutes")]))
     return patches or "no job could be patched safely"
 
 

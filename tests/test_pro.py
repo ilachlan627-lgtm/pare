@@ -419,6 +419,19 @@ class Fixing(unittest.TestCase):
         again = fix_workflow(P, after, self.ctx(), include_review=True)
         self.assertFalse(again.changed)
 
+    def test_job_reused_through_an_anchor_gets_one_timeout_line(self):
+        src = ("on: pull_request\njobs:\n  a: &j\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n"
+               "  b: *j\n")
+        res = fix_workflow(P, src, self.ctx(), include_review=True, only={"missing-timeout"})
+        self.assertEqual(res.after.count("timeout-minutes"), 1)   # twice would be a key GitHub rejects
+        data = parse_yaml(res.after)
+        self.assertEqual(data["jobs"]["a"]["timeout-minutes"], data["jobs"]["b"]["timeout-minutes"])
+
+    def test_verify_refuses_a_patch_that_repeats_a_key(self):
+        before = "on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n"
+        after = before + "    timeout-minutes: 5\n"
+        self.assertIn("repeat the key jobs.a.timeout-minutes", verify(before, after, [("jobs", "a", "timeout-minutes")]))
+
     def test_default_applies_only_safe_fixes(self):
         res = fix_workflow(P, CI_YML, self.ctx())
         self.assertEqual({a.finding.rule for a in res.applied}, {"superseded-runs", "uncached-dependencies"})
