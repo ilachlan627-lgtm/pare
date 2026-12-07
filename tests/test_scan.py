@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from unittest import mock
 
@@ -83,6 +84,18 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(kinds, sorted(kinds, key=["measured", "estimate", "hygiene"].index))
         measured = [f.monthly_usd for f in self.report.findings if f.kind == "measured"]
         self.assertEqual(measured, sorted(measured, reverse=True))
+
+    def test_markdown_table_survives_a_workflow_named_with_a_pipe(self):
+        import copy
+        report = copy.copy(self.report)
+        rows = [dict(r) for r in self.report.spend_rows]
+        rows[0]["name"] = "CI | Linux <b>"
+        with unittest.mock.patch.object(type(report), "spend_rows", new_callable=unittest.mock.PropertyMock,
+                                        return_value=rows):
+            md = render_markdown(report)
+        line = next(l for l in md.splitlines() if "CI \\| Linux" in l)
+        self.assertEqual(line.replace("\\|", "").count("|"), 5)   # still four cells
+        self.assertIn("&lt;b&gt;", line)
 
     def test_reports_render(self):
         d = self.report.to_dict()

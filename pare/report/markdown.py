@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+from html import escape
+
 from ..plans import link_text, next_step
 from ..scan import Report
 from .terminal import FIX_LABEL, money
 
 KIND = {"measured": "Measured", "estimate": "Estimate", "hygiene": "Hygiene"}
+
+
+def _cell(text: str) -> str:
+    """A workflow's own name, safe inside a table cell: a `|` would split the row, and tags render as HTML."""
+    return escape(str(text), quote=False).replace("|", "\\|")
 
 
 def render_markdown(report: Report, title: str | None = None) -> str:
@@ -28,7 +35,7 @@ def render_markdown(report: Report, title: str | None = None) -> str:
         if rows:
             out += ["### Spend by workflow", "", "| Workflow | $/month | Billed min/month | Runs/month |", "|---|---:|---:|---:|"]
             for r in rows[:15]:
-                out.append(f"| {r['name']} <br><sub>`{r['path']}`</sub> | {money(r['monthly_usd'])} | "
+                out.append(f"| {_cell(r['name'])} <br><sub>`{r['path']}`</sub> | {money(r['monthly_usd'])} | "
                            f"{r['monthly_minutes']:,.0f} | {r['runs_per_month']:.0f} |")
             out.append("")
     if report.findings:
