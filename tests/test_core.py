@@ -287,3 +287,29 @@ class Sampling(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GitHubClientRetries(unittest.TestCase):
+    def test_timeouts_and_cut_off_replies_are_retried_not_raised(self):
+        import http.client
+        import socket
+        import urllib.request
+        from unittest import mock
+        from pare import github as gh_mod
+
+        class Reply:
+            headers = {}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'{"ok": true}'
+
+        for failure in (socket.timeout("timed out"), http.client.IncompleteRead(b"{")):
+            calls = []
+            def flaky(req, timeout=None, context=None, failure=failure):
+                calls.append(req.full_url)
+                if len(calls) == 1:
+                    raise failure
+                return Reply()
+            with mock.patch.object(urllib.request, "urlopen", flaky), mock.patch.object(gh_mod.time, "sleep"):
+                self.assertEqual(gh_mod.GitHub().get("/x"), {"ok": True}, type(failure).__name__)
+            self.assertEqual(len(calls), 2)
