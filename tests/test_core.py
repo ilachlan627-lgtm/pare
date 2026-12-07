@@ -40,6 +40,14 @@ class Pricing(unittest.TestCase):
     def test_published_rates(self):
         self.assertEqual((RATES["linux"], RATES["windows"], RATES["macos"]), (0.006, 0.010, 0.062))
 
+    def test_rate_flag_rejects_bad_prices_with_a_message(self):
+        from pare.cli import _rates
+        self.assertEqual(_rates(["self-hosted=0.004"])["self-hosted"], 0.004)
+        for bad in ("linux=abc", "linux=-1", "linux=nan", "linux=inf", "=0.01"):
+            with self.assertRaises(SystemExit) as cm:
+                _rates([bad])
+            self.assertIn("USD per minute", str(cm.exception), bad)
+
 
 class Parsing(unittest.TestCase):
     def test_on_is_not_turned_into_a_boolean(self):

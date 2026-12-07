@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -28,7 +29,13 @@ def _rates(pairs: list[str] | None) -> dict[str, float]:
         if "=" not in pair:
             raise SystemExit(f"--rate expects sku=price, got {pair!r}")
         sku, price = pair.split("=", 1)
-        rates[sku.strip()] = float(price)
+        try:
+            value = float(price)
+        except ValueError:
+            value = float("nan")
+        if not sku.strip() or not math.isfinite(value) or value < 0:
+            raise SystemExit(f"--rate expects sku=price with a price in USD per minute, got {pair!r}")
+        rates[sku.strip()] = value
     return rates
 
 
