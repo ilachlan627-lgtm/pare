@@ -211,8 +211,11 @@ class Job:
         if self.name:
             parts = _EXPR.split(str(self.name))
             body = ".*?".join(re.escape(p) for p in parts)
+            # GitHub appends the matrix values to a name with no expression in it:
+            # `name: Build` with a matrix runs as "Build (ubuntu-latest)".
+            matrix = r"(?: \(.*\))?" if len(parts) == 1 else ""
             # Callers of reusable workflows show as "caller / callee".
-            return re.compile(rf"^(?:{body})(?: / .*)?$", re.S)
+            return re.compile(rf"^(?:{body}){matrix}(?: / .*)?$", re.S)
         return re.compile(rf"^{re.escape(self.id)}(?: \(.*\))?(?: / .*)?$", re.S)
 
     def runner_labels(self) -> list[str]:

@@ -87,6 +87,20 @@ class Parsing(unittest.TestCase):
         self.assertIsNotNone(named.job_for_api_name("Python 3.14 tests"))
         self.assertIsNone(named.job_for_api_name("Ruby 3 tests"))
 
+    def test_named_matrix_job_matches_its_run_history(self):
+        # GitHub appends the matrix values to a job name that has no expression:
+        # `name: Build` with a matrix runs as "Build (ubuntu-latest)".
+        wf = load_workflow("b.yml", "on: push\njobs:\n  build:\n    name: Build\n"
+                                    "    strategy:\n      matrix:\n        os: [ubuntu-latest, macos-latest]\n"
+                                    "    runs-on: ${{ matrix.os }}\n  lint:\n    name: Lint\n    runs-on: ubuntu-latest\n")
+        self.assertIs(wf.job_for_api_name("Build (ubuntu-latest)"), wf.jobs[0])
+        self.assertIs(wf.job_for_api_name("Build"), wf.jobs[0])
+        self.assertIs(wf.job_for_api_name("Lint"), wf.jobs[1])
+        self.assertIsNone(wf.job_for_api_name("Builder (x)"))
+        # A name with an expression is used as written: nothing is appended.
+        named = load_workflow("n.yml", "on: push\njobs:\n  t:\n    name: Python ${{ matrix.py }}\n    runs-on: ubuntu-latest\n")
+        self.assertIsNotNone(named.job_for_api_name("Python 3.14"))
+
     def test_matrix_runner_labels(self):
         wf = load_workflow("ci.yml", CI_YML)
         self.assertEqual(wf.jobs[0].runner_labels(), ["ubuntu-latest", "macos-latest"])
