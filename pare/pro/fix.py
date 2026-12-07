@@ -220,6 +220,8 @@ def patch_duplicates(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
             if lines[p_line].split("#")[0].rstrip().endswith("push:"):
                 return Patch(p_line + 1, p_line + 1, [f"{_indent(p_col + 2)}branches: [{branch}]"], allowed)
             return "`push:` has an inline value; edit it by hand"
+        if isinstance(push, Map) and ("branches" in push or "branches-ignore" in push):
+            return "`push` already filters branches; edit it by hand"
         if isinstance(push, Map) and not push.flow and push:
             first = min(push.key_pos.values())
             return Patch(first[0], first[0], [f"{_indent(first[1])}branches: [{branch}]"], allowed)

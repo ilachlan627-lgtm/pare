@@ -313,3 +313,24 @@ class GitHubClientRetries(unittest.TestCase):
             with mock.patch.object(urllib.request, "urlopen", flaky), mock.patch.object(gh_mod.time, "sleep"):
                 self.assertEqual(gh_mod.GitHub().get("/x"), {"ok": True}, type(failure).__name__)
             self.assertEqual(len(calls), 2)
+
+
+class PushBranchFilters(unittest.TestCase):
+    def rules_for(self, push):
+        src = (f"on:\n  pull_request:\n  push:\n{push}jobs:\n  a:\n    runs-on: ubuntu-latest\n"
+               "    timeout-minutes: 5\n    steps:\n      - run: echo\n")
+        return {f.rule for f in run_rules([load_workflow(".github/workflows/ci.yml", src)], Context())}
+
+    def test_filters_that_still_match_feature_branches_are_flagged(self):
+        for push in ("    branches: ['**']\n", "    branches: ['*']\n", "    branches-ignore: [gh-pages]\n"):
+            self.assertIn("duplicate-runs", self.rules_for(push), push)
+        for push in ("    branches: [main]\n", "    branches: [main, 'release/*']\n", "    branches-ignore: ['**']\n"):
+            self.assertNotIn("duplicate-runs", self.rules_for(push), push)
+
+    def test_fix_leaves_an_existing_branch_filter_alone(self):
+        from pare.pro.fix import fix_workflow
+        src = ("on:\n  pull_request:\n  push:\n    branches-ignore: [gh-pages]\njobs:\n  a:\n"
+               "    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo\n")
+        res = fix_workflow(".github/workflows/ci.yml", src, Context(), include_review=True, only={"duplicate-runs"})
+        self.assertFalse(res.changed)   # adding `branches` next to `branches-ignore` is invalid on GitHub
+        self.assertIn("already filters branches", res.skipped[0][1])
