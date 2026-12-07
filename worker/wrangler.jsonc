@@ -9,6 +9,7 @@
   "observability": { "enabled": false },
   "vars": {
     "PARE_PUBLIC_KEY": "bf6b679dc47727fa4e52b3cf28f636adc508a4bd169d04410a75cc56218692dd",
+    "PRICE_STARTER": "pri_01m97r4ev44aaamkp29snh8a3c",
     "PRICE_TEAM": "pri_01m92fdqhrvfcf2t2z014fxvzs",
     "PRICE_BUSINESS": "pri_01m92ffr3a6780krcb11939w26",
     "ALLOWED_ORIGINS": "https://ilachlan627-lgtm.github.io",

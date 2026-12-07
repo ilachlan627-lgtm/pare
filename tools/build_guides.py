@@ -125,7 +125,7 @@ def page(slug: str, title: str, description: str, body: str, script: str = "") -
 <p>Pare reads your repository's real run history, prices every job at GitHub's list rates, and lists the waste with links to the runs that prove it. The scan is free and runs on your machine with a read-only token:</p>
 <div class="cmd">pipx install pare-ci
 pare scan your-org/your-repo</div>
-<p><code>pare fix</code> then writes the patch, leaving your comments and formatting alone. Previews are free, and so is applying fixes on public repositories; on private ones it's part of <a href="./#pricing">Pare Team</a>.</p>
+<p><code>pare fix</code> then writes the patch, leaving your comments and formatting alone. Previews are free, and so is applying fixes on public repositories; on private ones it's part of <a href="./#pricing">every paid plan</a>, from $30 a month.</p>
 <p class="small">More: <a href="cancel-superseded-runs.html">Cancel superseded runs</a> · <a href="github-actions-timeouts.html">What a hung job costs</a> · <a href="github-actions-macos-cost.html">macOS and Windows minutes</a> · <a href="github-actions-cost-calculator.html">Cost calculator</a> · <a href="{STUDY}">What 30 open-source projects' CI would cost</a></p>
 <footer>Pare · prices as published by GitHub on {AS_OF} · not affiliated with GitHub.</footer>
 </main>{script}</body></html>

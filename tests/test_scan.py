@@ -124,21 +124,22 @@ class EdgeCases(unittest.TestCase):
     def test_reports_end_with_the_next_step_for_fixable_findings(self):
         private = scan("acme/shop", scenario(), Options(now=NOW))
         for text in (" ".join(r(private).split()) for r in (render_terminal, render_markdown, render_html)):
-            self.assertIn("Pare Team ($99/month for up to 25 private repositories)", text)
-            self.assertIn("https://ilachlan627-lgtm.github.io/pare/?buy=team", text)
-            self.assertIn("Buy Pare Team", text)
+            self.assertIn("Pare Starter ($30/month for up to 5 private repositories) or Team ($99/month for up to 25)",
+                          text)
+            self.assertIn("https://ilachlan627-lgtm.github.io/pare/?buy=starter", text)
+            self.assertIn("Buy Pare Starter", text)
 
         gh = scenario()
         gh.private = False
         public = scan("acme/shop", gh, Options(now=NOW))
         for text in (" ".join(r(public).split()) for r in (render_terminal, render_markdown, render_html)):
             self.assertIn("Fixes are free on public repositories", text)
-            self.assertNotIn("?buy=team", text)
+            self.assertNotIn("?buy=", text)
 
         clean = scan("acme/shop", FakeGitHub(workflows={CI: CLEAN_YML}), Options(now=NOW))
         self.assertFalse([f for f in clean.findings if f.fix in ("auto", "review")])
         for text in (render_terminal(clean), render_markdown(clean), render_html(clean)):
-            self.assertNotIn("Pare Team", text)
+            self.assertNotIn("Pare Starter", text)
 
     def test_repo_without_actions(self):
         report = scan("acme/shop", FakeGitHub(workflows={}), Options(now=NOW))

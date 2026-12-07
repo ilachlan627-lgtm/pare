@@ -10,13 +10,16 @@
  * format of pare/pro/license.py (Ed25519 over "PARE1.<base64url JSON>"), signed with WebCrypto.
  *
  * Secrets: PARE_SIGNING_KEY (64 hex characters), PADDLE_API_KEY.
- * Vars:    PARE_PUBLIC_KEY, PRICE_TEAM, PRICE_BUSINESS, ALLOWED_ORIGINS, PADDLE_API_BASE.
+ * Vars:    PARE_PUBLIC_KEY, PRICE_STARTER, PRICE_TEAM, PRICE_BUSINESS, ALLOWED_ORIGINS, PADDLE_API_BASE.
  */
 
 export const PREFIX = "PARE1";
 export const GRACE_DAYS = 7;          // a key keeps working this long after the paid period ends
 export const CLAIM_WINDOW_DAYS = 7;   // how long after paying the website can still collect the key
+export const STARTER_REPOS = 5;       // per Starter seat
 export const TEAM_REPOS = 25;         // per Team seat
+const PLAN_ORDER = ["starter", "team", "business"];   // a subscription holding several gets the highest
+const REPOS_PER_SEAT = { starter: STARTER_REPOS, team: TEAM_REPOS };   // Business has no cap
 const ACTIVE = new Set(["active", "trialing"]);
 const MAX_BODY = 8192;
 const TXN_RE = /^txn_[a-z0-9]{10,64}$/;
@@ -184,11 +187,12 @@ async function health(request, env, url) {
   } catch {
     // reported below
   }
+  const prices = Boolean(env.PRICE_STARTER && env.PRICE_TEAM && env.PRICE_BUSINESS);
   const out = {
-    ok: signing === "ok" && Boolean(env.PADDLE_API_KEY) && Boolean(env.PRICE_TEAM && env.PRICE_BUSINESS),
+    ok: signing === "ok" && Boolean(env.PADDLE_API_KEY) && prices,
     signing_key: signing,
     paddle_api_key: env.PADDLE_API_KEY ? "set" : "missing",
-    prices: env.PRICE_TEAM && env.PRICE_BUSINESS ? "set" : "missing",
+    prices: prices ? "set" : "missing",
   };
   if (url.searchParams.get("paddle") === "1" && env.PADDLE_API_KEY) {
     // Can the API key read what claim and renew need? Only statuses come back, never data.
@@ -231,20 +235,19 @@ function inactiveMessage(status) {
 }
 
 export function planFor(env, sub) {
-  const plans = { [env.PRICE_TEAM]: "team", [env.PRICE_BUSINESS]: "business" };
+  const plans = new Map([[env.PRICE_STARTER, "starter"], [env.PRICE_TEAM, "team"], [env.PRICE_BUSINESS, "business"]]
+    .filter(([price]) => price));
   let plan = null;
-  let seats = 0;
+  let repos = 0;
   for (const item of sub.items || []) {
     if (item.status && !ACTIVE.has(item.status)) continue;
-    const found = plans[item.price && item.price.id];
-    if (found === "business") plan = "business";
-    if (found === "team") {
-      seats += Math.max(1, Number(item.quantity) || 1);
-      if (plan !== "business") plan = "team";
-    }
+    const found = plans.get(item.price && item.price.id);
+    if (!found) continue;
+    if (PLAN_ORDER.indexOf(found) > PLAN_ORDER.indexOf(plan)) plan = found;
+    if (REPOS_PER_SEAT[found]) repos += REPOS_PER_SEAT[found] * Math.max(1, Number(item.quantity) || 1);
   }
   if (!plan) return null;
-  return { plan, repos: plan === "team" ? TEAM_REPOS * seats : null };
+  return { plan, repos: plan === "business" ? null : repos };
 }
 
 export function expiryFor(sub) {

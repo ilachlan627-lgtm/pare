@@ -107,6 +107,21 @@ class Licensing(unittest.TestCase):
         finally:
             lic_mod.PUBLIC_KEY = original
 
+    def test_starter_key_covers_private_repositories_but_not_org_scans(self):
+        import pare.pro.license as lic_mod
+        original = lic_mod.PUBLIC_KEY
+        lic_mod.PUBLIC_KEY = self.public
+        try:
+            os.environ["PARE_LICENSE"] = issue(self.secret, customer="Acme", plan="starter", expires="2999-01-01",
+                                               key_id="k2", repos=5)
+            lic = require("fix --write", public=False)
+            self.assertEqual((lic.plan, lic.repos), ("starter", 5))
+            self.assertEqual(lic.describe(), "Starter plan for Acme, up to 5 repositories, valid until 2999-01-01")
+            with self.assertRaisesRegex(LicenseError, r"Business plan \(you have Starter\)"):
+                require("org", org=True)
+        finally:
+            lic_mod.PUBLIC_KEY = original
+
     def test_shipped_public_key_matches_no_test_key(self):
         with self.assertRaises(LicenseError):
             parse(self.key())
