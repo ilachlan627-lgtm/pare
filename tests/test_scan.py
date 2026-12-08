@@ -85,6 +85,13 @@ class EndToEnd(unittest.TestCase):
         measured = [f.monthly_usd for f in self.report.findings if f.kind == "measured"]
         self.assertEqual(measured, sorted(measured, reverse=True))
 
+    def test_reports_credit_pare_with_a_plain_link(self):
+        # Reports get forwarded to whoever owns the bill; the credit is how they find the tool.
+        md, html = render_markdown(self.report), render_html(self.report)
+        self.assertIn("Priced by [Pare](https://github.com/ilachlan627-lgtm/pare)", md)
+        self.assertIn('Priced by <a href="https://github.com/ilachlan627-lgtm/pare">Pare</a>', html)
+        self.assertIn("</footer>", html.split("Priced by")[1])
+
     def test_markdown_table_survives_a_workflow_named_with_a_pipe(self):
         import copy
         report = copy.copy(self.report)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
-from ..plans import link_text, next_step
+from ..plans import CREDIT, REPO, link_text, next_step
 from ..scan import Report
 from .terminal import FIX_LABEL, money
 
@@ -60,4 +60,5 @@ def render_markdown(report: Report, title: str | None = None) -> str:
         out.append(f"> Could not parse `{err}`")
     for note in report.notes:
         out.append(f"> {note}")
+    out += ["", f"<sub>Priced by [Pare]({REPO}), {CREDIT}.</sub>"]
     return "\n".join(out).rstrip() + "\n"

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 SITE = "https://ilachlan627-lgtm.github.io/pare/"
+REPO = "https://github.com/ilachlan627-lgtm/pare"
+CREDIT = "an open-source GitHub Actions cost scanner"  # reports end "Priced by Pare, <CREDIT>."
 PRICING_URL = SITE + "#pricing"
 BUY_STARTER_URL = SITE + "?buy=starter"    # opens the Starter checkout straight away
 PAID = "Pare Starter ($30/month for up to 5 private repositories) or Team ($99/month for up to 25)"

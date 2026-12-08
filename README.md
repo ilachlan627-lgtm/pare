@@ -6,6 +6,8 @@ Pare reads your real workflow run history, prices every job at GitHub's rates, a
 
 The scanner is open source (MIT) and runs on your machine; nothing but GitHub API calls leaves it. Applying fixes and the pull request guard are free on public repositories and paid on private ones ([plans from $30 a month](https://ilachlan627-lgtm.github.io/pare/#pricing)).
 
+Running CI for a company? **[Business is free for 3 months](https://ilachlan627-lgtm.github.io/pare/#free-business)** if you scan your private repositories and spend 20 minutes walking us through the result. There's no card to enter and nothing to cancel.
+
 ```
 $ pare scan psf/black --sample 600
 
@@ -172,6 +174,8 @@ The Action runs on Linux and macOS runners. Outputs: `monthly-spend`, `measured-
 | Org-wide scan and ranking | | | | ✓ |
 
 **[Buy Starter](https://ilachlan627-lgtm.github.io/pare/?buy=starter)** · **[Buy Team](https://ilachlan627-lgtm.github.io/pare/?buy=team)** · **[Buy Business](https://ilachlan627-lgtm.github.io/pare/?buy=business)**: each opens Paddle's checkout on the Pare website. Paddle is our reseller and merchant of record, so it takes the payment, issues the invoice and adds any tax. Monthly, cancel any time in [Paddle's customer portal](https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1), 14-day refund ([terms](https://ilachlan627-lgtm.github.io/pare/terms.html), [refunds](https://ilachlan627-lgtm.github.io/pare/refunds.html)).
+
+Running CI for a company? Before you buy, [take Business free for 3 months](https://ilachlan627-lgtm.github.io/pare/#free-business) in return for a scan of your private repositories and a 20-minute call.
 
 Your licence key appears on [the website](https://ilachlan627-lgtm.github.io/pare/#pricing) as soon as checkout finishes. Save it as the `PARE_LICENSE` secret for the Action, or run `pare license <KEY>` on your own machine. The key is checked locally and renews itself while you're subscribed: when it is a few days from expiring, Pare sends it (and nothing else) to the licence server, which checks your subscription with Paddle and returns a fresh one. In CI, where nothing is kept between runs, that means one small request per run once the saved key is a month old. You never need to replace the secret.
 

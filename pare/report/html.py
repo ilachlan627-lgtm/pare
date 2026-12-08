@@ -6,7 +6,7 @@ import time
 from html import escape as e
 
 from .. import __version__
-from ..plans import link_text, next_step
+from ..plans import CREDIT, REPO, link_text, next_step
 from ..pricing import PRICING_AS_OF
 from ..scan import Report
 from .terminal import FIX_LABEL, money
@@ -159,7 +159,8 @@ def render_html(report: Report) -> str:
     notes = list(report.notes) + [f"Could not parse {x}" for x in report.errors]
     if notes:
         p.append('<h2>Notes</h2><ul class="notes">' + "".join(f"<li>{_md_inline(n)}</li>" for n in notes) + "</ul>")
-    p.append("<footer>How the numbers are made: every run in the window is read from the GitHub API. A sample of runs "
+    p.append(f'<footer>Priced by <a href="{REPO}">Pare</a>, {CREDIT}. ')
+    p.append("How the numbers are made: every run in the window is read from the GitHub API. A sample of runs "
              "per workflow is priced job by job (each job rounded up to a whole minute, at the runner's list rate); "
              "the rest are priced from their own wall-clock time at their workflow's sampled rate, then scaled to "
              "30 days. Measured waste counts only minutes that run history shows were thrown away.</footer>")
