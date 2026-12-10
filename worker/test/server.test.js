@@ -65,6 +65,22 @@ function subscription(over = {}) {
   };
 }
 
+const DAY = 86400000;
+const iso = (days) => new Date(Date.now() + days * DAY).toISOString();   // days from now
+const date = (days) => iso(days).slice(0, 10);
+
+/** A payment Paddle collected for the month that ended `ended` days ago, as /transactions lists it. */
+function payment(ended, over = {}) {
+  return {
+    id: TXN, status: "completed", origin: "subscription_recurring", customer_id: CTM, subscription_id: SUB,
+    billing_period: { starts_at: iso(-ended - 30), ends_at: iso(-ended) },
+    details: { totals: { total: "9900" }, adjusted_totals: { total: "9900" } }, ...over,
+  };
+}
+const refunded = { details: { totals: { total: "9900" }, adjusted_totals: { total: "0" } } };
+/** Paddle clears the billing period of a canceled subscription. */
+const canceled = () => subscription({ status: "canceled", current_billing_period: null });
+
 beforeEach(() => {
   __resetForTests();
   calls = [];
@@ -272,6 +288,86 @@ describe("renew", () => {
     delete paddle[`/subscriptions/${SUB}`];
     __resetForTests();
     assert.equal((await call("/v1/renew", { body: { key: FIXTURE_TEAM }, origin: null })).status, 403);
+  });
+
+  const renewal = () => call("/v1/renew", { body: { key: FIXTURE_TEAM }, origin: null });
+
+  test("a canceled subscription's key works until a week after the last paid month", async () => {
+    paddle[`/subscriptions/${SUB}`] = canceled();
+    paddle["/transactions"] = [payment(2), payment(32)];
+    let res = await renewal();
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.deepEqual([res.body.expires, res.body.plan, res.body.repos], [date(5), "team", 25]);
+    assert.equal((await readKey(ENV, res.body.key)).exp, date(5));
+    assert.equal(calls.length, 2);
+    const asked = new URL(calls[1], "https://paddle.test");
+    assert.equal(asked.pathname, "/transactions");
+    assert.equal(asked.searchParams.get("subscription_id"), SUB);
+    assert.equal(asked.searchParams.get("status"), "completed,paid");   // never an unpaid bill
+
+    for (const [ended, status] of [[7, 200], [8, 403]]) {   // the last day still works, the next one doesn't
+      __resetForTests();
+      paddle["/transactions"] = [payment(ended)];
+      res = await renewal();
+      assert.equal(res.status, status, `ended ${ended} days ago`);
+    }
+    assert.equal(res.body.code, "inactive");
+    assert.match(res.body.error, /canceled/);
+  });
+
+  test("a failed payment gets the same week, not the unpaid month", async () => {
+    // Paddle has already moved the subscription on to the month it couldn't collect for.
+    paddle[`/subscriptions/${SUB}`] = subscription({
+      status: "past_due", current_billing_period: { starts_at: iso(-2), ends_at: iso(28) } });
+    paddle["/transactions"] = [payment(2)];
+    let res = await renewal();
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.expires, date(5));
+    __resetForTests();
+    paddle["/transactions"] = [payment(8)];
+    res = await renewal();
+    assert.deepEqual([res.status, res.body.status], [403, "past_due"]);
+    assert.match(res.body.error, /payment/);
+  });
+
+  test("a paused subscription keeps its week too, though Paddle marks its items inactive", async () => {
+    paddle[`/subscriptions/${SUB}`] = subscription({
+      status: "paused", current_billing_period: null, items: [{ status: "inactive", quantity: 1, price: { id: TEAM } }] });
+    paddle["/transactions"] = [payment(1)];
+    assert.deepEqual([(await renewal()).body.plan, calls.length], ["team", 2]);
+  });
+
+  test("only payments that were kept, for a month of Pare, count", async () => {
+    paddle[`/subscriptions/${SUB}`] = canceled();
+    for (const [why, list] of Object.entries({
+      "refunded": [payment(-20, refunded)],
+      "refunded, and the month before has run out": [payment(-20, refunded), payment(10)],
+      "a one-time charge": [payment(-20, { origin: "subscription_charge" })],
+      "a card change": [payment(-20, { origin: "subscription_payment_method_change", details: { totals: { total: "0" }, adjusted_totals: { total: "0" } } })],
+      "no period": [payment(2, { billing_period: null })],
+      "nothing paid": [],
+    })) {
+      __resetForTests();
+      paddle["/transactions"] = list;
+      const res = await renewal();
+      assert.deepEqual([res.status, res.body.code], [403, "inactive"], why);
+    }
+    for (const details of [
+      { totals: { total: "9900" }, adjusted_totals: { total: "4900" } },   // a partial refund is still a paid month
+      { totals: { total: "0" }, adjusted_totals: { total: "0" } },         // so is one a discount made free
+    ]) {
+      __resetForTests();
+      paddle["/transactions"] = [payment(2, { details })];
+      assert.equal((await renewal()).status, 200, JSON.stringify(details));
+    }
+  });
+
+  test("if Paddle can't list the payments, that is a 503 and not a refusal", async () => {
+    paddle[`/subscriptions/${SUB}`] = canceled();
+    paddle["/transactions"] = 502;
+    assert.equal((await renewal()).status, 503);
+    paddle["/transactions"] = [payment(2)];
+    assert.equal((await renewal()).status, 200);   // and the failure isn't remembered
   });
 
   test("forged and non-subscription keys are refused before Paddle is asked", async () => {

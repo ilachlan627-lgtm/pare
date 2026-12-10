@@ -14,9 +14,13 @@
  *   export PARE_LICENSE_SERVER=http://127.0.0.1:8787
  *   pare license --renew
  *
- * To see a renewal refused, cancel the fake subscription (its ID is in the key):
+ * Cancel the fake subscription (its ID is in the key) and renewals still work, until a week after
+ * the month that was paid for. Move the end of that month back to see one refused:
  *
- *   curl -X POST http://127.0.0.1:8787/paddle/dev/subscriptions/<sub_id> -d '{"status":"canceled"}'
+ *   curl -X POST http://127.0.0.1:8787/paddle/dev/subscriptions/<sub_id> \
+ *     -d '{"status":"canceled","ends_at":"2026-01-01T00:00:00Z"}'
+ *
+ * The licence server remembers its answer for ten minutes, so do this before the first renewal.
  */
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -81,7 +85,11 @@ function transaction(txn) {
       current_billing_period: { starts_at: iso(now), ends_at: iso(now + 30 * 86400000) },
     };
     db.subscriptions.set(sub.id, sub);
-    Object.assign(txn, { status: "completed", subscription_id: sub.id });
+    const total = { total: "9900" };
+    Object.assign(txn, {
+      status: "completed", subscription_id: sub.id, billing_period: sub.current_billing_period,
+      details: { totals: total, adjusted_totals: total },
+    });
   }
   return txn;
 }
@@ -94,8 +102,11 @@ function fakePaddle(method, url, headers, body) {
     const sub = db.subscriptions.get(parts[3]);
     if (method === "POST" && parts[2] === "subscriptions" && sub) {
       const { status, ends_at: endsAt } = parseJson(body);
+      const payment = [...db.transactions.values()].find((t) => t.subscription_id === sub.id);
+      if (endsAt) payment.billing_period = { ...payment.billing_period, ends_at: String(endsAt) };
       if (status) sub.status = String(status);
-      if (endsAt) sub.current_billing_period = { ...sub.current_billing_period, ends_at: String(endsAt) };
+      // As with Paddle, a canceled subscription has no billing period: only its payments remember it.
+      sub.current_billing_period = sub.status === "canceled" ? null : payment.billing_period;
       return [200, { data: sub }];
     }
     return [404, { error: "no such dev endpoint" }];
@@ -103,7 +114,11 @@ function fakePaddle(method, url, headers, body) {
   if (headers.authorization !== "Bearer dev") return [401, { error: { code: "authentication_malformed" } }];
   const table = db[resource];
   if (!table || method !== "GET") return [404, { error: { code: "not_found" } }];
-  if (!id) return [200, { data: [...table.values()].slice(0, 1) }];
+  if (!id) {
+    const subId = url.searchParams.get("subscription_id");
+    const rows = [...table.values()].filter((row) => !subId || row.subscription_id === subId);
+    return [200, { data: rows.slice(0, 30) }];
+  }
   const item = table.get(id);
   if (!item) return [404, { error: { code: "entity_not_found" } }];
   return [200, { data: resource === "transactions" ? transaction(item) : item }];

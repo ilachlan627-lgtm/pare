@@ -82,6 +82,10 @@ and runs the worker tests. Keep it green.
   the result at `~/.cache/pare/license-renewed`. Keys without `sub` never contact the server.
   If the server can't be reached and the key has expired, the Action skips paid steps with a
   warning and exits 0.
+- Cancelled, past due or paused: `/v1/renew` still answers until `GRACE_DAYS` after the last month
+  that was paid for and not refunded, as the website's cancel FAQ promises. That date comes from the
+  subscription's payments, because Paddle clears a cancelled subscription's billing period and
+  moves a past due one on to the unpaid month.
 - `GET /v1/health?paddle=1` reports configuration and Paddle access without revealing any
   secret. Check it after changing the worker or its secrets.
 - Deploys: Cloudflare Workers Builds runs `npx wrangler deploy` in `worker/` on every push

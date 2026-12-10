@@ -6,7 +6,8 @@
  *   GET  /v1/health  [?paddle=1]              configuration check; never reveals a secret
  *
  * It stores nothing. Paddle is the source of truth: every key is issued from the live state of a
- * subscription and expires GRACE_DAYS after its current billing period ends. Keys use exactly the
+ * subscription and expires GRACE_DAYS after its current billing period ends or, once it is canceled,
+ * past due or paused, GRACE_DAYS after the last period that was paid for. Keys use exactly the
  * format of pare/pro/license.py (Ed25519 over "PARE1.<base64url JSON>"), signed with WebCrypto.
  *
  * Secrets: PARE_SIGNING_KEY (64 hex characters), PADDLE_API_KEY.
@@ -21,6 +22,8 @@ export const TEAM_REPOS = 25;         // per Team seat
 const PLAN_ORDER = ["starter", "team", "business"];   // a subscription holding several gets the highest
 const REPOS_PER_SEAT = { starter: STARTER_REPOS, team: TEAM_REPOS };   // Business has no cap
 const ACTIVE = new Set(["active", "trialing"]);
+// Payments on a subscription that don't buy a month of it.
+const NOT_A_PERIOD = new Set(["subscription_charge", "subscription_payment_method_change"]);
 const MAX_BODY = 8192;
 const TXN_RE = /^txn_[a-z0-9]{10,64}$/;
 const SUB_RE = /^sub_[a-z0-9]{10,64}$/;
@@ -210,15 +213,37 @@ async function health(request, env, url) {
 // ---------------------------------------------------------------------------
 
 async function issueFor(env, sub, customer) {
-  if (!ACTIVE.has(sub.status)) {
+  const active = ACTIVE.has(sub.status);
+  const expires = active ? expiryFor(sub) : graceAfter(await paidUntil(env, sub.id));
+  if (!active && !(expires >= new Date().toISOString().slice(0, 10))) {   // the CLI accepts a key on its last day
     throw new HttpError(403, "inactive", inactiveMessage(sub.status), { status: sub.status || "unknown" });
   }
   const plan = planFor(env, sub);
   if (!plan) throw new HttpError(422, "no_plan", "This subscription isn't for a Pare plan.");
-  const expires = expiryFor(sub);
   if (!expires) throw new HttpError(409, "pending", "This subscription's billing period hasn't started yet.");
   const key = await issueKey(env, { id: newId(), customer, plan: plan.plan, exp: expires, repos: plan.repos, sub: sub.id });
   return { key, plan: plan.plan, customer, expires, repos: plan.repos, renews: true };
+}
+
+/**
+ * When the last month that was paid for, and not refunded, ends.
+ *
+ * The subscription itself can't say once it stops being active: Paddle clears the billing period of a
+ * canceled one, and moves a past due one on to the month it couldn't collect for.
+ */
+async function paidUntil(env, subId) {
+  const payments = await paddle(env, `/transactions?subscription_id=${subId}&status=completed,paid&per_page=30`);
+  let until = "";
+  for (const txn of payments || []) {
+    const end = txn.billing_period && txn.billing_period.ends_at;
+    if (end && end > until && !NOT_A_PERIOD.has(txn.origin) && !refunded(txn)) until = end;
+  }
+  return until;
+}
+
+function refunded(txn) {
+  const { totals, adjusted_totals: adjusted } = txn.details || {};
+  return Boolean(totals && adjusted && Number(totals.total) > 0 && Number(adjusted.total) <= 0);
 }
 
 function inactiveMessage(status) {
@@ -240,7 +265,8 @@ export function planFor(env, sub) {
   let plan = null;
   let repos = 0;
   for (const item of sub.items || []) {
-    if (item.status && !ACTIVE.has(item.status)) continue;
+    // Pausing a subscription marks every item inactive, which then says nothing about the plan.
+    if (ACTIVE.has(sub.status) && item.status && !ACTIVE.has(item.status)) continue;
     const found = plans.get(item.price && item.price.id);
     if (!found) continue;
     if (PLAN_ORDER.indexOf(found) > PLAN_ORDER.indexOf(plan)) plan = found;
@@ -251,7 +277,10 @@ export function planFor(env, sub) {
 }
 
 export function expiryFor(sub) {
-  const end = sub.current_billing_period && sub.current_billing_period.ends_at;
+  return graceAfter(sub.current_billing_period && sub.current_billing_period.ends_at);
+}
+
+function graceAfter(end) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(end || "");
   if (!m) return null;
   const day = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + GRACE_DAYS));
