@@ -5,7 +5,7 @@ workflows that cause it. It is open core: scan, lint, reports and fix previews a
 (MIT); `fix --write`, `guard` and `org` are Pro (`pare/pro/`, commercial licence) and are
 free on public repositories. Paddle is the merchant of record. Plans: Starter $30/month (up
 to 5 private repositories), Team $99/month (up to 25) and Business $499/month (unlimited,
-plus the org-wide scan).
+plus the org-wide scan). They cover 1, 3 and 12 organisations; the terms say so and nothing enforces it.
 
 ## What is live
 

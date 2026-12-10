@@ -37,6 +37,19 @@ class Checkout(unittest.TestCase):
         for plan in site:
             self.assertIn(f'data-plan="{plan}"', html)
 
+    def test_plan_limits_agree_everywhere(self):
+        # The terms once limited plans to one organisation while the pricing tables said nothing about it.
+        html, terms, readme = ((ROOT / name).read_text(encoding="utf-8")
+                               for name in ("docs/index.html", "docs/terms.html", "README.md"))
+        for row in ("Private repositories", "Organisations"):
+            site = re.search(rf"<tr><td>{row}</td><td></td><td>(\w+)</td><td>(\w+)</td><td>(\w+)</td></tr>", html)
+            self.assertEqual(site.groups(), re.search(rf"^\| {row} \| \| (\w+) \| (\w+) \| (\w+) \|$", readme, re.M).groups())
+            for plan, limit in zip(("Starter", "Team", "Business"), site.groups()):
+                promise = re.search(rf"<li><strong>{plan}</strong>(.*?)</li>", terms).group(1)
+                words = {"1": "one organisation"}.get(limit, f"{limit} organisations") if row == "Organisations" \
+                    else f"{limit} private repositories"
+                self.assertIn(words, promise)
+
 
 
 class Analytics(unittest.TestCase):

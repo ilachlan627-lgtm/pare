@@ -15,7 +15,7 @@ from pathlib import Path
 from site_beacon import BEACON
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-UPDATED = "7 December 2026"
+UPDATED = {"terms": "11 December 2026", "privacy": "7 December 2026", "refunds": "7 December 2026"}
 SITE = "https://ilachlan627-lgtm.github.io/pare/"
 REPO = "https://github.com/ilachlan627-lgtm/pare"
 
@@ -60,8 +60,8 @@ def terms(v: dict) -> str:
 <p>Pare is a command-line tool and GitHub Action that analyses GitHub Actions usage. Its core is open source under the MIT licence and is free to use. The Pro features (applying fixes, the pull request guard and organisation-wide scans) are covered by the <a href="{REPO}/blob/main/pare/pro/LICENSE">Pare Commercial License</a>. They are free on public repositories and need a paid plan on private ones.</p>
 <ul>
 <li><strong>Starter</strong>, $30 per month: Pro features on up to 5 private repositories in one organisation.</li>
-<li><strong>Team</strong>, $99 per month: Pro features on up to 25 private repositories in one organisation.</li>
-<li><strong>Business</strong>, $499 per month: Pro features on unlimited private repositories in one organisation, plus organisation-wide scans.</li>
+<li><strong>Team</strong>, $99 per month: Pro features on up to 25 private repositories, across up to 3 organisations.</li>
+<li><strong>Business</strong>, $499 per month: Pro features on unlimited private repositories, across up to 12 organisations, plus organisation-wide scans.</li>
 </ul>
 <p>As soon as checkout finishes, our website shows your licence key. Keep it safe: if you lose it, email us from the address you bought with. The key is checked on your own machine or CI runner and renews itself while your subscription is active. Shortly before it expires, Pare exchanges it with our licence server for a fresh key. If the licence server can't be reached, Pare keeps using the key it has, and once that key has expired, paid steps in GitHub Actions are skipped with a warning instead of failing your build.</p>
 
@@ -74,7 +74,7 @@ def terms(v: dict) -> str:
 
 <h2>5. Your responsibilities</h2>
 <ul>
-<li>Use your licence key only for the organisation it was issued to, and keep it out of public repositories and logs.</li>
+<li>Use your licence key only for your own organisations, up to the number your plan covers, and keep it out of public repositories and logs.</li>
 <li>Do not remove or bypass the licence check, resell Pare Pro, or offer it to others as a hosted service.</li>
 <li>Review the changes Pare proposes before you merge them. You remain responsible for your own workflows and for what you deploy.</li>
 </ul>
@@ -190,7 +190,7 @@ def page(slug: str, v: dict) -> str:
     <div class="links">{links}<a href="./#pricing">Pricing</a></div>
   </nav>
   <h1>{title}</h1>
-  <p class="updated">Last updated {UPDATED}</p>
+  <p class="updated">Last updated {UPDATED[slug]}</p>
   {draft}
 {BODIES[slug](v)}
   <footer>Pare · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · Not affiliated with GitHub.</footer>

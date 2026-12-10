@@ -5,7 +5,7 @@ Written 5 December 2026. Numbers marked *assumption* have not been tested with c
 ## What is true today
 
 - The product works. `pare scan` has priced real public repositories end to end from the GitHub API. Two measured findings have been checked by hand against raw API data: a job in encode/httpx that hung for 2 h 55 min (correct), and superseded wheel builds in psf/black, where the check exposed two bugs that inflated the figure about twenty-fold on busy repositories. Both are fixed; the corrected figure ($11.75/month from a 600-run sample) is within a few dollars of the job-level truth.
-- 135 automated tests pass on Python 3.9 and 3.14, covering the cost model, every rule, the patcher, licence keys and their renewal, the org scan and the CLI. 26 more cover the licence server.
+- 136 automated tests pass on Python 3.9 and 3.14, covering the cost model, every rule, the patcher, licence keys and their renewal, the org scan and the CLI. 26 more cover the licence server.
 - It is listed on GitHub Marketplace and PyPI, but has no users and no revenue. Nothing here is evidence that anyone will pay.
 
 ## Who pays, and why
@@ -31,9 +31,9 @@ A customer with $3,600/month of spend and 15% waste saves $540/month for $99. At
 | Plan | Price | For |
 |---|---|---|
 | Free | $0 | scans, reports, fix previews; everything on public repos |
-| Starter | $30/month | `fix --write` and PR guard, up to 5 private repos |
-| Team | $99/month | `fix --write` and PR guard, up to 25 private repos |
-| Business | $499/month | unlimited repos, org-wide scan and ranking |
+| Starter | $30/month | `fix --write` and PR guard, up to 5 private repos in 1 organisation |
+| Team | $99/month | `fix --write` and PR guard, up to 25 private repos across 3 organisations |
+| Business | $499/month | unlimited repos across 12 organisations, org-wide scan and ranking |
 
 Starter was added on 7 December 2026, before the first sale, so that a team with a handful of private repositories has a plan that pays for itself. *Assumption:* it brings in buyers who would not start at $99 without taking many who would.
 

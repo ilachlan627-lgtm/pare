@@ -171,6 +171,7 @@ The Action runs on Linux and macOS runners. Outputs: `monthly-spend`, `measured-
 | `fix --write` on private repositories | | ✓ | ✓ | ✓ |
 | PR guard on private repositories | | ✓ | ✓ | ✓ |
 | Private repositories | | 5 | 25 | unlimited |
+| Organisations | | 1 | 3 | 12 |
 | Org-wide scan and ranking | | | | ✓ |
 
 **[Buy Starter](https://ilachlan627-lgtm.github.io/pare/?buy=starter)** · **[Buy Team](https://ilachlan627-lgtm.github.io/pare/?buy=team)** · **[Buy Business](https://ilachlan627-lgtm.github.io/pare/?buy=business)**: each opens Paddle's checkout on the Pare website. Paddle is our reseller and merchant of record, so it takes the payment, issues the invoice and adds any tax. Monthly, cancel any time in [Paddle's customer portal](https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1), 14-day refund ([terms](https://ilachlan627-lgtm.github.io/pare/terms.html), [refunds](https://ilachlan627-lgtm.github.io/pare/refunds.html)).
