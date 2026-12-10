@@ -74,10 +74,13 @@ class OrgReport:
         for r in self.ranked():
             auto = sum(1 for f in r.findings if f.fix == "auto")
             out.append(f"| {r.repo} | {money(r.monthly_usd)} | {money(r.measured_usd)} | {len(r.findings)} | {auto} |")
+        rest = [f"- Skipped {repo}: {why}" for repo, why in self.skipped] + [f"- Note: {note}" for note in self.notes]
+        if rest:
+            out += ["", *rest]
         return "\n".join(out) + "\n"
 
 
-def list_repos(gh: GitHub, org: str, days: int, limit: int) -> list[dict]:
+def list_repos(gh: GitHub, org: str, days: int) -> list[dict]:
     try:
         repos = list(gh.paginate(f"/orgs/{org}/repos", {"type": "all", "sort": "pushed"}, "", 1000))
     except GitHubError as exc:
@@ -88,14 +91,18 @@ def list_repos(gh: GitHub, org: str, days: int, limit: int) -> list[dict]:
     active = [r for r in repos if not r.get("archived") and not r.get("disabled")
               and (parse_time(r.get("pushed_at")) or 0) >= cutoff]
     active.sort(key=lambda r: r.get("pushed_at") or "", reverse=True)
-    return active[:limit]
+    return active
 
 
 def scan_org(org: str, gh: GitHub, opts: Options, max_repos: int = 50,
              progress: Callable[[str], None] | None = None) -> OrgReport:
     say = progress or (lambda _m: None)
     result = OrgReport(org)
-    repos = list_repos(gh, org, opts.days, max_repos)
+    active = list_repos(gh, org, opts.days)
+    repos = active[:max_repos]
+    if len(repos) < len(active):
+        result.notes.append(f"This covers {len(repos)} of {len(active)} active repositories, the most recently pushed "
+                            f"first. Use --max-repos {len(active)} to scan them all.")
     say(f"{len(repos)} repositories pushed to in the last {opts.days} days")
     for i, meta in enumerate(repos, 1):
         full = meta["full_name"]
