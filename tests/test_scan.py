@@ -268,6 +268,27 @@ class OrgScan(unittest.TestCase):
         self.assertIn("| acme/shop |", result.markdown())
         json.dumps(result.to_dict())
 
+    def test_repositories_left_out_are_reported(self):
+        # Business is sold as "every repo ranked": a scan that stops early has to say so, in every format.
+        import time
+        from pare.pro.org import scan_org
+        from .helpers import iso
+        gh = scenario()
+        gh.repos = [{"full_name": name, "pushed_at": iso(time.time() - age)}
+                    for age, name in enumerate(["acme/shop", "acme/second", "acme/third"], 1)]
+        result = scan_org("acme", gh, Options(now=NOW), max_repos=1)
+        self.assertEqual([r.repo for r in result.reports], ["acme/shop"])
+        for text in (result.text(), result.markdown(), json.dumps(result.to_dict())):
+            self.assertIn("1 of 3 active repositories", text)
+            self.assertIn("--max-repos", text)
+        self.assertEqual(scan_org("acme", gh, Options(now=NOW), max_repos=3).notes, [])
+
+    def test_markdown_lists_skipped_repositories(self):
+        from pare.pro.org import OrgReport
+        result = OrgReport("acme", skipped=[("acme/broken", "GitHub API 502")], notes=["Stopped at acme/shop"])
+        self.assertIn("acme/broken: GitHub API 502", result.markdown())
+        self.assertIn("Stopped at acme/shop", result.markdown())
+
     def test_org_command_needs_a_business_licence(self):
         with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": tempfile.mkdtemp()}):
             os.environ.pop("PARE_LICENSE", None)
