@@ -49,6 +49,15 @@ class Checkout(unittest.TestCase):
                 words = {"1": "one organisation"}.get(limit, f"{limit} organisations") if row == "Organisations" \
                     else f"{limit} private repositories"
                 self.assertIn(words, promise)
+        # Narrow screens show cards instead of the table: the same prices, limits and buttons.
+        prices = re.findall(r"<th>(\w+)<small>([^<]+)</small></th>", html)
+        cards = re.findall(r'<div class="plan"><h3>(\w+)<small>([^<]+)</small></h3><ul>(.*?)</ul>(.*?)</div>', html)
+        self.assertEqual([card[:2] for card in cards], prices)
+        for i, (plan, _price, items, button) in enumerate(cards[1:], 1):
+            self.assertIn(f'data-plan="{plan.lower()}"', button)
+            for row, unit in (("Private repositories", "private repositories"), ("Organisations", "organisation")):
+                limit = re.search(rf"<tr><td>{row}</td>(.*?)</tr>", html).group(1).split("</td>")[i].replace("<td>", "")
+                self.assertIn(f"<b>{limit}</b> {unit}", items.replace("<b>Unlimited", "<b>unlimited"))
 
 
 

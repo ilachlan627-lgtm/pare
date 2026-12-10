@@ -92,9 +92,19 @@ footer{border-top:1px solid var(--rule);padding:28px 0 56px;color:var(--muted);f
 .btn{display:inline-block;margin-top:24px;padding:11px 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;border-radius:6px;font-size:14px}
 .btn:hover{background:var(--ink);color:var(--paper)}
 tfoot td{border-bottom:0;padding-top:18px}
+.plans{display:none;gap:16px;margin-top:28px}
+.plan{display:flex;flex-direction:column;padding:20px;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
+.plan h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font-size:19px}
+.plan h3 small{font:400 14px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+.plan ul{list-style:none;margin:12px 0 18px;padding:0;font-size:16px}
+.plan li{position:relative;padding:4px 0 4px 24px}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
 .buy{margin-top:0;background:none;cursor:pointer;line-height:1.2;white-space:nowrap}
 .buy.primary{background:var(--ink);color:var(--paper)}
 .buy.primary:hover{background:none;color:var(--ink)}
+.plan .buy{margin-top:auto;text-align:center;padding:14px 18px}
+@media (max-width:900px){.tablewrap{display:none}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(260px,40%)),1fr))}}
+#checkout-note{scroll-margin:24px}
 .buy:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .buy[aria-busy=true]{opacity:.6;cursor:progress}
 dialog.key{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);padding:26px 26px 22px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55)}
@@ -257,6 +267,13 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
         <td><button type="button" class="btn buy primary" data-plan="business">Buy Business</button></td>
       </tr></tfoot>
     </table>
+    </div>
+    <!-- The same plans for narrow screens, where the table would hide the paid ones off to the right. -->
+    <div class="plans">
+      <div class="plan"><h3>Free<small>$0</small></h3><ul><li>Scan, lint, HTML / JSON / Markdown reports</li><li>Fix preview</li><li>Apply fixes and PR guard, public repositories</li></ul><a class="btn buy" href="https://github.com/ilachlan627-lgtm/pare">Get it free</a></div>
+      <div class="plan"><h3>Starter<small>$30 / month</small></h3><ul><li>Everything in Free</li><li>Apply fixes and PR guard, private repositories</li><li><b>5</b> private repositories</li><li><b>1</b> organisation</li></ul><button type="button" class="btn buy primary" data-plan="starter">Buy Starter</button></div>
+      <div class="plan"><h3>Team<small>$99 / month</small></h3><ul><li>Everything in Starter</li><li><b>25</b> private repositories</li><li><b>3</b> organisations</li></ul><button type="button" class="btn buy primary" data-plan="team">Buy Team</button></div>
+      <div class="plan"><h3>Business<small>$499 / month</small></h3><ul><li>Everything in Team</li><li><b>Unlimited</b> private repositories</li><li><b>12</b> organisations</li><li>Org-wide scan, every repo ranked by waste</li></ul><button type="button" class="btn buy primary" data-plan="business">Buy Business</button></div>
     </div>
     <p class="under" id="checkout-note" role="status" aria-live="polite">Monthly, cancel any time, 14-day refund. Tax is added at checkout where it applies. Payments are handled by Paddle, our reseller.</p>
     <button type="button" class="btn buy primary" id="licence-reopen" hidden>Show my licence key again</button>
@@ -495,6 +512,7 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
         });
       }).catch(function () {
         say("Checkout couldn't load. A content blocker may be stopping it. To buy, email " + CONTACT + ".");
+        note.scrollIntoView({ block: "nearest" });   // the button may be a screen or two away from it
       }).then(function () { btn.removeAttribute("aria-busy"); });
     });
   });
