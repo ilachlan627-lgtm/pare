@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import base64
 import datetime as _dt
+import http.client
 import json
 import os
 import time
@@ -157,7 +158,10 @@ def find_key() -> str | None:
         return os.environ["PARE_LICENSE"].strip()
     path = config_path()
     if path.exists():
-        return path.read_text().strip() or None
+        try:
+            return path.read_text().strip() or None
+        except UnicodeDecodeError:
+            raise LicenseError(f"{path} is not plain text. Install the key with `pare license <KEY>`.") from None
     return None
 
 
@@ -165,7 +169,7 @@ def _cached(for_sub: str) -> tuple[str, License] | None:
     try:
         key = cache_path().read_text().strip()
         lic = parse(key)
-    except (OSError, LicenseError):
+    except (OSError, UnicodeDecodeError, LicenseError):
         return None
     return (key, lic) if lic.sub == for_sub else None
 
@@ -192,12 +196,20 @@ def _save_cache(key: str) -> None:
         pass  # a read-only or missing home directory only costs a renewal next time
 
 
+def _rank(lic: License) -> tuple:
+    """Order two keys of one subscription: the later expiry, then the one that covers more.
+
+    An upgrade in the middle of a billing period changes the plan but not the expiry date.
+    """
+    return lic.expires, lic.plan in ORG_PLANS, lic.repos or float("inf")
+
+
 def best(key: str) -> tuple[str, License]:
-    """The installed key, or a newer renewal of the same subscription from the cache."""
+    """The installed key, or a better renewal of the same subscription from the cache."""
     lic = parse(key)
     if lic.sub:
         cached = _cached(lic.sub)
-        if cached and cached[1].expires > lic.expires:
+        if cached and _rank(cached[1]) > _rank(lic):
             return cached
     return key, lic
 
@@ -227,15 +239,16 @@ def request_renewal(key: str, timeout: float = RENEW_TIMEOUT) -> str:
     except urllib.error.HTTPError as exc:
         try:
             body = json.loads(exc.read(65536) or b"{}")
-        except (ValueError, OSError):
+        except (ValueError, OSError, http.client.HTTPException):
             body = {}
         finally:
             exc.close()
         message = body.get("error") if isinstance(body, dict) else None
-        if 400 <= exc.code < 500 and exc.code not in (408, 429):
-            raise LicenseRefused(message or f"the licence server would not renew this key (HTTP {exc.code})") from None
+        # Our server always says why. A 4xx without that is a proxy's or Cloudflare's own page, not a refusal.
+        if isinstance(message, str) and message and 400 <= exc.code < 500 and exc.code not in (408, 429):
+            raise LicenseRefused(message) from None
         raise LicenseServerUnavailable(f"the licence server returned HTTP {exc.code}") from None
-    except (urllib.error.URLError, OSError, ValueError) as exc:
+    except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as exc:
         reason = getattr(exc, "reason", None) or exc
         raise LicenseServerUnavailable(f"could not reach the licence server ({reason})") from None
     new = body.get("key") if isinstance(body, dict) else None

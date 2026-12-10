@@ -304,6 +304,33 @@ class Renewal(unittest.TestCase):
         installed = self.key(30)
         self.assertEqual(self.mod.best(installed)[0], installed)
 
+    def test_renewing_after_an_upgrade_takes_effect_at_once(self):
+        # An upgrade in the middle of a billing period leaves the key's expiry date where it was.
+        team = self.key(30)
+        business = issue(TEST_SEED, customer="Acme", plan="business", expires=self.day(30), key_id="k2", sub=SUB)
+        self.server(business)
+        self.install(team)
+        self.mod.renew(team, parse(team))                 # what `pare license --renew` does
+        self.assertEqual(self.mod.current().plan, "business")
+        self.assertEqual(require("org", org=True).plan, "business")
+        # The other way round, a cached Team key must not hide a Business key installed since.
+        self.mod.cache_path().write_text(team)
+        self.install(business)
+        self.assertEqual(self.mod.current().plan, "business")
+
+    def test_unreadable_key_files(self):
+        cache = self.mod.cache_path()
+        cache.parent.mkdir(parents=True)
+        cache.write_bytes(b"\xff\xfe\x00")
+        self.install(self.key(30))
+        self.assertEqual(require("guard", public=False).expires, self.day(30))   # a damaged cache is ignored
+        del os.environ["PARE_LICENSE"]
+        path = self.mod.config_path()
+        path.parent.mkdir(parents=True)
+        path.write_bytes(self.key(30).encode("utf-16"))   # `echo KEY > file` in Windows PowerShell
+        with self.assertRaisesRegex(LicenseError, "not plain text"):
+            require("guard", public=False)
+
     def test_ci_steps_aside_only_when_the_server_is_unreachable(self):
         import contextlib
         import io
@@ -394,6 +421,28 @@ class RenewalHTTP(unittest.TestCase):
     def test_server_trouble_is_unavailable_not_refused(self):
         for reply in ((503, b'{"error": "upstream"}'), (429, b"{}"), (500, b"oops"), (200, b"not json"), (200, b"{}")):
             self.reply = reply
+            with self.assertRaises(self.mod.LicenseServerUnavailable):
+                self.mod.request_renewal("PARE1.old.key", timeout=5)
+
+    def test_an_error_page_from_something_else_is_not_a_refusal(self):
+        # A proxy's block page or Cloudflare's own 404 says nothing about the subscription.
+        for reply in ((403, b"<html>Blocked by your network</html>"), (404, b"error code: 1042"),
+                      (403, b'{"message": "Forbidden"}'), (400, b"[]")):
+            self.reply = reply
+            with self.assertRaises(self.mod.LicenseServerUnavailable):
+                self.mod.request_renewal("PARE1.old.key", timeout=5)
+
+    def test_a_reply_that_is_not_http_is_unavailable(self):
+        import socket
+        import threading
+        with socket.create_server(("127.0.0.1", 0)) as sock:
+            def answer():
+                conn, _ = sock.accept()
+                with conn:
+                    conn.recv(65536)
+                    conn.sendall(b"not http at all\r\n\r\n")
+            threading.Thread(target=answer, daemon=True).start()
+            os.environ["PARE_LICENSE_SERVER"] = f"http://127.0.0.1:{sock.getsockname()[1]}"
             with self.assertRaises(self.mod.LicenseServerUnavailable):
                 self.mod.request_renewal("PARE1.old.key", timeout=5)
 

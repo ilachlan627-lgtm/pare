@@ -198,7 +198,11 @@ def cmd_license(args) -> int:
         write_private(path, args.key.strip() + "\n")
         print(f"Licence saved to {path}\n{lic.describe()}")
         return 0
-    key = find_key()
+    try:
+        key = find_key()
+    except LicenseError as exc:
+        print(f"pare: {exc}", file=sys.stderr)
+        return 3
     if not key:
         print("No licence installed. Scans, lint and fix previews are free; Pro features are free on public "
               "repositories.\nInstall a key with `pare license <KEY>` or set PARE_LICENSE.")
