@@ -1,0 +1,28 @@
+# Pare
+
+> Find the GitHub Actions minutes you paid for and nobody used, price every job at GitHub's rates, and patch the wasted workflow steps.
+
+Pare is an open-source (MIT) scanner CLI (`pipx install pare-ci`, Python 3.9+, PyYAML only) that reads GitHub Actions workflow run history locally via GitHub API / `gh` CLI. Applying automated workflow patches (`pare fix --write`) and PR guardrails (`pare guard`) is free on public repositories, with paid plans starting at $30/month for private repositories.
+
+## Core Commands & Rules
+
+- `pare scan owner/repo` / `pare scan . --html report.html --json report.json`: measure and estimate CI waste per workflow and job
+- `pare lint .`: offline static check of `.github/workflows/*.yml`
+- `pare fix .` / `pare fix . --write`: preview and apply workflow patches (`superseded-runs`, `missing-timeout`, `uncached-dependencies`, plus detection for `duplicate-runs`, `expensive-os-on-prs`, `rerun-tax`, `stale-scheduled-runs`, `artifact-retention`, `artifact-storage`)
+- `pare guard --base origin/main`: fail pull requests that introduce new CI waste
+- `pare org my-company`: rank waste across active organization repositories
+
+## Documentation & Guides
+
+- [Pare Overview & Pricing](https://ilachlan627-lgtm.github.io/pare/): Product overview, CLI quick start, and pricing plans (Free, Starter $30/mo, Team $99/mo, Business $499/mo)
+- [Sample Report](https://ilachlan627-lgtm.github.io/pare/sample-report.html): Full itemised scan report on `psf/black`
+- [30 OSS Company CI Bills Study](https://ilachlan627-lgtm.github.io/pare/oss-ci-bills.html): Empirical cost analysis across 30 open-source company repositories
+- [GitHub Actions Cost Calculator](https://ilachlan627-lgtm.github.io/pare/github-actions-cost-calculator.html): Interactive Actions minute and waste calculator
+- [Cancel Superseded Runs Guide](https://ilachlan627-lgtm.github.io/pare/cancel-superseded-runs.html): Concurrency setup without breaking `main`
+- [GitHub Actions Timeouts Guide](https://ilachlan627-lgtm.github.io/pare/github-actions-timeouts.html): Cost impact of hung jobs lacking `timeout-minutes`
+- [macOS & Windows Runner Costs](https://ilachlan627-lgtm.github.io/pare/github-actions-macos-cost.html): Multiplier pricing comparison across runner OS legs
+
+## Optional
+
+- [GitHub Repository](https://github.com/ilachlan627-lgtm/pare): CLI source code, test suite, and raw December 2026 study data
+- [Terms](https://ilachlan627-lgtm.github.io/pare/terms.html) · [Privacy](https://ilachlan627-lgtm.github.io/pare/privacy.html) · [Refunds](https://ilachlan627-lgtm.github.io/pare/refunds.html)
