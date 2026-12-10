@@ -101,7 +101,7 @@ def scan_org(org: str, gh: GitHub, opts: Options, max_repos: int = 50,
     active = list_repos(gh, org, opts.days)
     repos = active[:max_repos]
     if len(repos) < len(active):
-        result.notes.append(f"This covers {len(repos)} of {len(active)} active repositories, the most recently pushed "
+        result.notes.append(f"Limited to {len(repos)} of {len(active)} active repositories, the most recently pushed "
                             f"first. Use --max-repos {len(active)} to scan them all.")
     say(f"{len(repos)} repositories pushed to in the last {opts.days} days")
     for i, meta in enumerate(repos, 1):
