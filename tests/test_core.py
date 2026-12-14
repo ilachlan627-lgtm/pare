@@ -158,6 +158,19 @@ class StaticRules(unittest.TestCase):
         text = "on: workflow_dispatch\njobs:\n  call:\n    uses: ./.github/workflows/other.yml\n"
         self.assertEqual(self.rules(text), {})
 
+    def test_expensive_os_jobs_kept_off_pull_requests_are_not_flagged(self):
+        # The rule's own remedy, applied as printed, must silence it.
+        base = ("on: [push, {on}]\njobs:\n  mac:\n    if: {cond}\n    runs-on: macos-latest\n"
+                "    timeout-minutes: 10\n    steps: [{{run: make}}]\n")
+        remedy = ("github.event_name != 'pull_request' || "
+                  "contains(github.event.pull_request.labels.*.name, 'full-ci')")
+        self.assertNotIn("expensive-os-on-prs", self.rules(base.format(on="pull_request", cond=remedy)))
+        self.assertNotIn("expensive-os-on-prs", self.rules(
+            base.format(on="pull_request", cond='${{ github.event_name != "pull_request" }}')))
+        # Still flagged when the condition does not keep the job off every PR event the workflow has.
+        self.assertIn("expensive-os-on-prs", self.rules(base.format(on="pull_request_target", cond=remedy)))
+        self.assertIn("expensive-os-on-prs", self.rules(base.format(on="pull_request", cond="always()")))
+
     def test_disable(self):
         wf = load_workflow("x.yml", CI_YML)
         left = {f.rule for f in run_rules([wf], Context(), {"missing-timeout", "duplicate-runs"})}

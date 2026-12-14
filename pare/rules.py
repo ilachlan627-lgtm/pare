@@ -305,12 +305,23 @@ def rule_cache(wf: Workflow, ctx: Context) -> list[Finding]:
     return out
 
 
+def _kept_off_pull_requests(wf: Workflow, job: Job) -> bool:
+    """True when the job's `if:` skips every PR event the workflow has (the remedy below does this)."""
+    cond = job.raw.get("if")
+    if not isinstance(cond, str):
+        return False
+    return all(re.search(rf"github\.event_name\s*!=\s*['\"]{ev}['\"]", cond)
+               for ev in PR_EVENTS if ev in wf.triggers)
+
+
 def rule_expensive_os(wf: Workflow, ctx: Context) -> list[Finding]:
     if not wf.has_trigger(*PR_EVENTS):
         return []
     hist = ctx.history
     costly = []
     for job in wf.jobs:
+        if _kept_off_pull_requests(wf, job):
+            continue
         for lab in job.runner_labels():
             r = classify([lab])
             if r.hosted and r.os in ("macos", "windows"):
