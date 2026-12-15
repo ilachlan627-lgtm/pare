@@ -632,6 +632,15 @@ class Guarding(unittest.TestCase):
         self.git("commit", "-q", "-m", "rename")
         self.assertEqual(guard(self.root, "main~1", "main").new, [])      # between two commits too
 
+    def test_unusual_file_names_are_compared(self):
+        # git quotes paths with non-ASCII characters unless asked not to.
+        self.write("tést.yml", CI_YML)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.assertEqual(guard(self.root, "main").new, [])
+        self.git("mv", ".github/workflows/tést.yml", ".github/workflows/bâtir.yml")
+        self.assertEqual((guard(self.root, "main").new, guard(self.root, "main").fixed), ([], []))
+
     def test_fixes_are_credited(self):
         self.write("ci.yml", CI_YML)
         self.git("add", "-A")
