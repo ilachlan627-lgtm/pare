@@ -6,6 +6,7 @@ workflows that cause it. It is open core: scan, lint, reports and fix previews a
 free on public repositories. Paddle is the merchant of record. Plans: Starter $30/month (up
 to 5 private repositories), Team $99/month (up to 25) and Business $499/month (unlimited,
 plus the org-wide scan). They cover 1, 3 and 12 organisations; the terms say so and nothing enforces it.
+Each plan is also sold yearly at 20% off: $288, $950 and $4,790 (a Monthly / Yearly switch on the pricing page).
 
 ## What is live
 
@@ -77,7 +78,8 @@ and runs the worker tests. Keep it green.
 - Purchase: when Paddle checkout completes, `docs/index.html` POSTs
   `{transaction_id, email}` to `/v1/claim`. The worker checks the transaction, the
   customer's email and the subscription with Paddle, and signs a key that expires
-  `GRACE_DAYS` (7) after the paid period ends. It stores nothing.
+  `GRACE_DAYS` (7) after the paid period ends, or after `KEY_DAYS` (31) at most, so a yearly key
+  also renews about monthly and a refunded year stops. It stores nothing.
 - Renewal: within `RENEW_DAYS` (3) of expiry the CLI POSTs the key to `/v1/renew` and caches
   the result at `~/.cache/pare/license-renewed`. Keys without `sub` never contact the server.
   If the server can't be reached and the key has expired, the Action skips paid steps with a
@@ -92,7 +94,7 @@ and runs the worker tests. Keep it green.
   to `main`. Plain variables live in `wrangler.jsonc`. The secrets `PARE_SIGNING_KEY` and
   `PADDLE_API_KEY` are set in the Cloudflare dashboard and survive deploys. The Worker must
   stay named `pare-licence`.
-- Paddle (live account): price IDs are in `wrangler.jsonc` and `docs/index.html`; the
+- Paddle (live account): price IDs, monthly and yearly, are in `wrangler.jsonc` and `docs/index.html`; the
   client-side token in `docs/index.html` is public by design. The worker's API key is
   read-only (transaction, customer and subscription read) and **expires 4 December 2027**:
   create a new one in Paddle and replace `PADDLE_API_KEY` in Cloudflare before then.

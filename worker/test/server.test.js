@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 
-import worker, { __resetForTests, expiryFor, issueKey, planFor, pyJson, readKey } from "../src/index.js";
+import worker, { __resetForTests, capExpiry, expiryFor, issueKey, planFor, pyJson, readKey } from "../src/index.js";
 
 // The same seed and fixtures as tests/test_pro.py: both sides must produce identical keys.
 const SEED = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
@@ -26,6 +26,9 @@ const ORIGIN = "https://ilachlan627-lgtm.github.io";
 const STARTER = "pri_01starter00000000000000000";
 const TEAM = "pri_01team0000000000000000000";
 const BUSINESS = "pri_01business000000000000000";
+const STARTER_YEARLY = "pri_01starteryearly00000000000";
+const TEAM_YEARLY = "pri_01teamyearly00000000000000";
+const BUSINESS_YEARLY = "pri_01businessyearly0000000000";
 const SUB = "sub_01testsubscription000000";
 const TXN = "txn_01testtransaction0000000";
 const CTM = "ctm_01testcustomer00000000000";
@@ -37,6 +40,9 @@ const ENV = {
   PRICE_STARTER: STARTER,
   PRICE_TEAM: TEAM,
   PRICE_BUSINESS: BUSINESS,
+  PRICE_STARTER_YEARLY: STARTER_YEARLY,
+  PRICE_TEAM_YEARLY: TEAM_YEARLY,
+  PRICE_BUSINESS_YEARLY: BUSINESS_YEARLY,
   ALLOWED_ORIGINS: ORIGIN,
   PADDLE_API_BASE: "https://paddle.test",
   RETRY_DELAY_MS: 0,
@@ -176,6 +182,27 @@ describe("key format", () => {
     assert.equal(planFor(noStarter, items([STARTER, 1])), null);
     assert.equal(planFor(noStarter, subscription({ items: [{ status: "active", quantity: 1 }] })), null);
   });
+
+  test("yearly prices buy the same plans as monthly ones", () => {
+    const items = (...list) => subscription({ items: list.map(([id, quantity]) => ({ status: "active", quantity, price: { id } })) });
+    assert.deepEqual(planFor(ENV, items([STARTER_YEARLY, 1])), { plan: "starter", repos: 5 });
+    assert.deepEqual(planFor(ENV, items([TEAM_YEARLY, 2])), { plan: "team", repos: 50 });
+    assert.deepEqual(planFor(ENV, items([BUSINESS_YEARLY, 1])), { plan: "business", repos: null });
+    assert.deepEqual(planFor(ENV, items([STARTER, 1], [TEAM_YEARLY, 1])), { plan: "team", repos: 30 });
+    const year = subscription({ items: [{ status: "active", quantity: 1, price: { id: TEAM_YEARLY } }],
+      current_billing_period: { starts_at: "2026-12-15T00:00:00Z", ends_at: "2027-12-15T00:00:00Z" } });
+    assert.equal(expiryFor(year), "2027-12-22");
+    const { PRICE_TEAM_YEARLY, ...noTeamYearly } = ENV;
+    assert.equal(planFor(noTeamYearly, items([TEAM_YEARLY, 1])), null);
+  });
+
+  test("a key runs at most a month and a week, so a refunded year doesn't keep working", () => {
+    const now = Date.parse("2026-12-15T10:00:00Z");
+    assert.equal(capExpiry("2027-12-22", now), "2027-01-22");
+    assert.equal(capExpiry("2027-01-22", now), "2027-01-22");
+    assert.equal(capExpiry("2027-01-12", now), "2027-01-12");   // a monthly key is never cut
+    assert.equal(capExpiry(null, now), null);
+  });
 });
 
 describe("claim", () => {
@@ -256,15 +283,26 @@ describe("claim", () => {
 describe("renew", () => {
   test("turns an old key into a fresh one from the live subscription", async () => {
     paddle[`/subscriptions/${SUB}`] = subscription({
-      current_billing_period: { starts_at: "2027-01-05T08:31:10Z", ends_at: "2027-02-05T08:31:10Z" },
+      current_billing_period: { starts_at: iso(-1), ends_at: iso(29) },   // the month just renewed
       items: [{ status: "active", quantity: 1, price: { id: BUSINESS } }],   // upgraded since
     });
     const res = await call("/v1/renew", { body: { key: FIXTURE_TEAM }, origin: null });
     assert.equal(res.status, 200);
-    assert.equal(res.body.expires, "2027-02-12");
+    assert.equal(res.body.expires, date(36));
     assert.equal(res.body.plan, "business");
     const p = await readKey(ENV, res.body.key);
-    assert.deepEqual([p.sub, p.customer, p.plan, p.exp], [SUB, "Acme Pty Ltd", "business", "2027-02-12"]);
+    assert.deepEqual([p.sub, p.customer, p.plan, p.exp], [SUB, "Acme Pty Ltd", "business", date(36)]);
+  });
+
+  test("a yearly subscription's key still comes back about once a month", async () => {
+    paddle[`/subscriptions/${SUB}`] = subscription({
+      current_billing_period: { starts_at: iso(-1), ends_at: iso(364) },
+      items: [{ status: "active", quantity: 1, price: { id: TEAM_YEARLY } }],
+    });
+    const res = await call("/v1/renew", { body: { key: FIXTURE_TEAM }, origin: null });
+    assert.equal(res.status, 200);
+    assert.deepEqual([res.body.plan, res.body.expires], ["team", date(38)]);
+    assert.equal((await readKey(ENV, res.body.key)).exp, date(38));
     assert.deepEqual(calls, [`/subscriptions/${SUB}`]);
   });
 
@@ -434,6 +472,8 @@ describe("plumbing", () => {
     res = await call("/v1/health", { method: "GET", env: { ...ENV, PADDLE_API_KEY: "" } });
     assert.equal(res.body.paddle_api_key, "missing");
     res = await call("/v1/health", { method: "GET", env: { ...ENV, PRICE_STARTER: "" } });
+    assert.deepEqual([res.body.ok, res.body.prices], [false, "missing"]);
+    res = await call("/v1/health", { method: "GET", env: { ...ENV, PRICE_BUSINESS_YEARLY: "" } });
     assert.deepEqual([res.body.ok, res.body.prices], [false, "missing"]);
     paddle["/transactions"] = [];
     paddle["/customers"] = [];

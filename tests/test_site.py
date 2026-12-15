@@ -31,10 +31,12 @@ class Checkout(unittest.TestCase):
         wrangler = (ROOT / "worker" / "wrangler.jsonc").read_text(encoding="utf-8")
         server = {plan.lower(): price for plan, price in re.findall(r'"PRICE_(\w+)": "([^"]*)"', wrangler)}
         self.assertEqual(site, server)
-        self.assertEqual(set(site), {"starter", "team", "business"})
+        plans = {"starter", "team", "business"}
+        self.assertEqual(set(site), plans | {f"{plan}_yearly" for plan in plans})
         for plan, price in site.items():
             self.assertRegex(price, r"^pri_[a-z0-9]{26}$", f"{plan} needs its real Paddle price ID")
-        for plan in site:
+        self.assertEqual(len(set(site.values())), len(site), "each plan and billing period needs its own price")
+        for plan in plans:
             self.assertIn(f'data-plan="{plan}"', html)
 
     def test_plan_limits_agree_everywhere(self):
@@ -50,10 +52,15 @@ class Checkout(unittest.TestCase):
                     else f"{limit} private repositories"
                 self.assertIn(words, promise)
         # Narrow screens show cards instead of the table: the same prices, limits and buttons.
-        prices = re.findall(r"<th>(\w+)<small>([^<]+)</small></th>", html)
-        cards = re.findall(r'<div class="plan"><h3>(\w+)<small>([^<]+)</small></h3><ul>(.*?)</ul>(.*?)</div>', html)
-        self.assertEqual([card[:2] for card in cards], prices)
-        for i, (plan, _price, items, button) in enumerate(cards[1:], 1):
+        prices = re.findall(r"<th>(\w+)<small([^>]*)>([^<]+)</small></th>", html)
+        cards = re.findall(r'<div class="plan"><h3>(\w+)<small([^>]*)>([^<]+)</small></h3><ul>(.*?)</ul>(.*?)</div>', html)
+        self.assertEqual([card[:3] for card in cards], prices)
+        # The yearly prices the switch shows are the ones the terms promise.
+        for plan, yearly, monthly in prices[1:]:
+            year = re.fullmatch(r' data-yearly="(\$[\d,]+) / year"', yearly).group(1)
+            month = re.fullmatch(r"(\$\d+) / month", monthly).group(1)
+            self.assertIn(f"<li><strong>{plan}</strong>, {month} per month or {year} per year:", terms)
+        for i, (plan, _yearly, _price, items, button) in enumerate(cards[1:], 1):
             self.assertIn(f'data-plan="{plan.lower()}"', button)
             for row, unit in (("Private repositories", "private repositories"), ("Organisations", "organisation")):
                 limit = re.search(rf"<tr><td>{row}</td>(.*?)</tr>", html).group(1).split("</td>")[i].replace("<td>", "")
