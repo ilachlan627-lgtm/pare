@@ -291,12 +291,16 @@ BUILDERS = {
 
 
 def _apply(text: str, patches: list[Patch]) -> str:
+    """Splice the patches in. Lines the patches don't replace keep their own line endings."""
     nl = _newline(text)
-    trailing = text.endswith(("\n", "\r\n"))
-    lines = text.splitlines()
+    lines = text.splitlines(keepends=True)
+    trailing = bool(lines) and lines[-1] != lines[-1].splitlines()[0]
+    if lines and not trailing:
+        lines[-1] += nl
     for p in sorted(patches, key=lambda p: p.start, reverse=True):
-        lines[p.start:p.end] = p.lines
-    return nl.join(lines) + (nl if trailing else "")
+        lines[p.start:p.end] = [line + nl for line in p.lines]
+    out = "".join(lines)
+    return out[: -len(nl)] if out and not trailing else out
 
 
 def fix_workflow(path: str, text: str, ctx: Context, include_review: bool = False,
