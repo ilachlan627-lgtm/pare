@@ -8,7 +8,7 @@ Pare is an open-source (MIT) scanner CLI (`pipx install pare-ci`, Python 3.9+, P
 
 - `pare scan owner/repo` / `pare scan . --html report.html --json report.json`: measure and estimate CI waste per workflow and job
 - `pare lint .`: offline static check of `.github/workflows/*.yml`
-- `pare fix .` / `pare fix . --write`: preview and apply workflow patches (`superseded-runs`, `missing-timeout`, `uncached-dependencies`, plus detection for `duplicate-runs`, `expensive-os-on-prs`, `rerun-tax`, `stale-scheduled-runs`, `artifact-retention`, `artifact-storage`)
+- `pare fix .` / `pare fix . --write`: preview and apply workflow patches for `superseded-runs`, `duplicate-runs`, `missing-timeout`, `uncached-dependencies` and `artifact-retention` (patches that change behaviour need `--include-review`). `expensive-os-on-prs`, `rerun-tax`, `stale-scheduled-runs` and `artifact-storage` are reported by `pare scan` and fixed by hand
 - `pare guard --base origin/main`: fail pull requests that introduce new CI waste
 - `pare org my-company`: rank waste across active organization repositories
 
