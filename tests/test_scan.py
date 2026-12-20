@@ -372,6 +372,17 @@ class CommandLine(unittest.TestCase):
         self.assertIn("over the $5.00 budget", err)
         self.assertEqual(run_cli("scan", "acme/shop", "--now", str(NOW), "-q", "--fail-over", "500", gh=scenario())[0], 0)
 
+    def test_scan_rejects_impossible_numbers(self):
+        # `--days 0` once read the whole history and scaled it as a single day: 30 times the real spend.
+        # A NaN budget never failed the build, and zero or negative run limits priced nothing.
+        for argv in (["--days", "0"], ["--days", "-5"], ["--max-runs", "0"], ["--max-runs", "-1"],
+                     ["--sample", "-3"], ["--fail-over", "nan"], ["--fail-over", "inf"]):
+            with self.subTest(argv=argv), self.assertRaises(SystemExit) as caught:
+                run_cli("scan", "acme/shop", "--now", str(NOW), "-q", *argv, gh=scenario())
+            self.assertEqual(caught.exception.code, 2)
+        self.assertEqual(run_cli("scan", "acme/shop", "--now", str(NOW), "-q", "--days", "1", "--sample", "0",
+                                 gh=scenario())[0], 0)
+
     def test_scan_local_folder_without_remote_explains(self):
         code, _, err = run_cli("scan", str(self.root))
         self.assertEqual(code, 2)
