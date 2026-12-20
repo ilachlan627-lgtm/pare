@@ -20,7 +20,8 @@ class GuardError(Exception):
 
 def _git(root: str, *args: str) -> str:
     try:
-        out = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, timeout=30)
+        out = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, timeout=30,
+                             errors="surrogateescape")   # how Python spells file names that are not UTF-8
     except (OSError, subprocess.SubprocessError) as exc:
         raise GuardError(f"git failed: {exc}") from None
     if out.returncode != 0:
@@ -31,11 +32,11 @@ def _git(root: str, *args: str) -> str:
 def workflows_at(root: str, ref: str) -> list[Workflow]:
     _git(root, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
     try:
-        listing = _git(root, "ls-tree", "--name-only", ref, f"{WORKFLOW_DIR}/")
+        listing = _git(root, "ls-tree", "-z", "--name-only", ref, f"{WORKFLOW_DIR}/")
     except GuardError:
         return []
     out = []
-    for path in listing.splitlines():
+    for path in listing.split("\0"):   # -z: paths come unquoted, whatever characters they hold
         if path.endswith((".yml", ".yaml")):
             try:
                 out.append(load_workflow(path, _git(root, "show", f"{ref}:{path}")))
@@ -47,14 +48,21 @@ def workflows_at(root: str, ref: str) -> list[Workflow]:
 def renamed_workflows(root: str, base: str, head: str | None = None) -> dict[str, str]:
     """Workflow files moved between base and head (or the working tree), old path -> new path."""
     try:
-        out = _git(root, "diff", "-M", "--name-status", base, *([head] if head else []), "--", f"{WORKFLOW_DIR}/")
+        out = _git(root, "diff", "-M", "-z", "--name-status", base, *([head] if head else []), "--", f"{WORKFLOW_DIR}/")
     except GuardError:
         return {}
+    # -z: "status\0path\0" per file, with a second path after a rename or copy; paths are unquoted.
     moves = {}
-    for line in out.splitlines():
-        parts = line.split("\t")
-        if len(parts) == 3 and parts[0].startswith("R"):
-            moves[parts[1]] = parts[2]
+    fields = out.split("\0")
+    i = 0
+    while i < len(fields) and fields[i]:
+        status = fields[i]
+        if status[:1] in ("R", "C"):
+            if status.startswith("R") and i + 2 < len(fields):
+                moves[fields[i + 1]] = fields[i + 2]
+            i += 3
+        else:
+            i += 2
     return moves
 
 

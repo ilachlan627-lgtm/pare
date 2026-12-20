@@ -219,7 +219,7 @@ def load_local_workflows(root: str | os.PathLike) -> tuple[list[Workflow], list[
         except ValueError:
             rel = f.name
         try:
-            workflows.append(load_workflow(rel.replace(os.sep, "/"), f.read_text(encoding="utf-8")))
+            workflows.append(load_workflow(rel.replace(os.sep, "/"), f.read_bytes().decode("utf-8")))   # bytes: keeps CRLF
         except (WorkflowError, OSError, UnicodeDecodeError) as exc:
             errors.append(f"{rel}: {exc}")
     return workflows, errors

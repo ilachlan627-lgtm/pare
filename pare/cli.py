@@ -39,6 +39,29 @@ def _rates(pairs: list[str] | None) -> dict[str, float]:
     return rates
 
 
+def _whole(minimum: int):
+    """An argparse type for a whole number no smaller than `minimum`."""
+    def parse(text: str) -> int:
+        try:
+            value = int(text)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"expected a whole number, got {text!r}") from None
+        if value < minimum:
+            raise argparse.ArgumentTypeError(f"must be at least {minimum}, got {value}")
+        return value
+    return parse
+
+
+def _dollars(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = float("nan")
+    if not math.isfinite(value):
+        raise argparse.ArgumentTypeError(f"expected an amount in USD, got {text!r}")
+    return value
+
+
 def _client(args) -> GitHub:
     token = args.token or find_token()
     cache = None if args.no_cache else (args.cache_dir or default_cache_dir())
@@ -144,9 +167,9 @@ def _add_github(p: argparse.ArgumentParser) -> None:
     p.add_argument("--cache-dir", help=f"API response cache (default: {default_cache_dir()})")
     p.add_argument("--no-cache", action="store_true")
     p.add_argument("--offline", action="store_true", help="use only cached API responses")
-    p.add_argument("--days", type=int, default=30, help="how far back to read run history (default 30)")
-    p.add_argument("--max-runs", type=int, default=1000, help="most runs to read (default 1000)")
-    p.add_argument("--sample", type=int, help="runs to cost at job level (default 250 with a token, 40 without)")
+    p.add_argument("--days", type=_whole(1), default=30, help="how far back to read run history (default 30)")
+    p.add_argument("--max-runs", type=_whole(1), default=1000, help="most runs to read (default 1000)")
+    p.add_argument("--sample", type=_whole(0), help="runs to cost at job level (default 250 with a token, 40 without)")
     p.add_argument("--rate", action="append", metavar="SKU=USD", help="override a per-minute rate, e.g. self-hosted=0.004")
     p.add_argument("--now", type=float, help=argparse.SUPPRESS)
     p.add_argument("-q", "--quiet", action="store_true")
@@ -160,7 +183,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("scan", help="price a repository's CI from run history and find the waste")
     s.add_argument("target", nargs="?", help="owner/repo, or a local checkout (default: .)")
     s.add_argument("--repo", help="owner/repo when scanning a local checkout without a GitHub remote")
-    s.add_argument("--fail-over", type=float, metavar="USD", help="exit 1 when measured waste exceeds this per month")
+    s.add_argument("--fail-over", type=_dollars, metavar="USD", help="exit 1 when measured waste exceeds this per month")
     _add_github(s)
     _add_output(s)
     s.set_defaults(func=cmd_scan)

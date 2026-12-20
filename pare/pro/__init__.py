@@ -118,7 +118,7 @@ def cmd_fix(args) -> int:
         return licence_exit(exc, "fix --write")
     root = Path(target)
     for r in changed:
-        (root / r.path).write_text(r.after, encoding="utf-8")
+        (root / r.path).write_bytes(r.after.encode("utf-8"))   # bytes: line endings stay as they are
     print(f"\n  Wrote {len(changed)} file(s). Review with `git diff`, then commit.", file=sys.stderr)
     return 0
 

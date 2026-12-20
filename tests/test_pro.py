@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import contextlib
+import difflib
+import io
 import json
 import os
 import subprocess
@@ -147,6 +150,24 @@ class Licensing(unittest.TestCase):
             event.write_text(json.dumps({"repository": {"private": False}}))
             self.assertEqual(main(["fix", str(repo), "--no-history", "--write"]), 0)   # public: free
         self.assertIn("concurrency", wf.read_text())
+
+    def test_fix_write_keeps_line_endings_on_disk(self):
+        from pare.cli import main
+        repo = Path(self.tmp.name) / "repo"
+        (repo / ".github" / "workflows").mkdir(parents=True)
+        wf = repo / ".github" / "workflows" / "ci.yml"
+        event = Path(self.tmp.name) / "event.json"
+        event.write_text(json.dumps({"repository": {"private": False}}))
+        os.environ["GITHUB_EVENT_PATH"] = str(event)
+        lf = b"on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n"
+        for before in (lf, lf.replace(b"\n", b"\r\n"), lf.replace(b"\n", b"\r\n", 1)):
+            with self.subTest(before=before):
+                wf.write_bytes(before)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(["fix", str(repo), "--no-history", "--write"]), 0)
+                after = wf.read_bytes().splitlines(keepends=True)
+                self.assertGreater(len(after), 6)
+                self.assertEqual([l for l in before.splitlines(keepends=True) if l not in after], [])
 
     def test_starter_key_covers_private_repositories_but_not_org_scans(self):
         import pare.pro.license as lic_mod
@@ -561,6 +582,18 @@ class Fixing(unittest.TestCase):
         self.assertFalse(bare.after.endswith("\n"))
         self.assertEqual(parse_yaml(bare.after)["jobs"]["a"]["timeout-minutes"], 60)
 
+    def test_lines_the_patch_does_not_touch_keep_their_endings(self):
+        # A file with mixed line endings: only the inserted lines may differ.
+        mixed = "on: pull_request\r\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n"
+        res = fix_workflow(P, mixed, self.ctx(), True, {"superseded-runs"})
+        self.assertTrue(res.changed)
+        removed = [l for l in difflib.ndiff(mixed.splitlines(True), res.after.splitlines(True)) if l.startswith("- ")]
+        self.assertEqual(removed, [])
+        # A patch at the very end of a file with no final newline keeps it that way.
+        end = fix_workflow(P, "on: pull_request\njobs:\n  a:\n    steps: []\n    runs-on: ubuntu-latest", self.ctx(), True)
+        self.assertFalse(end.after.endswith("\n"))
+        self.assertEqual(parse_yaml(end.after)["jobs"]["a"]["timeout-minutes"], 60)
+
     def test_release_workflow_gets_no_cache(self):
         res = fix_workflow(".github/workflows/release.yml", RELEASE_YML, self.ctx(), include_review=True)
         self.assertFalse(res.changed)
@@ -618,6 +651,24 @@ class Guarding(unittest.TestCase):
         self.assertEqual((result.new, result.fixed), ([], []))
         self.git("commit", "-q", "-m", "rename")
         self.assertEqual(guard(self.root, "main~1", "main").new, [])      # between two commits too
+
+    def test_unusual_file_names_are_compared(self):
+        # git quotes paths with non-ASCII characters unless asked not to.
+        self.write("tést.yml", CI_YML)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.assertEqual(guard(self.root, "main").new, [])
+        self.git("mv", ".github/workflows/tést.yml", ".github/workflows/bâtir.yml")
+        self.assertEqual((guard(self.root, "main").new, guard(self.root, "main").fixed), ([], []))
+
+    def test_a_file_name_that_is_not_utf8_does_not_crash(self):
+        try:
+            self.write(os.fsdecode(b"caf\xe9.yml"), CI_YML)
+        except OSError:
+            self.skipTest("this file system only takes UTF-8 names")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.assertEqual(guard(self.root, "main").new, [])
 
     def test_fixes_are_credited(self):
         self.write("ci.yml", CI_YML)
