@@ -14,7 +14,7 @@ Pare is an open-source (MIT) scanner CLI (`pipx install pare-ci`, Python 3.9+, P
 
 ## Documentation & Guides
 
-- [Pare Overview & Pricing](https://ilachlan627-lgtm.github.io/pare/): Product overview, CLI quick start, and pricing plans (Free, Starter $30/mo, Team $99/mo, Business $499/mo)
+- [Pare Overview & Pricing](https://ilachlan627-lgtm.github.io/pare/): Product overview, CLI quick start, and pricing plans (Free, Starter $30/mo, Team $99/mo, Business $499/mo; yearly at 20% off: $288, $950, $4,790)
 - [Sample Report](https://ilachlan627-lgtm.github.io/pare/sample-report.html): Full itemised scan report on `psf/black`
 - [30 OSS Company CI Bills Study](https://ilachlan627-lgtm.github.io/pare/oss-ci-bills.html): Empirical cost analysis across 30 open-source company repositories
 - [GitHub Actions Cost Calculator](https://ilachlan627-lgtm.github.io/pare/github-actions-cost-calculator.html): Interactive Actions minute and waste calculator

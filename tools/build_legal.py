@@ -15,7 +15,7 @@ from pathlib import Path
 from site_beacon import BEACON
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-UPDATED = {"terms": "11 December 2026", "privacy": "7 December 2026", "refunds": "7 December 2026"}
+UPDATED = {"terms": "15 December 2026", "privacy": "7 December 2026", "refunds": "15 December 2026"}
 SITE = "https://ilachlan627-lgtm.github.io/pare/"
 REPO = "https://github.com/ilachlan627-lgtm/pare"
 
@@ -51,7 +51,7 @@ PAGES = {
 
 def terms(v: dict) -> str:
     return f"""
-<div class="short"><p><strong>In short.</strong> Pare's core is free and open source. Paid plans unlock its Pro features on private repositories, billed monthly through Paddle. You can cancel at any time. The dollar figures Pare reports are estimates from list prices, not an invoice.</p></div>
+<div class="short"><p><strong>In short.</strong> Pare's core is free and open source. Paid plans unlock its Pro features on private repositories, billed monthly or yearly through Paddle. You can cancel at any time. The dollar figures Pare reports are estimates from list prices, not an invoice.</p></div>
 
 <h2>1. Who we are</h2>
 <p>{v['who']} You can reach us at {v['contact_link']}. These terms apply when you buy or use a paid Pare plan. By buying a plan you agree to them.</p>
@@ -59,15 +59,15 @@ def terms(v: dict) -> str:
 <h2>2. What you get</h2>
 <p>Pare is a command-line tool and GitHub Action that analyses GitHub Actions usage. Its core is open source under the MIT licence and is free to use. The Pro features (applying fixes, the pull request guard and organisation-wide scans) are covered by the <a href="{REPO}/blob/main/pare/pro/LICENSE">Pare Commercial License</a>. They are free on public repositories and need a paid plan on private ones.</p>
 <ul>
-<li><strong>Starter</strong>, $30 per month: Pro features on up to 5 private repositories in one organisation.</li>
-<li><strong>Team</strong>, $99 per month: Pro features on up to 25 private repositories, across up to 3 organisations.</li>
-<li><strong>Business</strong>, $499 per month: Pro features on unlimited private repositories, across up to 12 organisations, plus organisation-wide scans.</li>
+<li><strong>Starter</strong>, $30 per month or $288 per year: Pro features on up to 5 private repositories in one organisation.</li>
+<li><strong>Team</strong>, $99 per month or $950 per year: Pro features on up to 25 private repositories, across up to 3 organisations.</li>
+<li><strong>Business</strong>, $499 per month or $4,790 per year: Pro features on unlimited private repositories, across up to 12 organisations, plus organisation-wide scans.</li>
 </ul>
 <p>As soon as checkout finishes, our website shows your licence key. Keep it safe: if you lose it, email us from the address you bought with. The key is checked on your own machine or CI runner and renews itself while your subscription is active. Shortly before it expires, Pare exchanges it with our licence server for a fresh key. If the licence server can't be reached, Pare keeps using the key it has, and once that key has expired, paid steps in GitHub Actions are skipped with a warning instead of failing your build.</p>
 
 <h2>3. Payment and renewal</h2>
 <p>Our order process is conducted by our online reseller Paddle.com. Paddle is the merchant of record for all orders: it takes the payment, issues the invoice and collects any sales tax, VAT or GST that applies. Prices are in US dollars and exclude those taxes. Paddle's own <a href="https://www.paddle.com/legal/checkout-buyer-terms">buyer terms</a> also apply to your purchase.</p>
-<p>Plans renew automatically each month until cancelled. If we change a plan's price, we will tell you by email at least 30 days before the change applies to you.</p>
+<p>Plans renew automatically at the end of each month or year, depending on the billing period you chose, until cancelled. If we change a plan's price, we will tell you by email at least 30 days before the change applies to you, and on a yearly plan the new price applies from your next renewal.</p>
 
 <h2>4. Cancelling and refunds</h2>
 <p>You can cancel at any time in <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Paddle's customer portal</a> (sign in with the email address you bought with), from the link in your Paddle receipt, or by emailing us. Your plan stays active until the end of the period you have paid for and does not renew. Refunds are covered by our <a href="refunds.html">refund policy</a>.</p>
@@ -148,6 +148,7 @@ def refunds(v: dict) -> str:
 
 <h2>{v['days']}-day refund</h2>
 <p>You can ask for a full refund within {v['days']} days of any payment for a Pare plan, whether it is your first payment or a renewal. You do not need to give a reason.</p>
+<p>This includes yearly payments and yearly renewals. After {v['days']} days, a yearly plan is not refunded in part: it stays active until the end of the year you paid for and does not renew.</p>
 
 <h2>How to ask</h2>
 <p>Email {v['contact_link']} from the address you used at checkout, or reply to your Paddle receipt. Include your order number if you have it.</p>

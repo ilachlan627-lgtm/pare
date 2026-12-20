@@ -11,15 +11,24 @@
  * format of pare/pro/license.py (Ed25519 over "PARE1.<base64url JSON>"), signed with WebCrypto.
  *
  * Secrets: PARE_SIGNING_KEY (64 hex characters), PADDLE_API_KEY.
- * Vars:    PARE_PUBLIC_KEY, PRICE_STARTER, PRICE_TEAM, PRICE_BUSINESS, ALLOWED_ORIGINS, PADDLE_API_BASE.
+ * Vars:    PARE_PUBLIC_KEY, PRICE_STARTER, PRICE_TEAM, PRICE_BUSINESS (monthly), PRICE_STARTER_YEARLY,
+ *          PRICE_TEAM_YEARLY, PRICE_BUSINESS_YEARLY, ALLOWED_ORIGINS, PADDLE_API_BASE.
  */
 
 export const PREFIX = "PARE1";
 export const GRACE_DAYS = 7;          // a key keeps working this long after the paid period ends
+export const KEY_DAYS = 31;           // the longest a key runs before the grace week, so a refunded year stops
+                                      // within about a month instead of running to the end of the year
 export const CLAIM_WINDOW_DAYS = 7;   // how long after paying the website can still collect the key
 export const STARTER_REPOS = 5;       // per Starter seat
 export const TEAM_REPOS = 25;         // per Team seat
 const PLAN_ORDER = ["starter", "team", "business"];   // a subscription holding several gets the highest
+// Each plan's Paddle prices: monthly and yearly buy the same plan, so a key never says which.
+const PRICE_VARS = {
+  starter: ["PRICE_STARTER", "PRICE_STARTER_YEARLY"],
+  team: ["PRICE_TEAM", "PRICE_TEAM_YEARLY"],
+  business: ["PRICE_BUSINESS", "PRICE_BUSINESS_YEARLY"],
+};
 const REPOS_PER_SEAT = { starter: STARTER_REPOS, team: TEAM_REPOS };   // Business has no cap
 const ACTIVE = new Set(["active", "trialing"]);
 // Payments on a subscription that don't buy a month of it.
@@ -190,7 +199,7 @@ async function health(request, env, url) {
   } catch {
     // reported below
   }
-  const prices = Boolean(env.PRICE_STARTER && env.PRICE_TEAM && env.PRICE_BUSINESS);
+  const prices = Object.values(PRICE_VARS).flat().every((name) => Boolean(env[name]));
   const out = {
     ok: signing === "ok" && Boolean(env.PADDLE_API_KEY) && prices,
     signing_key: signing,
@@ -221,8 +230,9 @@ async function issueFor(env, sub, customer) {
   const plan = planFor(env, sub);
   if (!plan) throw new HttpError(422, "no_plan", "This subscription isn't for a Pare plan.");
   if (!expires) throw new HttpError(409, "pending", "This subscription's billing period hasn't started yet.");
-  const key = await issueKey(env, { id: newId(), customer, plan: plan.plan, exp: expires, repos: plan.repos, sub: sub.id });
-  return { key, plan: plan.plan, customer, expires, repos: plan.repos, renews: true };
+  const exp = capExpiry(expires);
+  const key = await issueKey(env, { id: newId(), customer, plan: plan.plan, exp, repos: plan.repos, sub: sub.id });
+  return { key, plan: plan.plan, customer, expires: exp, repos: plan.repos, renews: true };
 }
 
 /**
@@ -260,7 +270,8 @@ function inactiveMessage(status) {
 }
 
 export function planFor(env, sub) {
-  const plans = new Map([[env.PRICE_STARTER, "starter"], [env.PRICE_TEAM, "team"], [env.PRICE_BUSINESS, "business"]]
+  const plans = new Map(Object.entries(PRICE_VARS)
+    .flatMap(([name, vars]) => vars.map((v) => [env[v], name]))
     .filter(([price]) => price));
   let plan = null;
   let repos = 0;
@@ -274,6 +285,16 @@ export function planFor(env, sub) {
   }
   if (!plan) return null;
   return { plan, repos: plan === "business" ? null : repos };
+}
+
+/**
+ * A yearly plan's key still renews about once a month: it runs at most KEY_DAYS (plus the grace week)
+ * from now, and the CLI fetches a fresh one near expiry while the subscription is paid for. A monthly
+ * period never reaches the cap.
+ */
+export function capExpiry(expires, now = Date.now()) {
+  const longest = graceAfter(new Date(now + KEY_DAYS * 86400000).toISOString());
+  return expires && longest && expires > longest ? longest : expires;
 }
 
 export function expiryFor(sub) {

@@ -131,6 +131,14 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
 .proof .names span{white-space:nowrap;margin-right:16px}
 .pays{margin-top:28px;padding:20px 24px;border-left:3px solid var(--ok);background:var(--card)}
 .pays p{margin:0}
+.billing{display:inline-flex;margin:28px 0 0;padding:0;border:1px solid var(--ink);border-radius:6px;overflow:hidden;font:14px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+.billing legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.billing label{position:relative;padding:9px 16px;cursor:pointer}
+.billing label+label{border-left:1px solid var(--ink)}
+.billing input{position:absolute;opacity:0}
+.billing label:has(input:checked){background:var(--ink);color:var(--paper)}
+.billing label:has(input:focus-visible){outline:2px solid var(--link);outline-offset:-4px}
+.billing+.tablewrap,.billing+.tablewrap+.plans{margin-top:20px}
 </style>
 </head>
 <body>
@@ -240,17 +248,18 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
       <div><div class="k">org · Business</div><h3>One ranked table for the whole org</h3><p>Every repository ranked by waste in dollars, so you fix the expensive ones first. It's the table you forward when someone asks why CI costs what it does.</p></div>
     </div>
     <div class="pays">
-      <p><b>Starter is $30 a month for up to 5 private repositories; Team is $99 for up to 25.</b> Run the free scan on your own organisation first. If it finds less waste than the plan costs, stay on Free. If it finds more, the plan pays for itself the month you apply the patch. Monthly, cancel any time, 14-day refund.</p>
-      <div class="ctas"><button type="button" class="btn buy primary" data-plan="starter">Start Starter, $30/month</button><button type="button" class="btn buy" data-plan="team">Start Team, $99/month</button><a class="btn buy" href="#pricing">Compare plans</a></div>
+      <p><b>Starter is $30 a month or $288 a year for up to 5 private repositories; Team is $99 a month or $950 a year for up to 25.</b> Run the free scan on your own organisation first. If it finds less waste than the plan costs, stay on Free. If it finds more, the plan pays for itself the month you apply the patch. Monthly or yearly, cancel any time, 14-day refund.</p>
+      <div class="ctas"><button type="button" class="btn buy primary" data-plan="starter" data-billing="monthly">Start Starter, $30/month</button><button type="button" class="btn buy" data-plan="team" data-billing="monthly">Start Team, $99/month</button><a class="btn buy" href="#pricing">Compare plans</a></div>
     </div>
   </section>
 
   <section id="pricing">
     <p class="eyebrow">Pricing</p>
     <h2 class="big">The scan is free. Pay when it has shown you the number.</h2>
+    <fieldset class="billing" hidden><legend>Billing period</legend><label><input type="radio" name="billing" value="monthly" checked> Monthly</label><label><input type="radio" name="billing" value="yearly"> Yearly, save 20%</label></fieldset>
     <div class="tablewrap">
     <table>
-      <thead><tr><th></th><th>Free<small>$0</small></th><th>Starter<small>$30 / month</small></th><th>Team<small>$99 / month</small></th><th>Business<small>$499 / month</small></th></tr></thead>
+      <thead><tr><th></th><th>Free<small>$0</small></th><th>Starter<small data-yearly="$288 / year">$30 / month</small></th><th>Team<small data-yearly="$950 / year">$99 / month</small></th><th>Business<small data-yearly="$4,790 / year">$499 / month</small></th></tr></thead>
       <tbody>
         <tr><td>Scan, lint, HTML / JSON / Markdown reports</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td>Fix preview</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
@@ -271,13 +280,13 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
     <!-- The same plans for narrow screens, where the table would hide the paid ones off to the right. -->
     <div class="plans">
       <div class="plan"><h3>Free<small>$0</small></h3><ul><li>Scan, lint, HTML / JSON / Markdown reports</li><li>Fix preview</li><li>Apply fixes and PR guard, public repositories</li></ul><a class="btn buy" href="https://github.com/ilachlan627-lgtm/pare">Get it free</a></div>
-      <div class="plan"><h3>Starter<small>$30 / month</small></h3><ul><li>Everything in Free</li><li>Apply fixes and PR guard, private repositories</li><li><b>5</b> private repositories</li><li><b>1</b> organisation</li></ul><button type="button" class="btn buy primary" data-plan="starter">Buy Starter</button></div>
-      <div class="plan"><h3>Team<small>$99 / month</small></h3><ul><li>Everything in Starter</li><li><b>25</b> private repositories</li><li><b>3</b> organisations</li></ul><button type="button" class="btn buy primary" data-plan="team">Buy Team</button></div>
-      <div class="plan"><h3>Business<small>$499 / month</small></h3><ul><li>Everything in Team</li><li><b>Unlimited</b> private repositories</li><li><b>12</b> organisations</li><li>Org-wide scan, every repo ranked by waste</li></ul><button type="button" class="btn buy primary" data-plan="business">Buy Business</button></div>
+      <div class="plan"><h3>Starter<small data-yearly="$288 / year">$30 / month</small></h3><ul><li>Everything in Free</li><li>Apply fixes and PR guard, private repositories</li><li><b>5</b> private repositories</li><li><b>1</b> organisation</li></ul><button type="button" class="btn buy primary" data-plan="starter">Buy Starter</button></div>
+      <div class="plan"><h3>Team<small data-yearly="$950 / year">$99 / month</small></h3><ul><li>Everything in Starter</li><li><b>25</b> private repositories</li><li><b>3</b> organisations</li></ul><button type="button" class="btn buy primary" data-plan="team">Buy Team</button></div>
+      <div class="plan"><h3>Business<small data-yearly="$4,790 / year">$499 / month</small></h3><ul><li>Everything in Team</li><li><b>Unlimited</b> private repositories</li><li><b>12</b> organisations</li><li>Org-wide scan, every repo ranked by waste</li></ul><button type="button" class="btn buy primary" data-plan="business">Buy Business</button></div>
     </div>
-    <p class="under" id="checkout-note" role="status" aria-live="polite">Monthly, cancel any time, 14-day refund. Tax is added at checkout where it applies. Payments are handled by Paddle, our reseller.</p>
+    <p class="under" id="checkout-note" role="status" aria-live="polite">Monthly or yearly, cancel any time, 14-day refund. Tax is added at checkout where it applies. Payments are handled by Paddle, our reseller.</p>
     <button type="button" class="btn buy primary" id="licence-reopen" hidden>Show my licence key again</button>
-    <p class="under">Your licence key appears on this page as soon as you've paid, and renews itself every month while you're subscribed. To renew, Pare sends our licence server the key and nothing else: no code, no telemetry. If that server is ever down, paid steps are skipped with a warning instead of failing your build.</p>
+    <p class="under">Your licence key appears on this page as soon as you've paid, and renews itself for as long as you're subscribed, monthly or yearly. To renew, Pare sends our licence server the key and nothing else: no code, no telemetry. If that server is ever down, paid steps are skipped with a warning instead of failing your build.</p>
     <p class="under">Questions about a plan, an invoice or your licence key? Email <a href="mailto:ilachlan627@gmail.com">ilachlan627@gmail.com</a>.</p>
     <div class="offer" id="free-business">
       <h3>Business free for 3 months, for a scan and 20 minutes</h3>
@@ -296,7 +305,7 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
       <div><h3>What about self-hosted runners?</h3><p>Their minutes are counted and priced at $0 until you give Pare a rate for them.</p></div>
       <div><h3>Will a fix break my pipeline?</h3><p>Automatic fixes only add cancellation for superseded pull request runs, timeouts above anything a successful run has needed, and caches where the lockfile is confirmed. Everything else waits for your say-so.</p></div>
       <div><h3>How do I get my licence key?</h3><p>It appears on this page the moment checkout finishes. Save it as a GitHub Actions secret named <code>PARE_LICENSE</code>. It renews itself, so you never have to replace it.</p></div>
-      <div><h3>What happens if I cancel?</h3><p>Cancel any time in <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Paddle's customer portal</a>, signing in with the email you bought with. Your key keeps working until a week after the last month you paid for. Then the paid features stop and everything free carries on. There is nothing to delete: Pare never stored anything of yours.</p></div>
+      <div><h3>What happens if I cancel?</h3><p>Cancel any time in <a href="https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1">Paddle's customer portal</a>, signing in with the email you bought with. Your key keeps working until a week after the last month or year you paid for. Then the paid features stop and everything free carries on. There is nothing to delete: Pare never stored anything of yours.</p></div>
     </div>
     <a class="btn" href="https://github.com/ilachlan627-lgtm/pare">Get Pare on GitHub →</a>
   </section>
@@ -331,7 +340,10 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
   var PRICES = {
     starter: "pri_01m97r4ev44aaamkp29snh8a3c",
     team: "pri_01m92fdqhrvfcf2t2z014fxvzs",
-    business: "pri_01m92ffr3a6780krcb11939w26"
+    business: "pri_01m92ffr3a6780krcb11939w26",
+    starter_yearly: "pri_01m9wdtrr13tn8nkz8j8mkm00j",
+    team_yearly: "pri_01m9wdvvhs6f1ra4n3schwfhhy",
+    business_yearly: "pri_01m9wdwwjb1fqmfg0jr2dsrj5z"
   };
   var PLAN_NAMES = { starter: "Starter", team: "Team", business: "Business" };
   var CLAIM_URL = "https://pare-licence.ilachlan627.workers.dev/v1/claim";
@@ -343,6 +355,26 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
   var initialized = false;
 
   function say(text) { note.textContent = text; }
+
+  // Monthly or yearly. The switch changes the prices shown and which Paddle price the plan buttons
+  // in the pricing section open; buttons marked data-billing always buy that period.
+  var billing = document.querySelector("fieldset.billing");
+  var yearly = false;
+  function setBilling(isYearly) {
+    yearly = isYearly;
+    Array.prototype.forEach.call(document.querySelectorAll("small[data-yearly]"), function (s) {
+      if (!s.hasAttribute("data-monthly")) s.setAttribute("data-monthly", s.textContent);
+      s.textContent = s.getAttribute(isYearly ? "data-yearly" : "data-monthly");
+    });
+  }
+  function priceFor(btn) {
+    var period = btn.getAttribute("data-billing") || (yearly ? "yearly" : "monthly");
+    var plan = btn.getAttribute("data-plan");
+    return PRICES[period === "yearly" ? plan + "_yearly" : plan];
+  }
+  billing.hidden = false;
+  billing.addEventListener("change", function (e) { setBilling(e.target.value === "yearly"); });
+  setBilling(billing.querySelector('input[value="yearly"]').checked);   // a reload can keep the choice
 
   function ready(Paddle) {
     if (!initialized) {
@@ -508,7 +540,7 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
         var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         Paddle.Checkout.open({
           settings: { displayMode: "overlay", theme: dark ? "dark" : "light", locale: "en" },
-          items: [{ priceId: PRICES[btn.getAttribute("data-plan")], quantity: 1 }]
+          items: [{ priceId: priceFor(btn), quantity: 1 }]
         });
       }).catch(function () {
         say("Checkout couldn't load. A content blocker may be stopping it. To buy, email " + CONTACT + ".");
@@ -518,13 +550,18 @@ nav .links a.navcta:hover{background:var(--ink);color:var(--paper)}
   });
 
   // Buy links used elsewhere (README, Marketplace, PyPI, reports): ?buy=starter, ?buy=team or
-  // ?buy=business opens that plan's checkout straight away. The parameter is dropped so a reload
-  // doesn't reopen checkout.
+  // ?buy=business opens that plan's checkout straight away, and &billing=yearly makes it the yearly
+  // price. The parameters are dropped so a reload doesn't reopen checkout.
   var wanted = (location.search.match(/[?&]buy=(starter|team|business)(?:&|$)/) || [])[1];
+  var wantYearly = /[?&]billing=yearly(?:&|$)/.test(location.search);
   if (wanted) {
     if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + "#pricing");
+    if (wantYearly) {
+      billing.querySelector('input[value="yearly"]').checked = true;
+      setBilling(true);
+    }
     document.getElementById("pricing").scrollIntoView();
-    document.querySelector('button[data-plan="' + wanted + '"]').click();
+    document.querySelector('#pricing button[data-plan="' + wanted + '"]').click();
   }
 })();
 </script>

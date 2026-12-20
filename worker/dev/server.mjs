@@ -58,7 +58,8 @@ const newId = (prefix) => `${prefix}_01dev${randomBytes(10).toString("hex")}`;
 const iso = (ms) => new Date(ms).toISOString();
 
 function checkout({ price_id: priceId, email }) {
-  if (![ENV.PRICE_STARTER, ENV.PRICE_TEAM, ENV.PRICE_BUSINESS].includes(priceId) || !email) {
+  const prices = Object.entries(ENV).filter(([name]) => name.startsWith("PRICE_")).map(([, price]) => price);
+  if (!prices.includes(priceId) || !email) {
     return [400, { error: "unknown price or no email" }];
   }
   let customer = [...db.customers.values()].find((c) => c.email === email);
@@ -79,10 +80,12 @@ function checkout({ price_id: priceId, email }) {
 function transaction(txn) {
   if (txn.status === "paid" && --txn._readsUntilReady <= 0) {
     const now = Date.now();
+    const priceId = txn.items[0].price.id;
+    const yearly = Object.entries(ENV).some(([name, price]) => name.endsWith("_YEARLY") && price === priceId);
     const sub = {
       id: newId("sub"), status: "active", customer_id: txn.customer_id, scheduled_change: null,
-      items: [{ status: "active", quantity: 1, price: { id: txn.items[0].price.id } }],
-      current_billing_period: { starts_at: iso(now), ends_at: iso(now + 30 * 86400000) },
+      items: [{ status: "active", quantity: 1, price: { id: priceId } }],
+      current_billing_period: { starts_at: iso(now), ends_at: iso(now + (yearly ? 365 : 30) * 86400000) },
     };
     db.subscriptions.set(sub.id, sub);
     const total = { total: "9900" };
