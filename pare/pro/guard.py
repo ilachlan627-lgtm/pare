@@ -20,7 +20,8 @@ class GuardError(Exception):
 
 def _git(root: str, *args: str) -> str:
     try:
-        out = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, timeout=30)
+        out = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, timeout=30,
+                             errors="surrogateescape")   # how Python spells file names that are not UTF-8
     except (OSError, subprocess.SubprocessError) as exc:
         raise GuardError(f"git failed: {exc}") from None
     if out.returncode != 0:

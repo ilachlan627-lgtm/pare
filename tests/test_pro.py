@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import contextlib
 import difflib
+import io
 import json
 import os
 import subprocess
@@ -148,6 +150,24 @@ class Licensing(unittest.TestCase):
             event.write_text(json.dumps({"repository": {"private": False}}))
             self.assertEqual(main(["fix", str(repo), "--no-history", "--write"]), 0)   # public: free
         self.assertIn("concurrency", wf.read_text())
+
+    def test_fix_write_keeps_line_endings_on_disk(self):
+        from pare.cli import main
+        repo = Path(self.tmp.name) / "repo"
+        (repo / ".github" / "workflows").mkdir(parents=True)
+        wf = repo / ".github" / "workflows" / "ci.yml"
+        event = Path(self.tmp.name) / "event.json"
+        event.write_text(json.dumps({"repository": {"private": False}}))
+        os.environ["GITHUB_EVENT_PATH"] = str(event)
+        lf = b"on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n"
+        for before in (lf, lf.replace(b"\n", b"\r\n"), lf.replace(b"\n", b"\r\n", 1)):
+            with self.subTest(before=before):
+                wf.write_bytes(before)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(["fix", str(repo), "--no-history", "--write"]), 0)
+                after = wf.read_bytes().splitlines(keepends=True)
+                self.assertGreater(len(after), 6)
+                self.assertEqual([l for l in before.splitlines(keepends=True) if l not in after], [])
 
     def test_starter_key_covers_private_repositories_but_not_org_scans(self):
         import pare.pro.license as lic_mod
@@ -640,6 +660,15 @@ class Guarding(unittest.TestCase):
         self.assertEqual(guard(self.root, "main").new, [])
         self.git("mv", ".github/workflows/tést.yml", ".github/workflows/bâtir.yml")
         self.assertEqual((guard(self.root, "main").new, guard(self.root, "main").fixed), ([], []))
+
+    def test_a_file_name_that_is_not_utf8_does_not_crash(self):
+        try:
+            self.write(os.fsdecode(b"caf\xe9.yml"), CI_YML)
+        except OSError:
+            self.skipTest("this file system only takes UTF-8 names")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.assertEqual(guard(self.root, "main").new, [])
 
     def test_fixes_are_credited(self):
         self.write("ci.yml", CI_YML)

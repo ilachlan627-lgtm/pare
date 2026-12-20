@@ -306,12 +306,19 @@ def rule_cache(wf: Workflow, ctx: Context) -> list[Finding]:
 
 
 def _kept_off_pull_requests(wf: Workflow, job: Job) -> bool:
-    """True when the job's `if:` skips every PR event the workflow has (the remedy below does this)."""
+    """True when the job's `if:` skips every PR event the workflow has, or needs a PR label to run on one.
+
+    The remedy below does this. Each side of an `||` has to keep the job off pull requests: in
+    `github.event_name != 'pull_request' || needs.changes.outputs.tests == 'true'` the second lets it run.
+    """
     cond = job.raw.get("if")
-    if not isinstance(cond, str):
+    if not isinstance(cond, str) or re.search(r"!\s*\(", cond):
         return False
-    return all(re.search(rf"github\.event_name\s*!=\s*['\"]{ev}['\"]", cond)
-               for ev in PR_EVENTS if ev in wf.triggers)
+    skips = [rf"github\.event_name\s*!=\s*['\"]{ev}['\"]" for ev in PR_EVENTS if ev in wf.triggers]
+    label = r"[\s(]*contains\(\s*github\.event\.pull_request\.labels\.\*\.name\s*,[^)]*\)\s*(\)|&&|}}|$)"
+    sides = cond.strip().removeprefix("${{").split("||")
+    off = [all(re.search(s, side) for s in skips) for side in sides]
+    return any(off) and all(o or re.match(label, side) for o, side in zip(off, sides))
 
 
 def rule_expensive_os(wf: Workflow, ctx: Context) -> list[Finding]:

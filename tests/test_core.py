@@ -170,6 +170,11 @@ class StaticRules(unittest.TestCase):
         # Still flagged when the condition does not keep the job off every PR event the workflow has.
         self.assertIn("expensive-os-on-prs", self.rules(base.format(on="pull_request_target", cond=remedy)))
         self.assertIn("expensive-os-on-prs", self.rules(base.format(on="pull_request", cond="always()")))
+        for other in ("needs.changes.outputs.tests == 'true'", "github.event.pull_request.draft == false",
+                      "github.event.pull_request.head.repo.full_name != github.repository"):
+            for cond in (f"github.event_name != 'pull_request' || {other}", f"{other} || github.event_name != 'pull_request'"):
+                with self.subTest(cond=cond):
+                    self.assertIn("expensive-os-on-prs", self.rules(base.format(on="pull_request", cond=cond)))
 
     def test_disable(self):
         wf = load_workflow("x.yml", CI_YML)
