@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import difflib
 import json
 import os
 import subprocess
@@ -561,6 +562,18 @@ class Fixing(unittest.TestCase):
         self.assertFalse(bare.after.endswith("\n"))
         self.assertEqual(parse_yaml(bare.after)["jobs"]["a"]["timeout-minutes"], 60)
 
+    def test_lines_the_patch_does_not_touch_keep_their_endings(self):
+        # A file with mixed line endings: only the inserted lines may differ.
+        mixed = "on: pull_request\r\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n"
+        res = fix_workflow(P, mixed, self.ctx(), True, {"superseded-runs"})
+        self.assertTrue(res.changed)
+        removed = [l for l in difflib.ndiff(mixed.splitlines(True), res.after.splitlines(True)) if l.startswith("- ")]
+        self.assertEqual(removed, [])
+        # A patch at the very end of a file with no final newline keeps it that way.
+        end = fix_workflow(P, "on: pull_request\njobs:\n  a:\n    steps: []\n    runs-on: ubuntu-latest", self.ctx(), True)
+        self.assertFalse(end.after.endswith("\n"))
+        self.assertEqual(parse_yaml(end.after)["jobs"]["a"]["timeout-minutes"], 60)
+
     def test_release_workflow_gets_no_cache(self):
         res = fix_workflow(".github/workflows/release.yml", RELEASE_YML, self.ctx(), include_review=True)
         self.assertFalse(res.changed)
@@ -618,6 +631,15 @@ class Guarding(unittest.TestCase):
         self.assertEqual((result.new, result.fixed), ([], []))
         self.git("commit", "-q", "-m", "rename")
         self.assertEqual(guard(self.root, "main~1", "main").new, [])      # between two commits too
+
+    def test_unusual_file_names_are_compared(self):
+        # git quotes paths with non-ASCII characters unless asked not to.
+        self.write("tést.yml", CI_YML)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.assertEqual(guard(self.root, "main").new, [])
+        self.git("mv", ".github/workflows/tést.yml", ".github/workflows/bâtir.yml")
+        self.assertEqual((guard(self.root, "main").new, guard(self.root, "main").fixed), ([], []))
 
     def test_fixes_are_credited(self):
         self.write("ci.yml", CI_YML)
