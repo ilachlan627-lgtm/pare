@@ -46,8 +46,10 @@ command people run is still `pare`.
    confirm with 2FA.
 8. Watch the **Release** workflow under Actions. If you set required
    reviewers, approve the `publish` job.
-9. Move the `v1` tag so `uses: ilachlan627-lgtm/pare@v1` gets the new
-   version:
+9. The Release workflow's last job, **move-v1**, then points the `v1` tag at
+   the new release, so `uses: ilachlan627-lgtm/pare@v1` gets the new version.
+   It runs only after the PyPI upload succeeds, and skips pre-releases. If it
+   fails or was skipped, move the tag by hand:
 
    ```bash
    git fetch --tags
@@ -67,3 +69,8 @@ on the Release run uploaded the already-built package. The `pypi` environment
 was created automatically by that run, without required reviewers. The
 Marketplace checkbox and categories (Continuous integration, Reporting) are
 remembered between releases.
+
+0.1.11 (20 December 2026) was released without moving `v1` (then a manual
+step), so the next day's health check failed with "The v1 tag does not point
+at the latest release". The **move-v1** job was added to `release.yml` so this
+happens automatically.

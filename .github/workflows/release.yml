@@ -59,3 +59,30 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # Once PyPI has the new version, point the floating `v1` tag at this release,
+  # so `uses: ilachlan627-lgtm/pare@v1` gets it and the daily health check
+  # (which wants v1 at the latest release) stays green. A pre-release, or a v2+
+  # tag, leaves v1 where it is.
+  move-v1:
+    if: >-
+      github.event_name == 'release' && !github.event.release.prerelease &&
+      (startsWith(github.event.release.tag_name, 'v0.') || startsWith(github.event.release.tag_name, 'v1.'))
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Move v1 to this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          git="https://api.github.com/repos/$GITHUB_REPOSITORY/git"
+          api() { curl -sS --fail-with-body --retry 3 --retry-all-errors -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+          sha=$(api "$git/ref/tags/$TAG" | python3 -c 'import json, sys; print(json.load(sys.stdin)["object"]["sha"])')
+          body=$(python3 -c 'import json, sys; print(json.dumps({"sha": sys.argv[1], "force": True}))' "$sha")
+          api -X PATCH "$git/refs/tags/v1" -d "$body" > /dev/null
+          echo "v1 now points at $TAG ($sha)."
