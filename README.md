@@ -109,7 +109,7 @@ What it does not know: your negotiated discount and your plan's included minutes
 
 Every patch is verified before it is shown: the result must parse, and its parsed content may differ from the original only at the keys the fix declared. A patch that fails that check is dropped. Timeouts are learned from history and set to a limit no past successful job would have hit (twice the slowest success, three times the 95th percentile, never under 10 minutes).
 
-Fixes that change behaviour you should think about (limiting `push` to the default branch, shortening artifact retention, timeouts with no history behind them) are held back unless you pass `--include-review`. Pare never suggests a dependency cache for release jobs, where a poisoned cache would ship in the artifact.
+Fixes that change behaviour you should think about (limiting `push` to the default branch, shortening artifact retention, timeouts with no history behind them, cancelling runs in a workflow that a label or a closed pull request also starts) are held back unless you pass `--include-review`. A cache that would fail the job as things stand, because the lockfile isn't checked out yet or pnpm or Poetry isn't installed yet, is explained instead of patched. Pare never suggests a dependency cache for release jobs, where a poisoned cache would ship in the artifact.
 
 ## GitHub Action
 

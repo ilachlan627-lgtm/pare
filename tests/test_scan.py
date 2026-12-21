@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 import unittest.mock
@@ -413,6 +414,7 @@ class CommandLine(unittest.TestCase):
         secret = bytes(range(32))
         key = lic_mod.issue(secret, customer="Acme", plan="team", expires="2999-01-01", key_id="k")
         self.write("ci.yml", CI_YML)
+        (self.root / "package-lock.json").write_text("{}")
         with mock.patch.object(lic_mod, "PUBLIC_KEY", ed25519.public_key(secret)), \
                 mock.patch.dict(os.environ, {"PARE_LICENSE": key, "NO_COLOR": "1"}):
             code, _, err = run_cli("fix", str(self.root), "--no-history", "--write", "--include-review")
@@ -420,6 +422,79 @@ class CommandLine(unittest.TestCase):
         patched = (self.root / ".github" / "workflows" / "ci.yml").read_text()
         self.assertIn("timeout-minutes: 60", patched)
         self.assertEqual(len(lint(self.root).findings), 1)
+
+    def test_fix_write_one_named_workflow(self):
+        self.write("ci.yml", CI_YML)
+        self.write("other.yml", CI_YML)
+        event = self.root / "event.json"
+        event.write_text(json.dumps({"repository": {"private": False}}))
+        target = self.root / ".github" / "workflows" / "ci.yml"
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event)}):
+            code, _, err = run_cli("fix", str(target), "--no-history", "--write")   # this once crashed
+        self.assertEqual(code, 0, err)
+        self.assertIn("concurrency:", target.read_text())
+        self.assertEqual(target.with_name("other.yml").read_text(), CI_YML)
+
+    def test_fix_and_org_use_the_given_rates(self):
+        from pare import pro
+        seen = []
+
+        def scanned(*args, **_kw):
+            seen.append(next(a for a in args if isinstance(a, Options)).rates["self-hosted"])
+            raise GitHubError("stop here")
+
+        with mock.patch.object(pro, "scan", scanned), mock.patch("pare.pro.org.scan_org", scanned), \
+                mock.patch.object(pro, "require", return_value=None):
+            run_cli("fix", "acme/shop", "-q", "--rate", "self-hosted=0.004")
+            run_cli("org", "acme", "-q", "--rate", "self-hosted=0.005")
+        self.assertEqual(seen, [0.004, 0.005])
+
+    def test_org_rejects_an_impossible_repository_limit(self):
+        for n in ("0", "-1"):   # -1 once meant "all but the last"
+            with self.subTest(n=n), self.assertRaises(SystemExit) as caught:
+                run_cli("org", "acme", "--max-repos", n)
+            self.assertEqual(caught.exception.code, 2)
+
+    def test_fix_says_which_files_it_could_not_read(self):
+        self.write("bad.yml", "on: [")
+        gh = scenario()
+        with mock.patch("pare.pro._gh", return_value=gh):
+            _, _, err = run_cli("fix", str(self.root), "--repo", "acme/shop", "--now", str(NOW), "-q")
+        self.assertIn("could not parse .github/workflows/bad.yml", err)
+
+    def test_the_default_branch_is_read_from_the_checkout(self):
+        # With `main` assumed, the patch for a repository on `master` cancelled builds of its default branch.
+        self.write("ci.yml", "on: [push, pull_request]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n")
+
+        def patched(*extra):
+            return run_cli("fix", str(self.root), "--no-history", *extra)[1]
+
+        def git(*args):
+            subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
+
+        self.assertIn("refs/heads/main'", patched())          # nothing to go by
+        git("init", "-q")
+        git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master")   # what `git clone` records
+        self.assertIn("refs/heads/master'", patched())
+        self.assertIn("refs/heads/trunk'", patched("--default-branch", "trunk"))
+        event = self.root / "event.json"
+        event.write_text(json.dumps({"repository": {"default_branch": "develop"}}))
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event)}):
+            self.assertIn("refs/heads/develop'", patched())   # actions/checkout records no origin/HEAD
+            self.assertIn("`develop`", run_cli("lint", str(self.root), "-f", "json")[1])
+
+    def test_other_yaml_is_not_mistaken_for_a_broken_workflow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "site.yml").write_text("- hosts: all\n")
+            Path(tmp, "k8s.yaml").write_text("kind: A\n---\nkind: B\n")
+            Path(tmp, "compose.yml").write_text("services: {}\n")
+            code, out, _ = run_cli("lint", tmp)
+            self.assertEqual(code, 0, out)
+            self.assertIn("No workflow files found.", out)
+            Path(tmp, "ci.yml").write_text(CI_YML)          # a plain folder of workflows still works
+            self.assertIn("Findings (6)", run_cli("lint", tmp)[1])
+        self.write("bad.yml", "on: [")                      # and the real folder still reports a broken one
+        self.assertEqual(run_cli("lint", str(self.root / ".github" / "workflows"))[0], 2)
 
     def test_rules_and_version(self):
         code, out, _ = run_cli("rules")

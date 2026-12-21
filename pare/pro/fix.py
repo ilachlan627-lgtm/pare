@@ -159,7 +159,8 @@ def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
     A run that shares a group is not just at risk of cancellation: GitHub holds it pending while
     another run in the group is in progress, and drops it if a newer one queues behind it. So pushes
     to the default branch, tags, schedules and merge queues get `github.run_id`, which no other run
-    has, and only the runs that should be cancelled share a group.
+    has, and only the runs that should be cancelled share a group. Tags need saying: publishing a
+    release starts a `push` run and a `release` run on the same tag ref, and one would cancel the other.
     """
     if wf.concurrency is not None:
         return "workflow already has a `concurrency` block; edit it by hand"
@@ -177,9 +178,9 @@ def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
     push = wf.triggers.get("push") if "push" in wf.triggers else False
     branch_pushes = push is not False and not (isinstance(push, dict) and ("branches" in push or "branches-ignore" in push))
     if branch_pushes or not pr_events:
-        cond = f"github.ref != 'refs/heads/{ctx.default_branch}'"
+        cond = f"github.ref != 'refs/heads/{ctx.default_branch}' && !startsWith(github.ref, 'refs/tags/')"
         if "pull_request_target" in pr_events:
-            cond += " || github.event_name == 'pull_request_target'"
+            cond = f"({cond}) || github.event_name == 'pull_request_target'"
         key = f"({cond}) && (github.event.pull_request.number || github.ref) || github.run_id"
     else:
         cond = " || ".join(f"github.event_name == '{e}'" for e in pr_events)
@@ -199,6 +200,10 @@ def patch_duplicates(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
     key_line, key_col = wf.raw.key_pos["on"]
     lines = wf.lines
     allowed = [("on", "push", "branches")]
+    filters = [f"branches: [{branch}]"]
+    if f.data.get("tags"):   # a branch filter alone would also stop tag pushes
+        filters.append("tags: ['**']")
+        allowed.append(("on", "push", "tags"))
     if isinstance(on, Seq) or isinstance(on, str):
         events = [on] if isinstance(on, str) else list(on)
         if not all(isinstance(e, str) for e in events):
@@ -211,20 +216,20 @@ def patch_duplicates(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
         for e in events:
             new.append(f"{ind}  {e}:")
             if e == "push":
-                new.append(f"{ind}    branches: [{branch}]")
+                new += [f"{ind}    {line}" for line in filters]
         return Patch(key_line, last + 1, new, allowed)
     if isinstance(on, Map) and not on.flow:
         push = on.get("push")
         p_line, p_col = on.key_pos["push"]
         if push is None:
             if lines[p_line].split("#")[0].rstrip().endswith("push:"):
-                return Patch(p_line + 1, p_line + 1, [f"{_indent(p_col + 2)}branches: [{branch}]"], allowed)
+                return Patch(p_line + 1, p_line + 1, [_indent(p_col + 2) + line for line in filters], allowed)
             return "`push:` has an inline value; edit it by hand"
         if isinstance(push, Map) and ("branches" in push or "branches-ignore" in push):
             return "`push` already filters branches; edit it by hand"
         if isinstance(push, Map) and not push.flow and push:
             first = min(push.key_pos.values())
-            return Patch(first[0], first[0], [f"{_indent(first[1])}branches: [{branch}]"], allowed)
+            return Patch(first[0], first[0], [_indent(first[1]) + line for line in filters], allowed)
     return "`on` is written in a form Pare does not rewrite"
 
 
@@ -323,6 +328,8 @@ def fix_workflow(path: str, text: str, ctx: Context, include_review: bool = Fals
         if f.fix not in levels:
             if f.fix == "review":
                 result.skipped.append((f, "needs review; re-run with --include-review"))
+            elif f.data.get("blocked"):
+                result.skipped.append((f, f.data["blocked"]))
             continue
         builder, summary = BUILDERS[f.rule]
         built = builder(wf, f, ctx)

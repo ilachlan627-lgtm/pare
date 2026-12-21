@@ -1,6 +1,9 @@
 """The repository's own YAML must be valid: a broken action.yml only shows up on a runner."""
 
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,6 +28,23 @@ class RepoFiles(unittest.TestCase):
             self.assertIsInstance(spec["description"], str, name)
         for name, out in manifest["outputs"].items():
             self.assertIn(f"steps.pare.outputs.{name}", out["value"])
+
+    def test_action_passes_every_line_of_its_extra_arguments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pare = Path(tmp, "pare-venv", "bin", "pare")
+            pare.parent.mkdir(parents=True)
+            pare.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            pare.chmod(0o755)
+
+            def run(extra):
+                env = {**os.environ, "RUNNER_TEMP": tmp, "PARE_INPUT_ARGS": extra}
+                return subprocess.run(["bash", str(ROOT / "scripts" / "action.sh")], env=env, check=True,
+                                      capture_output=True, text=True).stdout.splitlines()
+
+            plain = run("")
+            self.assertEqual(plain[:2], ["scan", "."])
+            # A multi-line `args: |` once lost everything after its first line.
+            self.assertEqual(run("--disable rerun-tax\n--disable *\n"), plain + ["--disable", "rerun-tax", "--disable", "*"])
 
     def test_own_workflows_parse_and_are_waste_free(self):
         for path in (ROOT / ".github" / "workflows").glob("*.yml"):

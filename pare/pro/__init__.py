@@ -15,7 +15,7 @@ from pathlib import Path
 from ..github import GitHub, GitHubError, default_cache_dir, find_token
 from ..report.terminal import Style, money, use_color
 from ..rules import Context
-from ..scan import Options, load_local_workflows, local_files, repo_from_git, scan
+from ..scan import Options, load_local_workflows, local_default_branch, local_files, repo_from_git, scan
 from .license import (LicenseError, LicenseServerUnavailable, best, config_path, find_key, parse, renew,
                       require, write_private)
 
@@ -50,6 +50,7 @@ def _say(args):
 
 
 def cmd_fix(args) -> int:
+    from ..cli import _rates
     from .fix import fix_all
 
     st = Style(use_color())
@@ -57,11 +58,12 @@ def cmd_fix(args) -> int:
     remote = target.count("/") == 1 and not os.path.exists(target)
     repo = target if remote else (args.repo or os.environ.get("GITHUB_REPOSITORY") or repo_from_git(target))
     public = None
+    rates = _rates(args.rate)
     if repo and not args.no_history:
         try:
-            opts = Options(days=args.days, max_runs=args.max_runs, sample=args.sample, now=args.now)
+            opts = Options(days=args.days, max_runs=args.max_runs, sample=args.sample, rates=rates, now=args.now)
             report = scan(repo, _gh(args), opts, local_root=None if remote else target, progress=_say(args))
-            ctx, workflows, public = report.context, report.workflows, report.public
+            ctx, workflows, public, errors = report.context, report.workflows, report.public, report.errors
         except GitHubError as exc:
             if remote:
                 print(f"pare: {exc}", file=sys.stderr)
@@ -73,9 +75,10 @@ def cmd_fix(args) -> int:
             print("pare: --no-history needs a local checkout", file=sys.stderr)
             return 2
         workflows, errors = load_local_workflows(target)
-        for err in errors:
-            print(f"pare: could not parse {err}", file=sys.stderr)
-        ctx = Context(default_branch=args.default_branch, files=local_files(target))
+        ctx = Context(default_branch=args.default_branch or local_default_branch(target), files=local_files(target),
+                      rates=rates)
+    for err in errors:
+        print(f"pare: could not parse {err}", file=sys.stderr)
 
     results = fix_all(workflows, ctx, include_review=args.include_review, only=set(args.only) if args.only else None)
     changed = [r for r in results if r.changed]
@@ -116,7 +119,7 @@ def cmd_fix(args) -> int:
     except LicenseError as exc:
         print(file=sys.stderr)
         return licence_exit(exc, "fix --write")
-    root = Path(target)
+    root = Path(target).parent if os.path.isfile(target) else Path(target)   # one workflow file may be named
     for r in changed:
         (root / r.path).write_bytes(r.after.encode("utf-8"))   # bytes: line endings stay as they are
     print(f"\n  Wrote {len(changed)} file(s). Review with `git diff`, then commit.", file=sys.stderr)
@@ -141,7 +144,9 @@ def cmd_guard(args) -> int:
     except LicenseError as exc:
         return licence_exit(exc, "guard")
     try:
-        result = guard(args.target or ".", args.base, args.head, args.default_branch, set(args.disable or []))
+        root = args.target or "."
+        result = guard(root, args.base, args.head, args.default_branch or local_default_branch(root),
+                       set(args.disable or []))
     except GuardError as exc:
         print(f"pare: {exc}", file=sys.stderr)
         return 2
@@ -158,8 +163,10 @@ def cmd_guard(args) -> int:
 
 
 def cmd_org(args) -> int:
+    from ..cli import _rates
     from .org import scan_org
 
+    rates = _rates(args.rate)
     try:
         lic = require("org", org=True)
     except LicenseError as exc:
@@ -167,7 +174,7 @@ def cmd_org(args) -> int:
     if lic and lic.repos:
         args.max_repos = min(args.max_repos, lic.repos)
     opts = Options(days=args.days, max_runs=args.max_runs, sample=args.sample if args.sample is not None else 40,
-                   now=args.now)
+                   rates=rates, now=args.now)
     try:
         result = scan_org(args.org, _gh(args), opts, max_repos=args.max_repos, progress=_say(args))
     except GitHubError as exc:
@@ -227,6 +234,8 @@ def cmd_license(args) -> int:
 
 
 def register(sub, add_github, add_output) -> None:
+    from ..cli import _whole
+
     f = sub.add_parser("fix", help="patch workflow files to remove waste (preview is free; --write is Pro)")
     f.add_argument("target", nargs="?", help="local checkout (default: .), or owner/repo for a preview")
     f.add_argument("--repo", help="owner/repo to learn timeouts from, when the checkout has no GitHub remote")
@@ -234,7 +243,7 @@ def register(sub, add_github, add_output) -> None:
     f.add_argument("--include-review", action="store_true", help="also apply fixes that change behaviour you should review")
     f.add_argument("--only", action="append", metavar="RULE", help="limit to one rule (repeatable)")
     f.add_argument("--no-history", action="store_true", help="skip the run-history scan")
-    f.add_argument("--default-branch", default="main")
+    f.add_argument("--default-branch", help="default: the checkout's own, or main when it can't be told")
     add_github(f)
     f.set_defaults(func=cmd_fix)
 
@@ -242,7 +251,7 @@ def register(sub, add_github, add_output) -> None:
     g.add_argument("target", nargs="?", help="repository root (default: .)")
     g.add_argument("--base", required=True, help="git ref to compare against, e.g. origin/main")
     g.add_argument("--head", help="git ref to check (default: the working tree)")
-    g.add_argument("--default-branch", default="main")
+    g.add_argument("--default-branch", help="default: the checkout's own, or main when it can't be told")
     g.add_argument("--warn-only", action="store_true", help="report but always exit 0")
     g.add_argument("--comment-file", help="write a Markdown PR comment to this file")
     g.add_argument("-f", "--format", choices=["text", "md"], default="text")
@@ -251,7 +260,7 @@ def register(sub, add_github, add_output) -> None:
 
     o = sub.add_parser("org", help="scan every active repository in an organisation (Pro, Business plan)")
     o.add_argument("org")
-    o.add_argument("--max-repos", type=int, default=50)
+    o.add_argument("--max-repos", type=_whole(1), default=50, help="most repositories to scan (default 50)")
     o.add_argument("-f", "--format", choices=["text", "json", "md"], default="text")
     o.add_argument("-o", "--output")
     add_github(o)
