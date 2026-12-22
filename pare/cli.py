@@ -16,7 +16,7 @@ from .pricing import RATES
 from .report import render_html, render_markdown, render_terminal
 from .report.terminal import use_color
 from .rules import RULE_DOCS
-from .scan import Options, Report, lint, repo_from_git, scan
+from .scan import Options, Report, lint, local_default_branch, repo_from_git, scan
 
 
 def _looks_like_repo(arg: str) -> bool:
@@ -138,7 +138,8 @@ def cmd_lint(args) -> int:
     if not os.path.exists(target):
         print(f"pare: no such path: {target}", file=sys.stderr)
         return 2
-    report = lint(target, default_branch=args.default_branch, disabled=set(args.disable or []))
+    report = lint(target, default_branch=args.default_branch or local_default_branch(target),
+                  disabled=set(args.disable or []))
     _emit(report, args)
     if report.errors:
         return 2
@@ -190,7 +191,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     l = sub.add_parser("lint", help="check workflow files without run history (no network)")
     l.add_argument("target", nargs="?", help="repository root or workflow file (default: .)")
-    l.add_argument("--default-branch", default="main")
+    l.add_argument("--default-branch", help="default: the checkout's own, or main when it can't be told")
     l.add_argument("--strict", action="store_true", help="exit 1 when anything is found")
     _add_output(l)
     l.set_defaults(func=cmd_lint)

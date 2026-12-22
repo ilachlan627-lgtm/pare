@@ -112,6 +112,8 @@ class Parsing(unittest.TestCase):
         wf = load_workflow("m.yml", "on: push\nx-base: &base\n  runs-on: ubuntu-latest\n  timeout-minutes: 5\n"
                                     "jobs:\n  a:\n    <<: *base\n    steps: []\n")
         self.assertEqual(wf.jobs[0].timeout, 5)
+        jobs = load_workflow("m.yml", "on: push\nx-jobs: &jobs\n  a:\n    runs-on: ubuntu-latest\njobs:\n  <<: *jobs\n")
+        self.assertEqual([(j.id, j.line) for j in jobs.jobs], [("a", 3)])   # this once crashed
 
 
 class StaticRules(unittest.TestCase):
@@ -129,8 +131,59 @@ class StaticRules(unittest.TestCase):
         self.assertTrue(all(f.kind == "hygiene" and f.monthly_usd is None for f in found.values()))
 
     def test_cache_fix_needs_a_verified_lockfile(self):
-        self.assertEqual(self.rules(CI_YML, files={"README.md"})["uncached-dependencies"].fix, "review")
         self.assertEqual(self.rules(CI_YML)["uncached-dependencies"].fix, "review")
+        # setup-node fails the job when there is no lockfile at the root, so there is nothing to review.
+        found = self.rules(CI_YML, files={"README.md", "web/package-lock.json"})["uncached-dependencies"]
+        self.assertEqual(found.fix, "manual")
+        self.assertIn("cache-dependency-path", found.remedy)
+
+    def cache_fix(self, *steps, files):
+        text = "on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n" + "".join(
+            f"      - {s}\n" for s in steps)
+        return self.rules(text, files=set(files))["uncached-dependencies"]
+
+    def test_a_cache_that_would_fail_the_job_is_never_patched_in(self):
+        # Each of these once got `cache:` added automatically, and the setup action then stopped the job.
+        checkout, node, python = "uses: actions/checkout@v7", "uses: actions/setup-node@v7", "uses: actions/setup-python@v7"
+        for why, steps, files in (
+            ("before checkout", [node, checkout, "run: npm ci"], ["package-lock.json"]),
+            ("before checkout", [python, checkout, "run: pip install ."], ["pyproject.toml"]),
+            ("checked out elsewhere", [checkout + "\n        with: {path: src}", node, "run: npm ci"], ["package-lock.json"]),
+            ("no pnpm yet", [checkout, node, "run: corepack enable", "run: pnpm install"], ["pnpm-lock.yaml"]),
+            ("no pnpm yet", [checkout, node, "run: npm install -g pnpm", "run: pnpm install"], ["pnpm-lock.yaml"]),
+            ("no Poetry yet", [checkout, python, "run: pipx install poetry", "run: poetry install"], ["poetry.lock"]),
+            ("old Yarn", [checkout, node, "run: corepack enable", "run: yarn install"], ["yarn.lock"]),
+            ("nothing to key on", [checkout, python, "run: pip install ."], ["setup.py", ".github/workflows/x.yml"]),
+        ):
+            with self.subTest(why=why, steps=steps):
+                found = self.cache_fix(*steps, files=files)
+                self.assertEqual(found.fix, "manual")
+                self.assertIn("then add `cache: ", found.remedy)
+
+    def test_a_cache_the_setup_action_can_use_is_still_automatic(self):
+        checkout, node, python = "uses: actions/checkout@v7", "uses: actions/setup-node@v7", "uses: actions/setup-python@v7"
+        for steps, files, manager in (
+            ([checkout, node, "run: npm ci"], ["package-lock.json"], "npm"),
+            ([checkout, "run: corepack enable", node, "run: pnpm install"], ["pnpm-lock.yaml"], "pnpm"),
+            ([checkout, node, "run: yarn install"], ["yarn.lock"], "yarn"),
+            ([checkout, "run: pipx install poetry", python, "run: poetry install"], ["poetry.lock"], "poetry"),
+            ([checkout, python, "run: pip install ."], ["pyproject.toml"], "pip"),
+            ([checkout, "uses: actions/setup-java@v5", "run: ./gradlew build"], ["build.gradle.kts"], "gradle"),
+        ):
+            with self.subTest(manager=manager):
+                found = self.cache_fix(*steps, files=files)
+                self.assertEqual((found.fix, found.data["manager"]), ("auto", manager))
+        # A remote scan lists only the root, so a file it can't see leaves the fix for review.
+        self.assertEqual(self.cache_fix(checkout, python, "run: pip install .", files=["setup.py"]).fix, "review")
+
+    def test_cancelling_is_left_for_review_when_a_label_starts_the_workflow(self):
+        # The labelled run cancels the build of the same commit, and often skips the tests itself.
+        text = ("on:\n  pull_request:\n    types: {types}\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+                "    timeout-minutes: 5\n")
+        found = self.rules(text.format(types="[opened, synchronize, labeled]"))["superseded-runs"]
+        self.assertEqual(found.fix, "review")
+        self.assertIn("`labeled`", found.remedy)
+        self.assertEqual(self.rules(text.format(types="[opened, synchronize, reopened]"))["superseded-runs"].fix, "auto")
 
     def test_clean_workflow_is_clean(self):
         self.assertEqual(self.rules(CLEAN_YML), {})

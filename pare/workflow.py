@@ -113,31 +113,36 @@ _EXPR = re.compile(r"\$\{\{.*?\}\}", re.S)
 
 PR_EVENTS = ("pull_request", "pull_request_target")
 
-# setup-* actions that can cache dependencies with a single input.
+# setup-* actions that can cache dependencies with a single input. Next to each manager's install
+# commands are the file names the action keys its cache on: with none of them, it fails the job.
+# `root_only`: the action looks for them at the top of the workspace, not in every folder.
 SETUP_CACHE = {
     "actions/setup-node": {
         "input": "cache",
+        "root_only": True,
         "managers": {
             "pnpm": (r"\bpnpm\s+(i|install|ci)\b|\bpnpm\s+-r\b", ["pnpm-lock.yaml"]),
             "yarn": (r"\byarn(\s+install|\s+--frozen-lockfile|\s+--immutable|\s*$)", ["yarn.lock"]),
-            "npm": (r"\bnpm\s+(ci|i|install)\b", ["package-lock.json", "npm-shrinkwrap.json"]),
+            "npm": (r"\bnpm\s+(ci|i|install)\b(?!.*\s(-g|--global)\b)", ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock"]),
         },
     },
     "actions/setup-python": {
         "input": "cache",
+        "root_only": False,
         "managers": {
             "poetry": (r"\bpoetry\s+install\b", ["poetry.lock"]),
             "pipenv": (r"\bpipenv\s+(install|sync)\b", ["Pipfile.lock"]),
             "pip": (r"\bpip3?\s+install\b|\bpython3?\s+-m\s+pip\s+install\b",
-                    ["requirements.txt", "requirements-dev.txt", "pyproject.toml", "setup.py"]),
+                    ["requirements.txt", "pyproject.toml"]),
         },
     },
     "actions/setup-java": {
         "input": "cache",
+        "root_only": False,
         "managers": {
-            "gradle": (r"\bgradlew?\b", ["build.gradle", "build.gradle.kts"]),
+            "gradle": (r"\bgradlew?\b", ["*.gradle", "*.gradle.kts", "gradle-wrapper.properties"]),
             "maven": (r"\bmvnw?\b", ["pom.xml"]),
-            "sbt": (r"\bsbt\b", ["build.sbt"]),
+            "sbt": (r"\bsbt\b", ["*.sbt"]),
         },
     },
 }
@@ -342,7 +347,7 @@ def load_workflow(path: str, text: str) -> Workflow:
                     name = str(s["name"]) if s.get("name") is not None else None
                     steps.append(Step(i, s, uses, run, name, steps_raw.item_pos[i][0]))
             jobs.append(Job(
-                id=str(job_id), raw=body, line=jobs_raw.key_pos[job_id][0],
+                id=str(job_id), raw=body, line=jobs_raw.key_pos.get(job_id, (body.line,))[0],   # merged in: no key
                 name=str(body["name"]) if body.get("name") is not None else None,
                 runs_on=body.get("runs-on"), steps=steps,
             ))

@@ -12,15 +12,17 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass, field
+from fnmatch import fnmatchcase
 from typing import Any
 
 from .history import History, percentile, suggest_timeout
 from .pricing import RATES, STORAGE_PER_GB_MONTH, billed_minutes, classify, rate_for
-from .workflow import CACHING_ACTIONS, PR_EVENTS, SETUP_CACHE, Job, Workflow
+from .workflow import CACHING_ACTIONS, PR_EVENTS, SETUP_CACHE, Job, Step, Workflow
 
 DEFAULT_TIMEOUT = 60          # used only when there is no history to learn from
 CACHE_SAVING_SHARE = 0.5      # assumed share of install time a warm cache removes
 RETENTION_DAYS = 7
+COMMIT_TYPES = {"opened", "synchronize", "reopened", "ready_for_review"}   # PR activity that asks for a fresh build
 
 _INSTALL_NAME = re.compile(r"\binstall\b.*\b(dep|dependenc|package|requirement|module)", re.I)
 
@@ -74,6 +76,16 @@ def _line(n: int | None) -> int | None:
 
 
 # ---------------------------------------------------------------------------
+def _other_pr_types(wf: Workflow) -> list[str]:
+    """PR activity types the workflow runs on that are not about a new commit, such as `labeled`."""
+    out: list[str] = []
+    for ev in PR_EVENTS:
+        cfg = wf.triggers.get(ev)
+        types = cfg.get("types") if isinstance(cfg, dict) else None
+        out += [str(t) for t in (types if isinstance(types, list) else [types]) if t and t not in COMMIT_TYPES]
+    return list(dict.fromkeys(out))
+
+
 def rule_superseded(wf: Workflow, ctx: Context) -> list[Finding]:
     if wf.cancels_in_progress():
         return []
@@ -86,7 +98,8 @@ def rule_superseded(wf: Workflow, ctx: Context) -> list[Finding]:
         return []
     deploys = any(j.raw.get("environment") for j in wf.jobs)
     has_block = wf.concurrency is not None
-    fix = "auto" if pr and not deploys and not has_block else ("review" if not has_block else "manual")
+    other = _other_pr_types(wf)
+    fix = "auto" if pr and not deploys and not other and not has_block else ("review" if not has_block else "manual")
     line = wf.raw.key_line("concurrency") if has_block else wf.raw.key_line("on")
     f = Finding(
         rule="superseded-runs",
@@ -96,6 +109,10 @@ def rule_superseded(wf: Workflow, ctx: Context) -> list[Finding]:
                "pull request leaves the previous run burning minutes to produce a result nobody will read.",
         remedy="Add a `concurrency` group keyed on the pull request and cancel in-progress runs for PR events.",
     )
+    if other:
+        names = ", ".join(f"`{t}`" for t in other)
+        f.remedy += (f" This workflow also runs on {names}, which can cancel the build of a commit that is still "
+                     f"current: check that the run replacing it does the same work.")
     if waste and waste["usd"] + waste["minutes"] > 0 and hist:
         f.kind = "measured"
         f.monthly_usd = hist.monthly(waste["usd"])
@@ -127,6 +144,9 @@ def _push_limited_to(cfg: Any, default_branch: str) -> bool:
     return False
 
 
+_TAG_REF = re.compile(r"refs/tags|\bref_type\b|\bref_name\b")
+
+
 def rule_duplicates(wf: Workflow, ctx: Context) -> list[Finding]:
     if "push" not in wf.triggers or "pull_request" not in wf.triggers:
         return []
@@ -147,6 +167,11 @@ def rule_duplicates(wf: Workflow, ctx: Context) -> list[Finding]:
         remedy=f"Limit `push` to `{ctx.default_branch}` (and release branches); pull requests still run on every commit.",
         data={"branch": ctx.default_branch},
     )
+    push = wf.triggers.get("push")
+    if _TAG_REF.search(wf.text) and not (isinstance(push, dict) and ("tags" in push or "tags-ignore" in push)):
+        # A `branches` filter on its own also stops tag pushes, and with them any release job.
+        f.data["tags"] = True
+        f.remedy += " This workflow looks at the ref it runs on, so keep tag pushes with `tags: ['**']`."
     if waste and hist:
         f.kind = "measured"
         f.monthly_usd = hist.monthly(waste["usd"])
@@ -242,6 +267,43 @@ def _is_release_job(wf: Workflow, job: Job) -> bool:
     return False
 
 
+def _cache_blocker(job: Job, step: Step, manager: str, files: set[str] | None) -> tuple[str, str] | None:
+    """Why adding the cache input alone would fail the job, and what to do instead. None when it would not.
+
+    The setup actions treat a cache they can't key as an error, not a warning: the lockfile has to be on
+    disk, and pnpm and Poetry are run to ask where their cache is, before the step that adds the input.
+    """
+    spec = SETUP_CACHE[step.action or ""]
+    add = f"add `{spec['input']}: {manager}` to the `{step.action}` step"
+    before = [s for s in job.steps if s.index < step.index]
+    checkouts = [s for s in before if s.action and "checkout" in s.action]
+    if spec["root_only"]:
+        checkouts = [s for s in checkouts if str(s.inputs.get("path") or ".").strip("/") in (".", "")]
+    if not checkouts:
+        return (f"`{step.action}` runs before the repository is checked out, so its cache would find no lockfile",
+                f"Move `actions/checkout` above the `{step.action}` step (its cache reads the lockfile), then {add}.")
+    said = " ".join(f"{s.uses or ''} {s.run or ''}" for s in before).lower()
+    everything = " ".join(s.run or "" for s in job.steps).lower()
+    if manager in ("pnpm", "poetry") and manager not in said and "corepack" not in said:
+        return (f"{manager} is not installed yet when `{step.action}` runs, and its cache needs it",
+                f"Install {manager} before the `{step.action}` step (its cache runs {manager}), then {add}.")
+    if manager == "yarn" and "corepack" in everything and "corepack" not in said:
+        return (f"Corepack is not enabled yet when `{step.action}` runs, and its cache asks for the project's Yarn",
+                f"Run `corepack enable` before the `{step.action}` step (its cache runs Yarn), then {add}.")
+    if files is not None:
+        locks = spec["managers"][manager][1]
+        # A local checkout lists every folder; a remote scan knows only the files at the root.
+        known = spec["root_only"] or any("/" in f for f in files)
+        there = files if spec["root_only"] else {f.rsplit("/", 1)[-1] for f in files}
+        if known and not any(fnmatchcase(f, lock) for f in there for lock in locks):
+            where = "at the repository root" if spec["root_only"] else "in the repository"
+            wanted = " or ".join(f"`{l}`" for l in locks)
+            return (f"there is no {wanted} {where} for the cache to be keyed on",
+                    f"In the `{step.action}` step, set `cache-dependency-path` to the file that pins your dependencies "
+                    f"(there is no {wanted} {where}, and the job fails without one), then {add}.")
+    return None
+
+
 def rule_cache(wf: Workflow, ctx: Context) -> list[Finding]:
     out: list[Finding] = []
     hist = ctx.history
@@ -261,8 +323,10 @@ def rule_cache(wf: Workflow, ctx: Context) -> list[Finding]:
             if not manager:
                 continue
             locks = spec["managers"][manager][1]
-            verified = ctx.files is not None and any(l in ctx.files for l in locks)
-            fix = "auto" if verified and confidence == "command" else "review"
+            verified = ctx.files is not None and any(
+                fnmatchcase(f, lock) for f in ctx.files if "/" not in f for lock in locks)
+            blocked = _cache_blocker(job, step, manager, ctx.files)
+            fix = "manual" if blocked else "auto" if verified and confidence == "command" else "review"
             install_step = next((s for s in job.steps if s.index == install_idx), None)
             f = Finding(
                 rule="uncached-dependencies",
@@ -270,9 +334,11 @@ def rule_cache(wf: Workflow, ctx: Context) -> list[Finding]:
                 kind="hygiene", workflow=wf.path, job=job.id, line=_line(step.line), fix=fix,
                 detail=f"`{job.id}` uses `{step.uses}` without its built-in cache, then installs dependencies "
                        f"with {manager}. Every run re-downloads and rebuilds them.",
-                remedy=f"Add `cache: {manager}` to the `{step.action}` step.",
+                remedy=blocked[1] if blocked else f"Add `cache: {manager}` to the `{step.action}` step.",
                 data={"step": step.index, "manager": manager, "input": spec["input"], "lockfile_verified": verified},
             )
+            if blocked:
+                f.data["blocked"] = blocked[0]
             if hist and install_step:
                 names = set(install_step.display_names())
                 pat = job.name_pattern()

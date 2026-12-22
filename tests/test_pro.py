@@ -534,12 +534,32 @@ class Fixing(unittest.TestCase):
     def test_branch_pushes_get_a_ref_based_condition(self):
         res = fix_workflow(P, "on:\n  push:\n  pull_request_target:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n",
                            self.ctx(), include_review=True, only={"superseded-runs"})
-        cond = "github.ref != 'refs/heads/main' || github.event_name == 'pull_request_target'"
+        cond = ("(github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')) || "
+                "github.event_name == 'pull_request_target'")
         conc = parse_yaml(res.after)["concurrency"]
         self.assertEqual(conc["cancel-in-progress"], "${{ " + cond + " }}")
         # Pushes to main fall through to github.run_id: a group of their own, never queued or dropped.
         self.assertEqual(conc["group"], "${{ github.workflow }}-${{ (" + cond + ") && "
                                         "(github.event.pull_request.number || github.ref) || github.run_id }}")
+
+    def test_a_release_and_its_tag_push_never_cancel_each_other(self):
+        # Publishing a release starts a `push` run and a `release` run on the same refs/tags/... ref.
+        res = fix_workflow(P, "on: [push, pull_request, release]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n",
+                           self.ctx(), only={"superseded-runs"})
+        cond = "github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')"
+        conc = parse_yaml(res.after)["concurrency"]
+        self.assertEqual(conc["cancel-in-progress"], "${{ " + cond + " }}")
+        self.assertIn("(" + cond + ") && ", conc["group"])
+
+    def test_limiting_push_keeps_tag_builds_the_workflow_relies_on(self):
+        jobs = "jobs:\n  a:\n    if: startsWith(github.ref, 'refs/tags/')\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n"
+        want = {"branches": ["main"], "tags": ["**"]}
+        for on in ("on: [push, pull_request]\n", "on:\n  - push\n  - pull_request\n", "on:\n  push:\n  pull_request:\n",
+                   "on:\n  push:\n    paths: ['src/**']\n  pull_request:\n"):
+            with self.subTest(on=on):
+                res = fix_workflow(P, on + jobs, self.ctx(), True, {"duplicate-runs"})
+                push = parse_yaml(res.after)["on"]["push"]
+                self.assertEqual({k: push[k] for k in want}, want)
 
     def test_runs_that_are_never_cancelled_get_a_group_of_their_own(self):
         # Sharing one group per branch would hold each push to main pending behind the last, and GitHub drops a

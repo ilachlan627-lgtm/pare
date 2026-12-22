@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import time
@@ -206,6 +207,8 @@ class Report:
 def load_local_workflows(root: str | os.PathLike) -> tuple[list[Workflow], list[str]]:
     root = Path(root)
     wf_dir = root / WORKFLOW_DIR if (root / WORKFLOW_DIR).is_dir() else root
+    # Any other folder is searched too, but its YAML need not be workflows (docker-compose.yml, a playbook).
+    mixed = wf_dir.is_dir() and wf_dir.resolve().parts[-2:] != (".github", "workflows")
     workflows, errors = [], []
     if wf_dir.is_file():
         files = [wf_dir]
@@ -219,9 +222,13 @@ def load_local_workflows(root: str | os.PathLike) -> tuple[list[Workflow], list[
         except ValueError:
             rel = f.name
         try:
-            workflows.append(load_workflow(rel.replace(os.sep, "/"), f.read_bytes().decode("utf-8")))   # bytes: keeps CRLF
+            wf = load_workflow(rel.replace(os.sep, "/"), f.read_bytes().decode("utf-8"))   # bytes: keeps CRLF
         except (WorkflowError, OSError, UnicodeDecodeError) as exc:
-            errors.append(f"{rel}: {exc}")
+            if not mixed:
+                errors.append(f"{rel}: {exc}")
+            continue
+        if not mixed or ("on" in wf.raw and "jobs" in wf.raw):
+            workflows.append(wf)
     return workflows, errors
 
 
@@ -250,6 +257,26 @@ def repo_from_git(root: str | os.PathLike) -> str | None:
     tail = tail[:-4] if tail.endswith(".git") else tail
     parts = tail.split("/")
     return "/".join(parts[:2]) if len(parts) >= 2 else None
+
+
+def local_default_branch(root: str | os.PathLike) -> str:
+    """A checkout's default branch: from the CI event, else from what `git clone` recorded, else `main`."""
+    event = os.environ.get("GITHUB_EVENT_PATH")
+    if event:
+        try:
+            name = json.loads(Path(event).read_text(encoding="utf-8"))["repository"]["default_branch"]
+            if isinstance(name, str) and name:
+                return name
+        except (OSError, ValueError, KeyError, TypeError):
+            pass   # a schedule's payload, for one, may not carry the repository
+    path = Path(root)
+    try:
+        out = subprocess.run(["git", "-C", str(path.parent if path.is_file() else path), "symbolic-ref", "--quiet",
+                              "--short", "refs/remotes/origin/HEAD"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return "main"
+    name = out.stdout.strip()
+    return name[len("origin/"):] if out.returncode == 0 and name.startswith("origin/") else "main"
 
 
 def lint(root: str | os.PathLike, default_branch: str = "main", disabled: set[str] | None = None) -> Report:

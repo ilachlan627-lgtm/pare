@@ -15,9 +15,10 @@ fi
 export GITHUB_TOKEN="${PARE_INPUT_TOKEN:-${GITHUB_TOKEN:-}}"
 if [ -n "${PARE_INPUT_LICENSE:-}" ]; then export PARE_LICENSE="$PARE_INPUT_LICENSE"; fi
 
-# Extra arguments: split on whitespace only, no globbing, no evaluation.
+# Extra arguments: split on whitespace (newlines too, for a multi-line `args: |`), no globbing, no
+# evaluation. `read` returns 1 because it stops at the end of the input, not at the NUL it looks for.
 set -f
-read -r -a EXTRA <<< "${PARE_INPUT_ARGS:-}"
+read -r -d '' -a EXTRA <<< "${PARE_INPUT_ARGS:-}" || true
 set +f
 
 case "${PARE_INPUT_COMMAND:-scan}" in
