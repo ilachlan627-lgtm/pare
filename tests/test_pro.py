@@ -672,6 +672,56 @@ class Guarding(unittest.TestCase):
         self.git("commit", "-q", "-m", "rename")
         self.assertEqual(guard(self.root, "main~1", "main").new, [])      # between two commits too
 
+    def test_a_new_job_is_reported_when_the_workflow_already_had_the_finding(self):
+        head = "on:\n  pull_request:\nconcurrency: {group: x, cancel-in-progress: true}\njobs:\n"
+        upload = "      - uses: actions/upload-artifact@v7\n"
+
+        def job(name, os="ubuntu-latest", timeout="", steps="      - run: make\n"):
+            return f"  {name}:\n    runs-on: {os}\n{timeout}    steps:\n{steps}"
+
+        limit = "    timeout-minutes: 5\n"
+        for rule, old, new in (
+            ("missing-timeout", job("a"), job("b")),
+            ("expensive-os-on-prs", job("a", "windows-latest", limit), job("b", "macos-latest", limit)),
+            ("artifact-retention", job("a", timeout=limit, steps=upload), job("b", timeout=limit, steps=upload)),
+        ):
+            with self.subTest(rule=rule):
+                self.write("ci.yml", head + old)
+                self.git("add", "-A")
+                self.git("commit", "-q", "-m", rule)
+                self.assertEqual(guard(self.root, "main").new, [])
+                for text in (head + old + new, head + new + old):       # wherever in the file it goes
+                    self.write("ci.yml", text)
+                    found = guard(self.root, "main").new
+                    self.assertEqual([f.rule for f in found], [rule])
+                    self.assertIn("This change adds it to `b`.", found[0].detail)
+                    if rule != "artifact-retention":
+                        self.assertEqual(text.splitlines()[found[0].line - 1], "  b:")
+                self.write("ci.yml", head + old.replace("  a:", "  renamed:"))
+                self.assertEqual(guard(self.root, "main").new, [])       # the same job under another name
+
+    def test_taking_a_timeout_away_is_reported(self):
+        text = ("on:\n  push: {branches: [main]}\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+                "  b:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n")
+        self.write("ci.yml", text)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.write("ci.yml", text.replace("    timeout-minutes: 5\n", ""))
+        self.assertEqual([(f.rule, f.line) for f in guard(self.root, "main").new], [("missing-timeout", 6)])
+
+    def test_a_workflow_that_cannot_be_read_is_mentioned(self):
+        self.write("ci.yml", CI_YML)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.write("ci.yml", "on: [")
+        self.git("commit", "-qam", "break it")
+        for result in (guard(self.root, "main~1"), guard(self.root, "main~1", "main")):
+            self.assertEqual((result.new, result.fixed), ([], []))       # and its waste does not count as fixed
+            self.assertEqual(len(result.unread), 1)
+            for out in (result.text(), result.markdown(), result.annotations()):
+                self.assertIn(".github/workflows/ci.yml: ", out)
+        self.assertEqual(guard(self.root, "main~1", "main~1").unread, [])
+
     def test_unusual_file_names_are_compared(self):
         # git quotes paths with non-ASCII characters unless asked not to.
         self.write("tést.yml", CI_YML)

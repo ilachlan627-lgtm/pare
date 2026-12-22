@@ -123,7 +123,7 @@ SETUP_CACHE = {
         "managers": {
             "pnpm": (r"\bpnpm\s+(i|install|ci)\b|\bpnpm\s+-r\b", ["pnpm-lock.yaml"]),
             "yarn": (r"\byarn(\s+install|\s+--frozen-lockfile|\s+--immutable|\s*$)", ["yarn.lock"]),
-            "npm": (r"\bnpm\s+(ci|i|install)\b(?!.*\s(-g|--global)\b)", ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock"]),
+            "npm": (r"\bnpm\s+(ci|i|install)\b(?![^&|;\n]*\s(-g|--global)\b)", ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock"]),
         },
     },
     "actions/setup-python": {

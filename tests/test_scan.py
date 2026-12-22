@@ -12,7 +12,7 @@ from unittest import mock
 from pare import cli
 from pare.github import GitHubError
 from pare.report import render_html, render_markdown, render_terminal
-from pare.scan import Options, lint, scan
+from pare.scan import Options, lint, repo_from_git, scan
 
 from .helpers import CI_YML, CLEAN_YML, NOW, FakeGitHub, make_run, scenario
 
@@ -434,6 +434,25 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("concurrency:", target.read_text())
         self.assertEqual(target.with_name("other.yml").read_text(), CI_YML)
+
+    def test_naming_one_workflow_or_their_folder_still_uses_the_history(self):
+        self.write("ci.yml", CI_YML)
+        (self.root / "package-lock.json").write_text("{}")
+        folder = self.root / ".github" / "workflows"
+
+        def preview(target):
+            with mock.patch("pare.pro._gh", return_value=scenario()):
+                return run_cli("fix", str(target), "--repo", "acme/shop", "--now", str(NOW), "-q")
+
+        whole = preview(self.root)
+        self.assertIn("+    timeout-minutes: 30", whole[1])              # learned, not the default of 60
+        self.assertEqual(preview(folder / "ci.yml"), whole)
+        self.assertEqual(preview(folder), whole)
+        # Without --repo, the repository is the one the file is in.
+        subprocess.run(["git", "-C", str(self.root), "init", "-q"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin", "https://github.com/acme/shop.git"], check=True)
+        self.assertEqual(repo_from_git(folder / "ci.yml"), "acme/shop")
+        self.assertIn(".github/workflows/ci.yml", run_cli("lint", str(folder / "ci.yml"))[1])
 
     def test_fix_and_org_use_the_given_rates(self):
         from pare import pro

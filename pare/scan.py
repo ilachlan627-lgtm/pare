@@ -204,6 +204,16 @@ class Report:
 # ---------------------------------------------------------------------------
 # local workflows
 # ---------------------------------------------------------------------------
+def checkout_root(target: str | os.PathLike) -> Path:
+    """The checkout that a `.github/workflows` folder, or a file in it, belongs to. Any other path comes back as it is.
+
+    Run history and lockfiles are known by their path from the top of the repository.
+    """
+    path = Path(target)
+    folder = (path.parent if path.is_file() else path).resolve()
+    return folder.parent.parent if folder.parts[-2:] == (".github", "workflows") else path
+
+
 def load_local_workflows(root: str | os.PathLike) -> tuple[list[Workflow], list[str]]:
     root = Path(root)
     wf_dir = root / WORKFLOW_DIR if (root / WORKFLOW_DIR).is_dir() else root
@@ -216,6 +226,9 @@ def load_local_workflows(root: str | os.PathLike) -> tuple[list[Workflow], list[
     else:
         files = sorted(p for p in wf_dir.glob("*") if p.suffix in (".yml", ".yaml"))
         base = root
+    top = checkout_root(root)
+    if top != root:   # the workflows folder, or one file in it, was named
+        base, files = top, [top / WORKFLOW_DIR / f.name for f in files]
     for f in files:
         try:
             rel = str(f.relative_to(base)) if f.is_relative_to(base) else f.name
@@ -234,19 +247,19 @@ def load_local_workflows(root: str | os.PathLike) -> tuple[list[Workflow], list[
 
 def local_files(root: str | os.PathLike) -> set[str] | None:
     """Tracked file paths in a local checkout, for lockfile checks."""
+    root = checkout_root(root)
     try:
         out = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True, timeout=20)
         if out.returncode == 0:
             return set(out.stdout.splitlines())
     except (OSError, subprocess.SubprocessError):
         pass
-    root = Path(root)
     return {p.name for p in root.iterdir() if p.is_file()} if root.is_dir() else None
 
 
 def repo_from_git(root: str | os.PathLike) -> str | None:
     try:
-        out = subprocess.run(["git", "-C", str(root), "remote", "get-url", "origin"],
+        out = subprocess.run(["git", "-C", str(checkout_root(root)), "remote", "get-url", "origin"],
                              capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
@@ -281,7 +294,7 @@ def local_default_branch(root: str | os.PathLike) -> str:
 
 def lint(root: str | os.PathLike, default_branch: str = "main", disabled: set[str] | None = None) -> Report:
     workflows, errors = load_local_workflows(root)
-    ctx = Context(default_branch=default_branch, files=local_files(root) if Path(root).is_dir() else None)
+    ctx = Context(default_branch=default_branch, files=local_files(root))
     findings = run_rules(workflows, ctx, disabled)
     return Report(repo=str(root), generated_at=time.time(), public=None, default_branch=default_branch,
                   window_days=0, workflows=workflows, findings=findings, history=None,

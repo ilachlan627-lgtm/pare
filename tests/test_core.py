@@ -164,6 +164,7 @@ class StaticRules(unittest.TestCase):
         checkout, node, python = "uses: actions/checkout@v7", "uses: actions/setup-node@v7", "uses: actions/setup-python@v7"
         for steps, files, manager in (
             ([checkout, node, "run: npm ci"], ["package-lock.json"], "npm"),
+            ([checkout, node, "run: npm ci && npm i -g turbo"], ["package-lock.json"], "npm"),
             ([checkout, "run: corepack enable", node, "run: pnpm install"], ["pnpm-lock.yaml"], "pnpm"),
             ([checkout, node, "run: yarn install"], ["yarn.lock"], "yarn"),
             ([checkout, "run: pipx install poetry", python, "run: poetry install"], ["poetry.lock"], "poetry"),
