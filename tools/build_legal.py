@@ -150,6 +150,9 @@ def refunds(v: dict) -> str:
 <p>You can ask for a full refund within {v['days']} days of any payment for a Pare plan, whether it is your first payment or a renewal. You do not need to give a reason.</p>
 <p>This includes yearly payments and yearly renewals. After {v['days']} days, a yearly plan is not refunded in part: it stays active until the end of the year you paid for and does not renew.</p>
 
+<h2>Pare audit</h2>
+<p>If the yearly waste a Pare audit finds is less than the audit's price, we refund the difference. Ask within {v['days']} days of getting your report, in the way described below. For the audit this guarantee takes the place of the {v['days']}-day full refund, because the work is done by the time you have the report.</p>
+
 <h2>How to ask</h2>
 <p>Email {v['contact_link']} from the address you used at checkout, or reply to your Paddle receipt. Include your order number if you have it.</p>
 
