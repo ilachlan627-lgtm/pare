@@ -15,7 +15,7 @@ from pathlib import Path
 from ..github import GitHub, GitHubError, default_cache_dir, find_token
 from ..report.terminal import Style, money, use_color
 from ..rules import Context
-from ..scan import Options, load_local_workflows, local_default_branch, local_files, repo_from_git, scan
+from ..scan import Options, checkout_root, load_local_workflows, local_default_branch, local_files, repo_from_git, scan
 from .license import (LicenseError, LicenseServerUnavailable, best, config_path, find_key, parse, renew,
                       require, write_private)
 
@@ -119,7 +119,8 @@ def cmd_fix(args) -> int:
     except LicenseError as exc:
         print(file=sys.stderr)
         return licence_exit(exc, "fix --write")
-    root = Path(target).parent if os.path.isfile(target) else Path(target)   # one workflow file may be named
+    root = checkout_root(target)
+    root = root.parent if root.is_file() else root   # one workflow file, kept somewhere else, may be named
     for r in changed:
         (root / r.path).write_bytes(r.after.encode("utf-8"))   # bytes: line endings stay as they are
     print(f"\n  Wrote {len(changed)} file(s). Review with `git diff`, then commit.", file=sys.stderr)

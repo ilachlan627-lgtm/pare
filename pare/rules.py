@@ -413,6 +413,7 @@ def rule_expensive_os(wf: Workflow, ctx: Context) -> list[Finding]:
         kind="hygiene", workflow=wf.path, job=job.id, line=_line(job.line), fix="manual",
         detail=f"{premium}. Running the full OS matrix on every PR push pays that premium for commits that "
                f"usually pass or fail on Linux first.",
+        data={"jobs": {j.id: sorted({r.os for k, r in costly if k is j}) for j, _ in costly}},
         remedy="Run Linux on pull requests and the full OS matrix on the default branch, on a schedule, or behind a "
                "PR label (`if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')`).",
     )
