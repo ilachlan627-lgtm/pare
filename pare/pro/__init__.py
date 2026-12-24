@@ -202,9 +202,14 @@ def cmd_license(args) -> int:
             print(f"pare: {exc}", file=sys.stderr)
             return 3
         path = config_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        write_private(path, args.key.strip() + "\n")
-        print(f"Licence saved to {path}\n{lic.describe()}")
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_private(path, args.key.strip() + "\n")
+        except OSError as exc:
+            print(f"pare: can't save the licence to {path} ({exc.strerror or exc}). "
+                  "Set PARE_LICENSE to the key instead.", file=sys.stderr)
+            return 3
+        print(f"Licence saved to {path}\n{lic.describe()}" + (" (EXPIRED)" if lic.expired else ""))
         return 0
     try:
         key = find_key()

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import contextlib
 import difflib
 import io
@@ -351,6 +352,26 @@ class Renewal(unittest.TestCase):
         path.write_bytes(self.key(30).encode("utf-16"))   # `echo KEY > file` in Windows PowerShell
         with self.assertRaisesRegex(LicenseError, "not plain text"):
             require("guard", public=False)
+
+    def test_a_key_file_that_cannot_be_opened_is_reported_not_a_crash(self):
+        from pare.pro import cmd_license
+        path = self.mod.config_path()
+        path.mkdir(parents=True)                          # a folder: can't be read or written, even by root
+        with self.assertRaisesRegex(LicenseError, "can't read"):
+            require("guard", public=False)
+        for key in (None, self.key(30)):                  # `pare license`, then `pare license <KEY>`
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cmd_license(argparse.Namespace(key=key, renew=False)), 3)
+            self.assertIn(str(path), err.getvalue())
+
+    def test_installing_an_expired_key_says_so(self):
+        from pare.pro import cmd_license
+        for offset, expired in ((-2, True), (30, False)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cmd_license(argparse.Namespace(key=self.key(offset), renew=False)), 0)
+            self.assertEqual("(EXPIRED)" in out.getvalue(), expired)
 
     def test_ci_steps_aside_only_when_the_server_is_unreachable(self):
         import contextlib

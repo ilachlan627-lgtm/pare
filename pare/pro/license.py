@@ -157,12 +157,14 @@ def find_key() -> str | None:
     if os.environ.get("PARE_LICENSE"):
         return os.environ["PARE_LICENSE"].strip()
     path = config_path()
-    if path.exists():
-        try:
-            return path.read_text().strip() or None
-        except UnicodeDecodeError:
-            raise LicenseError(f"{path} is not plain text. Install the key with `pare license <KEY>`.") from None
-    return None
+    try:
+        return path.read_text().strip() or None
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except UnicodeDecodeError:
+        raise LicenseError(f"{path} is not plain text. Install the key with `pare license <KEY>`.") from None
+    except OSError as exc:   # left behind by `sudo pare license`, say
+        raise LicenseError(f"can't read {path} ({exc.strerror or exc})") from None
 
 
 def _cached(for_sub: str) -> tuple[str, License] | None:
