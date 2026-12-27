@@ -1,0 +1,15 @@
+// Pare's website: the static files in docs/, with no server code. Deployed by Cloudflare Workers Builds
+// from this folder. The name is the first part of its address, https://<name>.ilachlan627.workers.dev,
+// which worker/wrangler.jsonc has to list in ALLOWED_ORIGINS.
+{
+  "name": "pare",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../docs",
+    // Serve pages at their .html addresses, as GitHub Pages does, instead of redirecting them away.
+    // docs/_redirects then has to say what "/" is.
+    "html_handling": "none"
+  }
+}

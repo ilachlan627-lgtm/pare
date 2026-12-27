@@ -15,7 +15,7 @@
     "PRICE_STARTER_YEARLY": "pri_01m9wdtrr13tn8nkz8j8mkm00j",
     "PRICE_TEAM_YEARLY": "pri_01m9wdvvhs6f1ra4n3schwfhhy",
     "PRICE_BUSINESS_YEARLY": "pri_01m9wdwwjb1fqmfg0jr2dsrj5z",
-    "ALLOWED_ORIGINS": "https://ilachlan627-lgtm.github.io",
+    "ALLOWED_ORIGINS": "https://pare.ilachlan627.workers.dev,https://ilachlan627-lgtm.github.io",
     "PADDLE_API_BASE": "https://api.paddle.com"
   }
 }

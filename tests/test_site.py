@@ -4,7 +4,9 @@ import sys
 import unittest
 from pathlib import Path
 
+from pare.plans import SITE
 from pare.pricing import RATES
+from pare.pro.license import LICENSE_SERVER
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,6 +40,22 @@ class Checkout(unittest.TestCase):
         self.assertEqual(len(set(site.values())), len(site), "each plan and billing period needs its own price")
         for plan in plans:
             self.assertIn(f'data-plan="{plan}"', html)
+
+    def test_payment_link_page_matches_the_checkout(self):
+        # pay.html is where Paddle's emails lead: it needs the same Paddle account and licence server as index.html.
+        index, pay = ((ROOT / "docs" / name).read_text(encoding="utf-8") for name in ("index.html", "pay.html"))
+        for name in ("TOKEN", "CLAIM_URL", "CONTACT"):
+            pattern = rf'var {name} = "([^"]+)"'
+            self.assertEqual(re.search(pattern, pay).group(1), re.search(pattern, index).group(1), name)
+
+    def test_licence_server_accepts_both_websites(self):
+        # A website it doesn't accept can take a payment and then never show the key.
+        site, server = ((ROOT / name / "wrangler.jsonc").read_text(encoding="utf-8") for name in ("site", "worker"))
+        origins = re.search(r'"ALLOWED_ORIGINS": "([^"]*)"', server).group(1).split(",")
+        name = re.search(r'"name": "([^"]*)"', site).group(1)
+        account = re.fullmatch(r"https://[^.]+(\..+)", LICENSE_SERVER).group(1)   # the same Cloudflare account
+        self.assertIn(f"https://{name}{account}", origins)
+        self.assertIn("/".join(SITE.split("/")[:3]), origins)
 
     def test_plan_limits_agree_everywhere(self):
         # The terms once limited plans to one organisation while the pricing tables said nothing about it.
