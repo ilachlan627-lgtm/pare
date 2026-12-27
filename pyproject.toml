@@ -31,10 +31,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://ilachlan627-lgtm.github.io/pare/"
+Homepage = "https://pare.ilachlan627.workers.dev/"
 Source = "https://github.com/ilachlan627-lgtm/pare"
 Issues = "https://github.com/ilachlan627-lgtm/pare/issues"
-"Sample report" = "https://ilachlan627-lgtm.github.io/pare/sample-report.html"
+"Sample report" = "https://pare.ilachlan627.workers.dev/sample-report.html"
 
 [project.scripts]
 pare = "pare.cli:main"

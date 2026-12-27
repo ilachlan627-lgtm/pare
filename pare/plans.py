@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-SITE = "https://ilachlan627-lgtm.github.io/pare/"
+SITE = "https://pare.ilachlan627.workers.dev/"  # the website's one address: tests/test_site.py checks every copy
 REPO = "https://github.com/ilachlan627-lgtm/pare"
 CREDIT = "an open-source GitHub Actions cost scanner"  # reports end "Priced by Pare, <CREDIT>."
 PRICING_URL = SITE + "#pricing"

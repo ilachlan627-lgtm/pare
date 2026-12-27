@@ -147,7 +147,7 @@ class EdgeCases(unittest.TestCase):
         for text in (" ".join(r(private).split()) for r in (render_terminal, render_markdown, render_html)):
             self.assertIn("Pare Starter ($30/month for up to 5 private repositories) or Team ($99/month for up to 25)",
                           text)
-            self.assertIn("https://ilachlan627-lgtm.github.io/pare/?buy=starter", text)
+            self.assertIn("https://pare.ilachlan627.workers.dev/?buy=starter", text)
             self.assertIn("Buy Pare Starter", text)
 
         gh = scenario()

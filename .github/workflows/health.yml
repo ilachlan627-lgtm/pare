@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  SITE: https://ilachlan627-lgtm.github.io/pare
+  SITE: https://pare.ilachlan627.workers.dev
   LICENCE_SERVER: https://pare-licence.ilachlan627.workers.dev
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           # A push that adds a page usually adds it to this list too, and this job can start
-          # before GitHub Pages has deployed it, so a missing page gets two minutes to appear.
+          # before Cloudflare has deployed it, so a missing page gets two minutes to appear.
           # Retries add a query string so a cached 404 can't answer them.
           for page in "" sample-report.html oss-ci-bills.html cancel-superseded-runs.html github-actions-timeouts.html github-actions-macos-cost.html \
                       github-actions-cost-calculator.html audit.html pay.html terms.html privacy.html refunds.html og.png og-study.png; do
@@ -47,7 +47,7 @@ jobs:
           needles=('data-plan="starter"' 'data-plan="team"' 'data-plan="business"' 'https://cdn.paddle.com/paddle/v2/paddle.js'
                    "$LICENCE_SERVER/v1/claim" 'https://customer-portal.paddle.com/' 'buy=(starter|team|business)')
           # A push that changes the pricing page usually changes this list too, and this job can start
-          # before GitHub Pages has deployed it, so the page gets two minutes to catch up.
+          # before Cloudflare has deployed it, so the page gets two minutes to catch up.
           for wait in 0 20 40 60; do
             sleep "$wait"
             url="$SITE/"; [ "$wait" = 0 ] || url="$url?retry=$wait"
@@ -71,11 +71,14 @@ jobs:
       - name: Licence server accepts calls from the website
         run: |
           set -euo pipefail
-          allowed=$(curl -sS -o /dev/null -D - -X OPTIONS --retry 3 --retry-all-errors \
-                      -H "Origin: https://ilachlan627-lgtm.github.io" -H "Access-Control-Request-Method: POST" \
-                      "$LICENCE_SERVER/v1/claim" | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
-          echo "allowed origin: $allowed"
-          test "$allowed" = "https://ilachlan627-lgtm.github.io"
+          # Buyers have 7 days to collect a key, so the old address has to keep working for a while too.
+          for origin in "$SITE" https://ilachlan627-lgtm.github.io; do
+            allowed=$(curl -sS -o /dev/null -D - -X OPTIONS --retry 3 --retry-all-errors \
+                        -H "Origin: $origin" -H "Access-Control-Request-Method: POST" \
+                        "$LICENCE_SERVER/v1/claim" | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
+            echo "allowed origin: $allowed"
+            test "$allowed" = "$origin"
+          done
 
       - name: PyPI serves the latest release, and v1 points at it
         env:

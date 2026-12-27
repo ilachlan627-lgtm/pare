@@ -37,7 +37,7 @@ const MAX_BODY = 8192;
 const TXN_RE = /^txn_[a-z0-9]{10,64}$/;
 const SUB_RE = /^sub_[a-z0-9]{10,64}$/;
 const RENEW_CACHE_MS = 10 * 60 * 1000;
-const BUY_URL = "https://ilachlan627-lgtm.github.io/pare/#pricing";
+const BUY_URL = "https://pare.ilachlan627.workers.dev/#pricing";
 const PKCS8_ED25519 = "302e020100300506032b657004220420";   // DER prefix for a raw 32-byte Ed25519 seed
 
 class HttpError extends Error {

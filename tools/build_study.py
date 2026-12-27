@@ -11,14 +11,17 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
+import sys
 import time
 from html import escape as e
 from pathlib import Path
 
-from site_beacon import BEACON
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from pare.plans import SITE  # noqa: E402
+from site_beacon import BEACON  # noqa: E402
 
 DATA_URL = "https://github.com/ilachlan627-lgtm/pare/tree/study-2026-12/data"
-SITE = "https://ilachlan627-lgtm.github.io/pare/"
 
 PATTERNS = [  # rule, how the page describes it
     ("missing-timeout", "jobs with no <code>timeout-minutes</code>, so a hung job bills toward GitHub's six-hour limit"),

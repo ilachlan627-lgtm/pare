@@ -22,7 +22,7 @@ const FIXTURE_NO_SUB =
   "PARE1.eyJjdXN0b21lciI6Ik9sZCBDbyIsImV4cCI6IjIwMjctMDEtMTIiLCJpZCI6ImxpY19tYW51YWwiLCJwbGFuIjoidGVhbSIsInJlcG9zIjoy" +
   "NX0.X4t_bbi8s6xV6sTVgCD_gXWFZrUjryjxfQtm_N32wu9Vz0_uFUysxnEb23yDDHZ3TvndJnFpOoYbm8yxzgBgDw";
 
-const ORIGIN = "https://ilachlan627-lgtm.github.io";
+const ORIGIN = "https://pare.ilachlan627.workers.dev";
 const STARTER = "pri_01starter00000000000000000";
 const TEAM = "pri_01team0000000000000000000";
 const BUSINESS = "pri_01business000000000000000";
