@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Checkout · Pare</title>
+<style>
+:root{color-scheme:light;--paper:#f4f1ea;--card:#fffdf8;--ink:#1b1a17;--muted:#6b675e;--rule:#d9d4c7;--waste:#b3261e;--link:#1d4ed8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#141311;--card:#1c1b18;--ink:#eeeae0;--muted:#a09a8c;--rule:#33312b;--waste:#ff8a80;--link:#8ab4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+a{color:var(--link)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 72px}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;padding:20px 0;font:14px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+nav .brand{font-weight:700;font-size:18px;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+nav .links{display:flex;flex-wrap:wrap;gap:6px 18px}
+nav .links a{color:var(--muted);text-decoration:none}
+nav .links a:hover,nav .links a[aria-current]{color:var(--ink)}
+h1{font-size:34px;line-height:1.15;margin:28px 0 4px;text-wrap:balance}
+h2{font-size:20px;margin:36px 0 8px}
+.short{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:16px 20px;margin:0 0 8px}
+.short p{margin:0}
+footer{border-top:1px solid var(--rule);margin-top:48px;padding-top:16px;color:var(--muted);font-size:14px}
+.btn{display:inline-block;padding:10px 18px;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--paper);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+#key{display:block;width:100%;min-height:110px;margin:0 0 12px;padding:10px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font:14px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./">pare</a>
+    <div class="links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refund</a><a href="./#pricing">Pricing</a></div>
+  </nav>
+  <h1 id="title">Checkout</h1>
+  <p id="status" role="status" aria-live="polite">Opening your checkout…</p>
+  <div id="none" hidden>
+    <p>To buy a Pare plan, see <a href="./#pricing">Pare's pricing</a>. To buy the Priced Properly course, go to <a class="course">its page</a>.</p>
+  </div>
+  <div id="pare" hidden>
+    <p>If you've just subscribed to Pare, get your licence key here. If you only updated your card, there's nothing more to do.</p>
+    <p><button type="button" class="btn" id="get">Get my licence key</button></p>
+    <div id="keybox" hidden>
+      <textarea id="key" readonly aria-label="Your licence key"></textarea>
+      <p>Save it now, because we can't show it again. Add it to your repository as an Actions secret named <code>PARE_LICENSE</code>, or run <code>pare license &lt;KEY&gt;</code> on your own machine.</p>
+    </div>
+  </div>
+  <div id="course" hidden>
+    <p>Your receipt from Paddle has your order number. Enter it on the <a class="download">course's download page</a>, with the email address you just used, to get your files.</p>
+  </div>
+  <footer>Pare · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · Questions? Email <a href="mailto:ilachlan627@gmail.com">ilachlan627@gmail.com</a></footer>
+</div>
+<script>
+// Paddle's default payment link. Paddle has one per account, so its emails ("Continue checkout", "Update
+// your card") send buyers of both Pare and the Priced Properly course here, with ?_ptxn=<transaction>.
+// Paddle.js opens that transaction's checkout by itself. It is only loaded when the link carries one.
+(function () {
+  var TOKEN = "live_cfc648ddd3c3003c800598234ba"; // the same public token as index.html
+  var CLAIM_URL = "https://pare-licence.ilachlan627.workers.dev/v1/claim";
+  var CONTACT = "ilachlan627@gmail.com";
+  var COURSE = "https://priced-properly.ilachlan627.workers.dev/";
+  var COURSE_PRICE = "pri_01matss9hrdaam3wbdhpj91y99";
+  var PATIENCE_MS = 90000; // how long to wait for Paddle to finish setting up a new subscription
+  function $(id) { return document.getElementById(id); }
+  function say(text) { $("status").textContent = text; }
+  document.querySelector("a.course").href = COURSE;
+  document.querySelector("a.download").href = COURSE + "download";
+
+  if (!/[?&]_ptxn=txn_[a-z0-9]+/.test(location.search)) {
+    say("There's no checkout in this link.");
+    $("none").hidden = false;
+    return;
+  }
+
+  var paid = false;
+  function onEvent(e) {
+    if (!e) return;
+    if (e.name === "checkout.loaded") say("Your checkout is open. If you closed it, reload this page to open it again.");
+    if (e.name !== "checkout.completed" || paid) return;
+    paid = true;
+    var data = e.data || {};
+    try { window.Paddle.Checkout.close(); } catch (err) { /* already closed */ }
+    $("title").textContent = "Thank you";
+    say("That went through. Paddle is emailing your receipt.");
+    var course = (data.items || []).some(function (item) { return item.price_id === COURSE_PRICE; });
+    if (course) { $("course").hidden = false; return; }
+    $("pare").hidden = false;
+    $("get").onclick = function () {
+      $("get").disabled = true;
+      claim({ transaction_id: data.transaction_id, email: data.customer && data.customer.email }, Date.now(), 1);
+    };
+  }
+
+  // As on index.html: ask the licence server until Paddle has finished setting up the subscription.
+  function claim(purchase, started, attempt) {
+    say("Getting your licence key…");
+    fetch(CLAIM_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(purchase)
+    }).then(function (res) {
+      return res.json().then(
+        function (body) { return { status: res.status, body: body || {} }; },
+        function () { return { status: res.status, body: {} }; });
+    }, function () {
+      return { status: 0, body: {} };
+    }).then(function (r) {
+      if (r.status === 200 && r.body.key) {
+        $("key").value = r.body.key;
+        $("keybox").hidden = false;
+        $("get").hidden = true;
+        say("Your licence key is ready.");
+        $("key").focus();
+        $("key").select();
+        return;
+      }
+      var waiting = r.status === 0 || r.status === 409 || r.status === 429 || r.status >= 500;
+      if (waiting && Date.now() - started < PATIENCE_MS) {
+        setTimeout(function () { claim(purchase, started, attempt + 1); }, Math.min(1000 * attempt, 5000));
+        return;
+      }
+      $("get").disabled = false;
+      say((r.body.error || "Something went wrong.") + " Email " + CONTACT + " from the address you bought with and we'll send your key.");
+    });
+  }
+
+  var s = document.createElement("script");
+  s.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+  s.onload = function () {
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    window.Paddle.Initialize({
+      token: TOKEN,
+      eventCallback: onEvent,
+      checkout: { settings: { displayMode: "overlay", theme: dark ? "dark" : "light", locale: "en" } }
+    });
+  };
+  s.onerror = function () { say("The checkout couldn't load. A content blocker may be stopping it. Turn it off for this page and reload, or email " + CONTACT + "."); };
+  document.head.appendChild(s);
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9f3b2feefa0a42b3a01f8387fef0c4cc"}'></script>
+</body>
+</html>

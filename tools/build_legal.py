@@ -15,7 +15,7 @@ from pathlib import Path
 from site_beacon import BEACON
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-UPDATED = {"terms": "15 December 2026", "privacy": "7 December 2026", "refunds": "15 December 2026"}
+UPDATED = {"terms": "15 December 2026", "privacy": "27 December 2026", "refunds": "15 December 2026"}
 SITE = "https://ilachlan627-lgtm.github.io/pare/"
 REPO = "https://github.com/ilachlan627-lgtm/pare"
 
@@ -113,7 +113,7 @@ def privacy(v: dict) -> str:
 <h2>3. This website</h2>
 <p>This site is static and hosted on GitHub Pages. GitHub, as the host, may log technical details such as your IP address for security purposes, as described in <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
 <p>To count visits, each page loads a small script from Cloudflare Web Analytics (cloudflareinsights.com). It uses no cookies or other storage in your browser, and Cloudflare says it doesn't fingerprint visitors. It reports to Cloudflare which page you viewed, the site that linked you here, how quickly the page loaded, and, worked out by Cloudflare, your country, browser, operating system and type of device. Like any web request, it reaches Cloudflare with your IP address, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>. We see only totals, never individual visitors. Ad blockers often block the script; the site works the same either way. We set no cookies ourselves.</p>
-<p>If you click a Buy button, the page loads Paddle's checkout from paddle.com. From that point Paddle handles your details under its own privacy policy (see below). Until you click, the page sends nothing to Paddle.</p>
+<p>If you click a Buy button, or open a checkout link from one of Paddle's emails, the page loads Paddle's checkout from paddle.com. From that point Paddle handles your details under its own privacy policy (see below). Until then, the site sends nothing to Paddle.</p>
 <p>When checkout finishes, the page sends the transaction ID and the email address you entered at checkout to our licence server, which checks them with Paddle and returns your licence key. The licence server keeps no record of either.</p>
 
 <h2>4. If you buy a plan</h2>

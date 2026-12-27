@@ -9,3 +9,4 @@ dist/
 pare-report.*
 LAUNCH-NOTES.md
 .claude/
+.wrangler/

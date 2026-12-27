@@ -14,6 +14,7 @@ Each plan is also sold yearly at 20% off: $288, $950 and $4,790 (a Monthly / Yea
 |---|---|
 | Repository | github.com/ilachlan627-lgtm/pare (public). `main` is what is live. |
 | Website | https://ilachlan627-lgtm.github.io/pare/, served by GitHub Pages from `docs/` on `main` |
+| Website on Cloudflare | The same `docs/`, served by the Cloudflare Worker `pare` from `site/wrangler.jsonc` at https://pare.ilachlan627.workers.dev. It runs beside GitHub Pages until the move is finished |
 | CLI | PyPI package `pare-ci`; the command is `pare`. (`pare` on PyPI is an unrelated project.) |
 | GitHub Action | Marketplace listing "Pare CI cost audit". Users pin `ilachlan627-lgtm/pare@v1`. |
 | Licence server | https://pare-licence.ilachlan627.workers.dev, a Cloudflare Worker built from `worker/` |
@@ -36,7 +37,9 @@ Run it by hand from the Actions tab after anything risky.
   and renewal), `ed25519.py` (pure-Python signature verification).
 - `worker/`: the licence server (`src/index.js`), its tests (`test/server.test.js`), a
   local end-to-end environment (`dev/server.mjs`) and non-secret config (`wrangler.jsonc`).
-- `docs/`: the website (`index.html` holds the Paddle checkout and the licence-key dialog),
+- `site/`: Cloudflare settings that publish `docs/` as static files (`docs/_redirects` and `docs/.assetsignore` go with it).
+- `docs/`: the website (`index.html` holds the Paddle checkout and the licence-key dialog; `pay.html` is
+  Paddle's default payment link, which its emails open for Pare and Priced Properly alike),
   `sample-report.html`, generated legal pages, and `BUSINESS.md` (plan and assumptions).
 - `tools/`: `issue_license.py` mints keys by hand; `build_legal.py` generates the legal pages;
   `build_study.py` builds `docs/oss-ci-bills.html` (the 30-project study) from the JSON results on
