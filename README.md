@@ -4,9 +4,9 @@
 
 Pare reads your real workflow run history, prices every job at GitHub's rates, and shows the waste as an itemised bill: which workflow, which runs, how many dollars a month. Each line links to the runs that prove it. Most of it can be fixed with a patch Pare writes for you.
 
-The scanner is open source (MIT) and runs on your machine; nothing but GitHub API calls leaves it. Applying fixes and the pull request guard are free on public repositories and paid on private ones ([plans from $30 a month](https://ilachlan627-lgtm.github.io/pare/#pricing)).
+The scanner is open source (MIT) and runs on your machine; nothing but GitHub API calls leaves it. Applying fixes and the pull request guard are free on public repositories and paid on private ones ([plans from $30 a month](https://pare.ilachlan627.workers.dev/#pricing)).
 
-Running CI for a company? **[Business is free for 3 months](https://ilachlan627-lgtm.github.io/pare/#free-business)** if you scan your private repositories and spend 20 minutes walking us through the result. There's no card to enter and nothing to cancel.
+Running CI for a company? **[Business is free for 3 months](https://pare.ilachlan627.workers.dev/#free-business)** if you scan your private repositories and spend 20 minutes walking us through the result. There's no card to enter and nothing to cancel.
 
 ```
 $ pare scan psf/black --sample 600
@@ -31,11 +31,11 @@ Findings (54)
     ...
 ```
 
-That is real output from a real public repository, scanned on 5 December 2026. Black tests every pull request on Linux, macOS and Windows, so its CI would cost about $800 a month at private-repository list prices. Pare can prove $21.86 of that was thrown away: wheel builds that kept running after a newer commit replaced them, and commits tested twice, once for `push` and once for `pull_request`. The bigger number is an estimate: macOS and Windows legs on pull requests cost up to $384 a month, and how much of that you save depends on how many PR commits you stop testing there. [See the full report](https://ilachlan627-lgtm.github.io/pare/sample-report.html), or the [overview page](https://ilachlan627-lgtm.github.io/pare/).
+That is real output from a real public repository, scanned on 5 December 2026. Black tests every pull request on Linux, macOS and Windows, so its CI would cost about $800 a month at private-repository list prices. Pare can prove $21.86 of that was thrown away: wheel builds that kept running after a newer commit replaced them, and commits tested twice, once for `push` and once for `pull_request`. The bigger number is an estimate: macOS and Windows legs on pull requests cost up to $384 a month, and how much of that you save depends on how many PR commits you stop testing there. [See the full report](https://pare.ilachlan627.workers.dev/sample-report.html), or the [overview page](https://pare.ilachlan627.workers.dev/).
 
-We also ran Pare on the public repositories of 30 companies (Next.js, Mattermost, Deno, Pydantic and others): [what their CI would cost at list price, and the patterns behind it](https://ilachlan627-lgtm.github.io/pare/oss-ci-bills.html). The raw results are on the [`study-2026-12`](https://github.com/ilachlan627-lgtm/pare/tree/study-2026-12/data) branch.
+We also ran Pare on the public repositories of 30 companies (Next.js, Mattermost, Deno, Pydantic and others): [what their CI would cost at list price, and the patterns behind it](https://pare.ilachlan627.workers.dev/oss-ci-bills.html). The raw results are on the [`study-2026-12`](https://github.com/ilachlan627-lgtm/pare/tree/study-2026-12/data) branch.
 
-Guides: [cancel superseded runs without breaking `main`](https://ilachlan627-lgtm.github.io/pare/cancel-superseded-runs.html) · [what a hung job costs](https://ilachlan627-lgtm.github.io/pare/github-actions-timeouts.html) · [what macOS and Windows minutes cost](https://ilachlan627-lgtm.github.io/pare/github-actions-macos-cost.html) · [GitHub Actions cost calculator](https://ilachlan627-lgtm.github.io/pare/github-actions-cost-calculator.html).
+Guides: [cancel superseded runs without breaking `main`](https://pare.ilachlan627.workers.dev/cancel-superseded-runs.html) · [what a hung job costs](https://pare.ilachlan627.workers.dev/github-actions-timeouts.html) · [what macOS and Windows minutes cost](https://pare.ilachlan627.workers.dev/github-actions-macos-cost.html) · [GitHub Actions cost calculator](https://pare.ilachlan627.workers.dev/github-actions-cost-calculator.html).
 
 ## Install
 
@@ -174,11 +174,11 @@ The Action runs on Linux and macOS runners. Outputs: `monthly-spend`, `measured-
 | Organisations | | 1 | 3 | 12 |
 | Org-wide scan and ranking | | | | ✓ |
 
-**[Buy Starter](https://ilachlan627-lgtm.github.io/pare/?buy=starter)** · **[Buy Team](https://ilachlan627-lgtm.github.io/pare/?buy=team)** · **[Buy Business](https://ilachlan627-lgtm.github.io/pare/?buy=business)**: each opens Paddle's checkout on the Pare website. Paddle is our reseller and merchant of record, so it takes the payment, issues the invoice and adds any tax. Each plan is also sold yearly at 20% off ($288, $950 and $4,790 a year): pick Yearly on the pricing page, or add `&billing=yearly` to a Buy link. Monthly or yearly, cancel any time in [Paddle's customer portal](https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1), 14-day refund ([terms](https://ilachlan627-lgtm.github.io/pare/terms.html), [refunds](https://ilachlan627-lgtm.github.io/pare/refunds.html)).
+**[Buy Starter](https://pare.ilachlan627.workers.dev/?buy=starter)** · **[Buy Team](https://pare.ilachlan627.workers.dev/?buy=team)** · **[Buy Business](https://pare.ilachlan627.workers.dev/?buy=business)**: each opens Paddle's checkout on the Pare website. Paddle is our reseller and merchant of record, so it takes the payment, issues the invoice and adds any tax. Each plan is also sold yearly at 20% off ($288, $950 and $4,790 a year): pick Yearly on the pricing page, or add `&billing=yearly` to a Buy link. Monthly or yearly, cancel any time in [Paddle's customer portal](https://customer-portal.paddle.com/cpl_01m92e7kk5mtv7cfg3pfffxgm1), 14-day refund ([terms](https://pare.ilachlan627.workers.dev/terms.html), [refunds](https://pare.ilachlan627.workers.dev/refunds.html)).
 
-Running CI for a company? Before you buy, [take Business free for 3 months](https://ilachlan627-lgtm.github.io/pare/#free-business) in return for a scan of your private repositories and a 20-minute call.
+Running CI for a company? Before you buy, [take Business free for 3 months](https://pare.ilachlan627.workers.dev/#free-business) in return for a scan of your private repositories and a 20-minute call.
 
-Your licence key appears on [the website](https://ilachlan627-lgtm.github.io/pare/#pricing) as soon as checkout finishes. Save it as the `PARE_LICENSE` secret for the Action, or run `pare license <KEY>` on your own machine. The key is checked locally and renews itself while you're subscribed: when it is a few days from expiring, Pare sends it (and nothing else) to the licence server, which checks your subscription with Paddle and returns a fresh one. In CI, where nothing is kept between runs, that means one small request per run once the saved key is a month old. You never need to replace the secret.
+Your licence key appears on [the website](https://pare.ilachlan627.workers.dev/#pricing) as soon as checkout finishes. Save it as the `PARE_LICENSE` secret for the Action, or run `pare license <KEY>` on your own machine. The key is checked locally and renews itself while you're subscribed: when it is a few days from expiring, Pare sends it (and nothing else) to the licence server, which checks your subscription with Paddle and returns a fresh one. In CI, where nothing is kept between runs, that means one small request per run once the saved key is a month old. You never need to replace the secret.
 
 If the licence server is down, Pare keeps using the key it has. If that key has expired, paid steps in GitHub Actions are skipped with a warning instead of failing your build. There is no telemetry.
 

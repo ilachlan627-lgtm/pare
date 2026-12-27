@@ -19,10 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from pare.plans import SITE  # noqa: E402
 from pare.pricing import PRICING_AS_OF, RATES  # noqa: E402
 from site_beacon import BEACON  # noqa: E402
 
-SITE = "https://ilachlan627-lgtm.github.io/pare/"
 REPO = "https://github.com/ilachlan627-lgtm/pare"
 STUDY = "oss-ci-bills.html"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",

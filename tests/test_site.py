@@ -9,6 +9,7 @@ from pare.pricing import RATES
 from pare.pro.license import LICENSE_SERVER
 
 ROOT = Path(__file__).resolve().parents[1]
+OLD_ORIGIN = "https://ilachlan627-lgtm.github.io"   # GitHub Pages, until the move to Cloudflare
 
 
 class GuidePages(unittest.TestCase):
@@ -49,13 +50,14 @@ class Checkout(unittest.TestCase):
             self.assertEqual(re.search(pattern, pay).group(1), re.search(pattern, index).group(1), name)
 
     def test_licence_server_accepts_both_websites(self):
-        # A website it doesn't accept can take a payment and then never show the key.
+        # A website it doesn't accept can take a payment and then never show the key. Buyers have 7 days to
+        # collect a key, so the old address stays on the list for at least that long after the move.
         site, server = ((ROOT / name / "wrangler.jsonc").read_text(encoding="utf-8") for name in ("site", "worker"))
         origins = re.search(r'"ALLOWED_ORIGINS": "([^"]*)"', server).group(1).split(",")
         name = re.search(r'"name": "([^"]*)"', site).group(1)
         account = re.fullmatch(r"https://[^.]+(\..+)", LICENSE_SERVER).group(1)   # the same Cloudflare account
-        self.assertIn(f"https://{name}{account}", origins)
-        self.assertIn("/".join(SITE.split("/")[:3]), origins)
+        self.assertEqual(SITE, f"https://{name}{account}/")
+        self.assertEqual(origins, [SITE.rstrip("/"), OLD_ORIGIN])
 
     def test_plan_limits_agree_everywhere(self):
         # The terms once limited plans to one organisation while the pricing tables said nothing about it.
@@ -84,6 +86,31 @@ class Checkout(unittest.TestCase):
                 limit = re.search(rf"<tr><td>{row}</td>(.*?)</tr>", html).group(1).split("</td>")[i].replace("<td>", "")
                 self.assertIn(f"<b>{limit}</b> {unit}", items.replace("<b>Unlimited", "<b>unlimited"))
 
+
+
+class Address(unittest.TestCase):
+    def test_every_copy_of_the_address_matches(self):
+        # Files that can't import SITE carry their own copy of it.
+        def read(name):
+            return (ROOT / name).read_text(encoding="utf-8")
+        self.assertIn(f'Homepage = "{SITE}"', read("pyproject.toml"))
+        self.assertIn(f'const BUY_URL = "{SITE}#pricing";', read("worker/src/index.js"))
+        self.assertIn(f"  SITE: {SITE.rstrip('/')}\n", read(".github/workflows/health.yml"))
+        self.assertIn(f"Sitemap: {SITE}sitemap.xml\n", read("docs/robots.txt"))
+        for page in re.findall(r"<loc>(.*?)</loc>", read("docs/sitemap.xml")):
+            self.assertTrue(page.startswith(SITE), page)
+            self.assertTrue((ROOT / "docs" / (page[len(SITE):] or "index.html")).is_file(), page)
+        for path in sorted((ROOT / "docs").glob("*.html")):
+            page = SITE + ("" if path.name == "index.html" else path.name)
+            for link in re.findall(r'<link rel="canonical" href="([^"]*)">', path.read_text(encoding="utf-8")):
+                self.assertEqual(link, page)
+
+    def test_nothing_links_to_the_old_address(self):
+        files = [ROOT / "README.md", ROOT / "pyproject.toml", ROOT / "action.yml"]
+        for folder, kinds in (("docs", ("*.html", "*.txt", "*.xml")), ("pare", ("*.py",)), ("worker/src", ("*.js",))):
+            files += [path for kind in kinds for path in (ROOT / folder).rglob(kind)]
+        for path in files:
+            self.assertNotIn(OLD_ORIGIN, path.read_text(encoding="utf-8"), str(path.relative_to(ROOT)))
 
 
 class Analytics(unittest.TestCase):
