@@ -14,7 +14,7 @@ Each plan is also sold yearly at 20% off: $288, $950 and $4,790 (a Monthly / Yea
 |---|---|
 | Repository | github.com/ilachlan627-lgtm/pare (public). `main` is what is live. |
 | Website | https://pare.ilachlan627.workers.dev/, served from `docs/` on `main` by the Cloudflare Worker `pare` (`site/wrangler.jsonc`). The address is `SITE` in `pare/plans.py`; `tests/test_site.py` checks every copy |
-| Old website address | https://ilachlan627-lgtm.github.io/pare/, the same `docs/` on GitHub Pages. Published copies of Pare link to it, so it has to keep working. |
+| Old website address | https://ilachlan627-lgtm.github.io/pare/ forwards every page to the new address. GitHub Pages serves it from the `old-site-forwarding` branch, `/ (root)`. Published copies of Pare link to it, so keep that branch and setting. |
 | CLI | PyPI package `pare-ci`; the command is `pare`. (`pare` on PyPI is an unrelated project.) |
 | GitHub Action | Marketplace listing "Pare CI cost audit". Users pin `ilachlan627-lgtm/pare@v1`. |
 | Licence server | https://pare-licence.ilachlan627.workers.dev, a Cloudflare Worker built from `worker/` |
