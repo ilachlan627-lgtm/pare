@@ -1,7 +1,7 @@
 """PR guard: catch waste before it merges.
 
-Compares the workflow files on a base ref with the working tree (or another
-ref) and reports only the findings the change introduces.
+Compares the workflow files where the branch left a base ref with the working
+tree (or another ref) and reports only the findings the change introduces.
 """
 
 from __future__ import annotations
@@ -44,6 +44,17 @@ def workflows_at(root: str, ref: str) -> tuple[list[Workflow], list[str]]:
             except WorkflowError as exc:
                 errors.append(f"{path}: {exc}")
     return out, errors
+
+
+def fork_point(root: str, base: str, head: str | None = None) -> str:
+    """The commit a branch left `base` at, so waste that `base` has fixed since is not blamed on the branch.
+
+    A shallow clone may not reach back that far; then `base` itself is the best there is.
+    """
+    try:
+        return _git(root, "merge-base", base, head or "HEAD").strip() or base
+    except GuardError:
+        return base
 
 
 def renamed_workflows(root: str, base: str, head: str | None = None) -> dict[str, str]:
@@ -142,11 +153,12 @@ def _added(old: Finding, new: Finding, wf: Workflow | None) -> list[str]:
 def guard(root: str, base: str, head: str | None = None, default_branch: str = "main",
           disabled: set[str] | None = None) -> GuardResult:
     ctx = Context(default_branch=default_branch)
-    old_files, _ = workflows_at(root, base)   # a file that was already broken has no baseline to compare with
+    start = fork_point(root, base, head)
+    old_files, _ = workflows_at(root, start)   # a file that was already broken has no baseline to compare with
     new_files, unread = workflows_at(root, head) if head else load_local_workflows(root)
     before, after = run_rules(old_files, ctx, disabled), run_rules(new_files, ctx, disabled)
     # A renamed workflow keeps its findings: they are not new just because the path changed.
-    moves = renamed_workflows(root, base, head)
+    moves = renamed_workflows(root, start, head)
     def key(f: Finding, workflow: str | None) -> tuple:
         return f.rule, workflow, f.job if _places(f) is None else None
     baseline = {key(f, moves.get(f.workflow, f.workflow)): f for f in before}

@@ -672,6 +672,20 @@ class Guarding(unittest.TestCase):
         self.git("commit", "-q", "-m", "rename")
         self.assertEqual(guard(self.root, "main~1", "main").new, [])      # between two commits too
 
+    def test_a_branch_is_not_blamed_for_waste_the_base_has_fixed_since(self):
+        fixed = "on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps: [{run: make}]\n"
+        self.write("ci.yml", fixed.replace("    timeout-minutes: 10\n", ""))
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "no timeout yet")
+        self.git("branch", "feature")
+        self.write("ci.yml", fixed)
+        self.git("commit", "-qam", "timeout")
+        self.git("switch", "-q", "feature")
+        self.assertEqual(guard(self.root, "main").new, [])                # the working tree
+        self.assertEqual(guard(self.root, "main", "feature").new, [])     # and a commit
+        self.write("new.yml", fixed.replace("    timeout-minutes: 10\n", ""))
+        self.assertEqual({f.workflow for f in guard(self.root, "main").new}, {".github/workflows/new.yml"})
+
     def test_a_new_job_is_reported_when_the_workflow_already_had_the_finding(self):
         head = "on:\n  pull_request:\nconcurrency: {group: x, cancel-in-progress: true}\njobs:\n"
         upload = "      - uses: actions/upload-artifact@v7\n"
