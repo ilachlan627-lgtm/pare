@@ -1,0 +1,3 @@
+# Pare
+
+Pare's website has moved to https://pare.ilachlan627.workers.dev/. The page list for AI tools is at https://pare.ilachlan627.workers.dev/llms.txt
