@@ -291,7 +291,8 @@ class MeasuredWaste(unittest.TestCase):
     def test_superseded_counts_only_the_overlap(self):
         t = NOW - 5 * DAY
         h = history([make_run(1, branch="b", start=t, wall=600), make_run(2, branch="b", start=t + 120, wall=600),
-                     make_run(3, branch="other", start=t + 60, wall=600)])
+                     make_run(3, branch="other", start=t + 60, wall=600)],
+                    {3: [make_job("a", "ubuntu-latest", t + 60, 600)]})
         waste = h.superseded()[".github/workflows/ci.yml"]
         self.assertEqual(waste["count"], 1)
         self.assertAlmostEqual(waste["minutes"], 8.0)                  # ran 10 min, replaced after 2
@@ -318,11 +319,22 @@ class MeasuredWaste(unittest.TestCase):
         t = NOW - 5 * DAY
         old = make_run(1, branch="b", start=t, attempt=2)              # someone re-ran it a day later
         old.update(run_started_at=iso(t + DAY), updated_at=iso(t + DAY + 600))
-        self.assertEqual(history([old, make_run(2, branch="b", start=t + 3600)]).superseded(), {})
+        ran = [make_job("a", "ubuntu-latest", t, 600)]                 # what the newer run billed, so the workflow is priced
+        self.assertEqual(history([old, make_run(2, branch="b", start=t + 3600)], {2: ran}).superseded(), {})
         soon = make_run(3, branch="c", start=t, attempt=2)             # re-run first, then a newer commit
         soon.update(run_started_at=iso(t + 60), updated_at=iso(t + 660))
-        waste = history([soon, make_run(4, branch="c", start=t + 180)]).superseded()[".github/workflows/ci.yml"]
+        waste = history([soon, make_run(4, branch="c", start=t + 180)], {4: ran}).superseded()[".github/workflows/ci.yml"]
         self.assertAlmostEqual(waste["minutes"], 8.0)
+
+    def test_superseded_skips_a_workflow_no_sample_priced(self):
+        t = NOW - 5 * DAY
+        path = ".github/workflows/dispatch.yml"
+        h = history([make_run(1, path=path, branch="b", start=t, wall=34 * 3600),  # one short job, queued for 34 hours
+                     make_run(2, path=path, branch="b", start=t + 60, wall=60),
+                     make_run(3, branch="other", start=t, wall=600)],
+                    {3: [make_job("a", "ubuntu-latest", t, 600)]})
+        self.assertEqual(h.confidence(path), "low")
+        self.assertEqual(h.superseded(), {})                           # a guess at the average rate isn't measured waste
 
     def test_superseded_never_exceeds_what_the_run_billed(self):
         t = NOW - 5 * DAY

@@ -356,6 +356,8 @@ class History:
                     continue
                 if older.attempt > 1 and older.started >= newer.created:
                     continue  # re-run by hand after the newer commit's run began: cancelling could not have stopped it
+                if older.id not in self.samples and path not in self.profiles:
+                    continue  # no run of this workflow was sampled, so what this one billed is a guess, not a measurement
                 prof = self.profile(path)
                 if older.id not in self.samples and prof.max_wall and older.wall > prof.max_wall * 1.5:
                     # Far longer than any sampled run: an approval wait, a run with no jobs, or a late status
