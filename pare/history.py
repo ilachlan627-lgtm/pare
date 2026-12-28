@@ -354,6 +354,8 @@ class History:
             for older, newer in zip(rs, rs[1:]):
                 if not older.ran or older.conclusion == "cancelled" or older.sha == newer.sha:
                     continue
+                if older.attempt > 1 and older.started >= newer.created:
+                    continue  # re-run by hand after the newer commit's run began: cancelling could not have stopped it
                 prof = self.profile(path)
                 if older.id not in self.samples and prof.max_wall and older.wall > prof.max_wall * 1.5:
                     # Far longer than any sampled run: an approval wait, a run with no jobs, or a late status
@@ -362,9 +364,12 @@ class History:
                 overlap = self._end(older) - max(older.started, newer.created)
                 if overlap < 30:
                     continue
+                # The rate is the workflow's average. A run that sat waiting between jobs bills less than that,
+                # and it can't have wasted more than it billed.
+                usd, mins = self.cost(older)
                 o = out[path]
-                o["usd"] += overlap * usd_s
-                o["minutes"] += overlap * min_s
+                o["usd"] += min(overlap * usd_s, usd)
+                o["minutes"] += min(overlap * min_s, mins)
                 o["count"] += 1
                 o["evidence"].append((overlap, older.url))
         return _top_evidence(out)

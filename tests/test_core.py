@@ -5,7 +5,7 @@ from pare.pricing import RATES, billed_minutes, classify, rate_for
 from pare.rules import Context, run_rules
 from pare.workflow import WorkflowError, load_workflow, parse_yaml
 
-from .helpers import CI_YML, CLEAN_YML, DAY, NOW, RELEASE_YML, make_job, make_run
+from .helpers import CI_YML, CLEAN_YML, DAY, NOW, RELEASE_YML, iso, make_job, make_run
 
 
 class Pricing(unittest.TestCase):
@@ -313,6 +313,27 @@ class MeasuredWaste(unittest.TestCase):
         self.assertEqual(waste["count"], 1)
         self.assertAlmostEqual(waste["minutes"], 8.0)
         self.assertAlmostEqual(h.profile(old["path"]).max_wall, 600)
+
+    def test_superseded_ignores_a_rerun_started_after_the_newer_commit(self):
+        t = NOW - 5 * DAY
+        old = make_run(1, branch="b", start=t, attempt=2)              # someone re-ran it a day later
+        old.update(run_started_at=iso(t + DAY), updated_at=iso(t + DAY + 600))
+        self.assertEqual(history([old, make_run(2, branch="b", start=t + 3600)]).superseded(), {})
+        soon = make_run(3, branch="c", start=t, attempt=2)             # re-run first, then a newer commit
+        soon.update(run_started_at=iso(t + 60), updated_at=iso(t + 660))
+        waste = history([soon, make_run(4, branch="c", start=t + 180)]).superseded()[".github/workflows/ci.yml"]
+        self.assertAlmostEqual(waste["minutes"], 8.0)
+
+    def test_superseded_never_exceeds_what_the_run_billed(self):
+        t = NOW - 5 * DAY
+        waited = make_run(1, branch="b", start=t, wall=7200)           # two 1-minute jobs, two hours apart
+        busy = make_run(3, branch="z", start=t, wall=600)              # ten jobs at once: a high average rate
+        h = history([waited, make_run(2, branch="b", start=t + 120), busy],
+                    {1: [make_job("build", "ubuntu-latest", t, 60), make_job("deploy", "ubuntu-latest", t + 7140, 60)],
+                     3: [make_job(f"t{i}", "ubuntu-latest", t, 600) for i in range(10)]})
+        waste = h.superseded()[".github/workflows/ci.yml"]
+        self.assertAlmostEqual(waste["minutes"], 2.0)
+        self.assertAlmostEqual(waste["usd"], 2 * 0.006)
 
     def test_superseded_ignores_cancelled_same_sha_and_default_branch(self):
         t = NOW - 5 * DAY
