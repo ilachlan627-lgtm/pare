@@ -149,7 +149,7 @@ SETUP_CACHE = {
 
 # Actions that already cache on their own, or that are a cache.
 CACHING_ACTIONS = (
-    "actions/cache", "swatinem/rust-cache", "astral-sh/setup-uv", "pnpm/action-setup",
+    "actions/cache", "swatinem/rust-cache", "astral-sh/setup-uv",
     "gradle/actions/setup-gradle", "gradle/gradle-build-action", "ruby/setup-ruby",
     "actions/setup-go", "bahmutov/npm-install", "mozilla-actions/sccache-action",
     "docker/build-push-action", "jdx/mise-action", "oven-sh/setup-bun", "prefix-dev/setup-pixi",
@@ -252,16 +252,17 @@ def _matrix_values_for(expr: str, matrix: Any) -> list[str]:
     if not isinstance(matrix, dict):
         return []
     found: list[str] = []
-    for key in re.findall(r"matrix\.([A-Za-z0-9_-]+)", expr):
-        vals = matrix.get(key)
-        if isinstance(vals, list):
-            found.extend(str(v) for v in vals if isinstance(v, (str, int, float)))
-        for extra in ("include",):
-            inc = matrix.get(extra)
-            if isinstance(inc, list):
-                for row in inc:
-                    if isinstance(row, dict) and isinstance(row.get(key), str):
-                        found.append(row[key])
+    for path in re.findall(r"matrix\.([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)", expr):
+        key, *inner = path.split(".")
+        vals, inc = matrix.get(key), matrix.get("include")
+        rows = list(vals) if isinstance(vals, list) else []
+        if isinstance(inc, list):
+            rows += [row[key] for row in inc if isinstance(row, dict) and key in row]
+        for v in rows:
+            for part in inner:       # `matrix.config.os` with `config: [{os: windows-latest}]`
+                v = v.get(part) if isinstance(v, dict) else None
+            if isinstance(v, (str, int, float)):
+                found.append(str(v))
     return found
 
 

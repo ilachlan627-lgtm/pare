@@ -237,6 +237,20 @@ def rule_timeouts(wf: Workflow, ctx: Context) -> list[Finding]:
     return [f]
 
 
+def _installs_another_manager(job: Job, step: Step, managers: dict) -> bool:
+    """True for `pip install poetry` when a later step runs `poetry install`: that one gets the dependencies."""
+    return any(re.search(rf"\b{tool}\b", step.run or "")
+               and any(s.run and s.index > step.index and re.search(managers[tool][0], s.run, re.M) for s in job.steps)
+               for tool in ("poetry", "pipenv"))
+
+
+def _already_caches(step: Step) -> bool:
+    action = step.action or ""
+    if action == "pnpm/action-setup":       # has a cache, off unless asked for
+        return str(step.inputs.get("cache", "false")).lower() != "false"
+    return any(action.startswith(c) for c in CACHING_ACTIONS)
+
+
 def _install_manager(job: Job, setup_action: str) -> tuple[str | None, int | None, str]:
     """(package manager, index of the install step, confidence) for a job."""
     managers = SETUP_CACHE[setup_action]["managers"]
@@ -245,6 +259,8 @@ def _install_manager(job: Job, setup_action: str) -> tuple[str | None, int | Non
             continue
         for manager, (pattern, _locks) in managers.items():
             if re.search(pattern, step.run, re.M):
+                if manager == "pip" and _installs_another_manager(job, step, managers):
+                    continue
                 return manager, step.index, "command"
     for step in job.steps:
         if step.run and step.name and _INSTALL_NAME.search(step.name):
@@ -310,8 +326,7 @@ def rule_cache(wf: Workflow, ctx: Context) -> list[Finding]:
     for job in wf.jobs:
         if _is_release_job(wf, job):
             continue
-        actions = [s.action for s in job.steps if s.action]
-        if any(a.startswith(c) for a in actions for c in CACHING_ACTIONS):
+        if any(_already_caches(s) for s in job.steps):
             continue
         for step in job.steps:
             if step.action not in SETUP_CACHE:
@@ -374,16 +389,22 @@ def rule_cache(wf: Workflow, ctx: Context) -> list[Finding]:
 def _kept_off_pull_requests(wf: Workflow, job: Job) -> bool:
     """True when the job's `if:` skips every PR event the workflow has, or needs a PR label to run on one.
 
-    The remedy below does this. Each side of an `||` has to keep the job off pull requests: in
-    `github.event_name != 'pull_request' || needs.changes.outputs.tests == 'true'` the second lets it run.
+    It can name the PR events it skips, as the remedy below does, or ask for something no PR run has: another
+    event, a tag, or a branch (a `pull_request` run is on `refs/pull/N/merge`). Each side of an `||` has to keep
+    the job off pull requests: in `github.event_name != 'pull_request' || needs.changes.outputs.tests == 'true'`
+    the second lets it run.
     """
     cond = job.raw.get("if")
     if not isinstance(cond, str) or re.search(r"!\s*\(", cond):
         return False
     skips = [rf"github\.event_name\s*!=\s*['\"]{ev}['\"]" for ev in PR_EVENTS if ev in wf.triggers]
+    never = [r"github\.event_name\s*==\s*['\"](?!pull_request(?:_target)?['\"])",
+             r"(?<!!)\bstartsWith\(\s*github\.ref\s*,\s*['\"]refs/tags/"]
+    if "pull_request_target" not in wf.triggers:     # that one runs on the base branch's ref
+        never.append(r"github\.ref\s*==\s*['\"]refs/heads/")
     label = r"[\s(]*contains\(\s*github\.event\.pull_request\.labels\.\*\.name\s*,[^)]*\)\s*(\)|&&|}}|$)"
     sides = cond.strip().removeprefix("${{").split("||")
-    off = [all(re.search(s, side) for s in skips) for side in sides]
+    off = [all(re.search(s, side) for s in skips) or any(re.search(n, side) for n in never) for side in sides]
     return any(off) and all(o or re.match(label, side) for o, side in zip(off, sides))
 
 

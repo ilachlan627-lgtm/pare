@@ -108,6 +108,13 @@ class Parsing(unittest.TestCase):
                                      "    strategy:\n      matrix:\n        include:\n          - {os: windows-latest}\n")
         self.assertEqual(set(inc.jobs[0].runner_labels()), {"windows-latest", "ubuntu-latest"})
 
+    def test_matrix_runner_labels_inside_a_mapping(self):
+        text = ("on: push\njobs:\n  t:\n    runs-on: ${{ matrix.config.os }}\n    strategy:\n      matrix:\n"
+                "        config:\n          - {os: windows-latest, py: 3.9}\n          - {os: ubuntu-latest, py: 3.9}\n"
+                "        include:\n          - config: {os: macos-latest, py: 3.14}\n")
+        self.assertEqual(load_workflow("m.yml", text).jobs[0].runner_labels(),
+                         ["windows-latest", "ubuntu-latest", "macos-latest"])
+
     def test_anchors_and_merge_keys(self):
         wf = load_workflow("m.yml", "on: push\nx-base: &base\n  runs-on: ubuntu-latest\n  timeout-minutes: 5\n"
                                     "jobs:\n  a:\n    <<: *base\n    steps: []\n")
@@ -177,6 +184,30 @@ class StaticRules(unittest.TestCase):
         # A remote scan lists only the root, so a file it can't see leaves the fix for review.
         self.assertEqual(self.cache_fix(checkout, python, "run: pip install .", files=["setup.py"]).fix, "review")
 
+    def test_installing_poetry_with_pip_does_not_make_pip_the_package_manager(self):
+        # `cache: pip` was patched in here, and it caches Poetry itself but none of the project's dependencies.
+        checkout, python = "uses: actions/checkout@v7", "uses: actions/setup-python@v7"
+        for tool, lock in (("poetry", "poetry.lock"), ("pipenv", "Pipfile.lock")):
+            with self.subTest(tool=tool):
+                found = self.cache_fix(checkout, python, f"run: pip install {tool}", f"run: {tool} install",
+                                       files=["pyproject.toml", lock])
+                self.assertEqual(found.data["manager"], tool)
+        # Installed for something else: pip is still what installs the dependencies.
+        found = self.cache_fix(checkout, python, "run: pip install poetry", "run: pip install .", "run: poetry build",
+                               files=["pyproject.toml"])
+        self.assertEqual(found.data["manager"], "pip")
+
+    def test_pnpm_action_setup_is_only_a_cache_when_asked_to_be(self):
+        # Its `cache` input is off by default, so the job still downloads everything.
+        checkout, node = "uses: actions/checkout@v7", "uses: actions/setup-node@v7"
+        pnpm = "uses: pnpm/action-setup@v4"
+        found = self.cache_fix(checkout, pnpm, node, "run: pnpm install", files=["pnpm-lock.yaml"])
+        self.assertEqual((found.fix, found.data["manager"]), ("auto", "pnpm"))
+        for value in ("true", "'true'"):
+            with self.subTest(cache=value), self.assertRaises(KeyError):   # no finding
+                self.cache_fix(checkout, pnpm + f"\n        with: {{cache: {value}}}", node, "run: pnpm install",
+                               files=["pnpm-lock.yaml"])
+
     def test_cancelling_is_left_for_review_when_a_label_starts_the_workflow(self):
         # The labelled run cancels the build of the same commit, and often skips the tests itself.
         text = ("on:\n  pull_request:\n    types: {types}\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
@@ -229,6 +260,25 @@ class StaticRules(unittest.TestCase):
             for cond in (f"github.event_name != 'pull_request' || {other}", f"{other} || github.event_name != 'pull_request'"):
                 with self.subTest(cond=cond):
                     self.assertIn("expensive-os-on-prs", self.rules(base.format(on="pull_request", cond=cond)))
+
+    def test_expensive_os_jobs_that_only_run_on_other_events_are_not_flagged(self):
+        base = ("on: [push, {on}]\njobs:\n  mac:\n    if: {cond}\n    runs-on: macos-latest\n"
+                "    timeout-minutes: 10\n    steps: [{{run: make}}]\n")
+        push, main, tag = ("github.event_name == 'push'", "github.ref == 'refs/heads/main'",
+                           "startsWith(github.ref, 'refs/tags/')")
+        flagged = lambda on, cond: "expensive-os-on-prs" in self.rules(base.format(on=on, cond=cond))
+        for cond in (push, main, tag, f"${{{{ {push} && {main} }}}}", f"{main} || {tag}",
+                     f"{push} || github.event_name == 'workflow_dispatch'", f"always() && {push}"):
+            with self.subTest(cond=cond):
+                self.assertFalse(flagged("pull_request", cond))
+        for cond in ("github.event_name == 'pull_request'", f"{push} || github.actor != 'x'", f"${{{{ !{tag} }}}}", f"${{{{ !({push}) }}}}",
+                     f"{push} && 'a' || 'b'", "github.ref != 'refs/heads/main'"):
+            with self.subTest(cond=cond):
+                self.assertTrue(flagged("pull_request", cond))
+        # `pull_request_target` runs on the base branch's ref, so checking for `main` does not keep it off.
+        self.assertTrue(flagged("pull_request_target", main))
+        self.assertFalse(flagged("pull_request_target", push))
+        self.assertFalse(flagged("pull_request_target", tag))
 
     def test_disable(self):
         wf = load_workflow("x.yml", CI_YML)
