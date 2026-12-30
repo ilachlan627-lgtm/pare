@@ -10,6 +10,7 @@ is dropped, never written.
 from __future__ import annotations
 
 import difflib
+import io
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -46,9 +47,24 @@ class FileResult:
         return self.before != self.after
 
     def diff(self) -> str:
-        return "".join(difflib.unified_diff(
-            self.before.splitlines(keepends=True), self.after.splitlines(keepends=True),
-            fromfile=f"a/{self.path}", tofile=f"b/{self.path}"))
+        """A unified diff. `difflib.unified_diff` ignores common lines in files of 200 lines or more, and then
+        shows untouched lines as removed and added again; it has no way to turn that off."""
+        if not self.changed:
+            return ""
+        a, b = (list(io.StringIO(text, newline="\n")) for text in (self.before, self.after))
+
+        def span(start: int, end: int) -> str:
+            return f"{start + 1 if end > start else start},{end - start}"
+
+        def show(mark: str, lines: list[str]) -> list[str]:
+            return [mark + (l if l.endswith("\n") else l + "\n\\ No newline at end of file\n") for l in lines]
+
+        out = [f"--- a/{self.path}\n", f"+++ b/{self.path}\n"]
+        for group in difflib.SequenceMatcher(None, a, b, autojunk=False).get_grouped_opcodes(3):
+            out.append(f"@@ -{span(group[0][1], group[-1][2])} +{span(group[0][3], group[-1][4])} @@\n")
+            for op, i1, i2, j1, j2 in group:
+                out += show(" ", a[i1:i2]) if op == "equal" else show("-", a[i1:i2]) + show("+", b[j1:j2])
+        return "".join(out)
 
 
 # ---------------------------------------------------------------------------
@@ -149,8 +165,25 @@ def _one_line_value(m: Map, key: str) -> bool:
     return kl == sl == el and not isinstance(m[key], (dict, list))
 
 
+def _key_col(m: Map) -> int:
+    """The column a block mapping's keys start in. Its own `col` is the anchor's when it has one."""
+    return min(m.key_pos.values())[1] if m.key_pos else m.col
+
+
 def _newline(text: str) -> str:
     return "\r\n" if "\r\n" in text else "\n"
+
+
+def _above_comments(lines: list[str], line: int, col: int) -> int:
+    """The line to insert at so that comments about the key at `line`, written above it, stay with it."""
+    while line > 0 and lines[line - 1].startswith(_indent(col) + "#"):
+        line -= 1
+    return line
+
+
+# Events that run on the ref, or carry the number, of a pull request or push without replacing its run.
+SAME_REF_EVENTS = ("pull_request_review", "pull_request_review_comment", "merge_group", "create", "deployment",
+                   "deployment_status")
 
 
 def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
@@ -161,6 +194,7 @@ def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
     to the default branch, tags, schedules and merge queues get `github.run_id`, which no other run
     has, and only the runs that should be cancelled share a group. Tags need saying: publishing a
     release starts a `push` run and a `release` run on the same tag ref, and one would cancel the other.
+    So do SAME_REF_EVENTS: a review must not cancel the build of the pull request it is about.
     """
     if wf.concurrency is not None:
         return "workflow already has a `concurrency` block; edit it by hand"
@@ -170,24 +204,29 @@ def patch_concurrency(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
     jobs_line = wf.raw.key_line("jobs")
     if jobs_line is None or wf.raw.flow:
         return "no top-level block `jobs:` key"
-    lines = wf.lines
-    at = jobs_line
-    while at > 0 and lines[at - 1].lstrip().startswith("#"):
-        at -= 1  # keep comments attached to `jobs:`
+    at = _above_comments(wf.lines, jobs_line, wf.raw.key_pos["jobs"][1])
     pr_events = [e for e in PR_EVENTS if e in wf.triggers]
     push = wf.triggers.get("push") if "push" in wf.triggers else False
     branch_pushes = push is not False and not (isinstance(push, dict) and ("branches" in push or "branches-ignore" in push))
     if branch_pushes or not pr_events:
         cond = f"github.ref != 'refs/heads/{ctx.default_branch}' && !startsWith(github.ref, 'refs/tags/')"
+        cond += "".join(f" && github.event_name != '{e}'" for e in SAME_REF_EVENTS if e in wf.triggers)
         if "pull_request_target" in pr_events:
             cond = f"({cond}) || github.event_name == 'pull_request_target'"
         key = f"({cond}) && (github.event.pull_request.number || github.ref) || github.run_id"
     else:
         cond = " || ".join(f"github.event_name == '{e}'" for e in pr_events)
         key = "github.event.pull_request.number || github.run_id"  # every PR event has a number
+        if wf.has_trigger(*SAME_REF_EVENTS):                          # and so does a review
+            key = f"({cond}) && {key}"
+    name = "${{ github.workflow }}"
+    if len(pr_events) > 1:
+        name += "-${{ github.event_name }}"   # both start for the same commit, with the same number
+    if any(j.raw.get("concurrency") for j in wf.jobs):
+        name += "-run"   # a job waiting for a group its own run holds is a deadlock, and GitHub cancels the run
     block = [
         "concurrency:",
-        f"  group: ${{{{ github.workflow }}}}-${{{{ {key} }}}}",
+        f"  group: {name}-${{{{ {key} }}}}",
         f"  cancel-in-progress: ${{{{ {cond} }}}}",
         "",
     ]
@@ -228,8 +267,7 @@ def patch_duplicates(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
         if isinstance(push, Map) and ("branches" in push or "branches-ignore" in push):
             return "`push` already filters branches; edit it by hand"
         if isinstance(push, Map) and not push.flow and push:
-            first = min(push.key_pos.values())
-            return Patch(first[0], first[0], [_indent(first[1]) + line for line in filters], allowed)
+            return Patch(p_line + 1, p_line + 1, [_indent(_key_col(push)) + line for line in filters], allowed)
     return "`on` is written in a form Pare does not rewrite"
 
 
@@ -244,7 +282,8 @@ def patch_timeouts(wf: Workflow, f: Finding, ctx: Context) -> list[Patch] | str:
             line, col = m.key_pos["runs-on"]
             at = line + 1
         elif "steps" in m.key_pos:
-            at, col = m.key_pos["steps"]
+            line, col = m.key_pos["steps"]
+            at = _above_comments(wf.lines, line, col)
         else:
             continue
         lines = [f"{_indent(col)}timeout-minutes: {int(t['minutes'])}"]
@@ -264,9 +303,9 @@ def _patch_step_input(wf: Workflow, job_id: str, step_index: int, key: str, valu
     m = step.raw
     allowed = [("jobs", job_id, "steps", step_index, "with", key)]
     w = m.get("with")
-    if isinstance(w, Map) and w and not w.flow:
-        first = min(w.key_pos.values())
-        return Patch(first[0], first[0], [f"{_indent(first[1])}{key}: {value}"], allowed)
+    if isinstance(w, Map) and w and not w.flow and "with" in m.key_pos:
+        at = m.key_pos["with"][0] + 1   # straight after `with:`, above any comment on its first input
+        return Patch(at, at, [f"{_indent(_key_col(w))}{key}: {value}"], allowed)
     if w is None and "with" not in m and "uses" in m.key_pos and _one_line_value(m, "uses"):
         line, col = m.key_pos["uses"]
         return Patch(line + 1, line + 1, [f"{_indent(col)}with:", f"{_indent(col + 2)}{key}: {value}"], allowed)
@@ -278,10 +317,15 @@ def patch_cache(wf: Workflow, f: Finding, ctx: Context) -> Patch | str:
 
 
 def patch_retention(wf: Workflow, f: Finding, ctx: Context) -> list[Patch] | str:
-    out = []
+    out: list[Patch] = []
     for job_id, idx in f.data.get("steps", []):
         p = _patch_step_input(wf, job_id, idx, "retention-days", f.data.get("days", 7))
-        if isinstance(p, Patch):
+        if not isinstance(p, Patch):
+            continue
+        same = next((q for q in out if q.start == p.start), None)
+        if same:   # a step reused through a YAML anchor: one insertion covers both
+            same.allowed += p.allowed
+        else:
             out.append(p)
     return out or "no upload-artifact step could be patched safely"
 
@@ -314,7 +358,7 @@ def fix_workflow(path: str, text: str, ctx: Context, include_review: bool = Fals
     result = FileResult(path, text, text)
     levels = {"auto", "review"} if include_review else {"auto"}
     tried: set[tuple] = set()
-    for _ in range(40):
+    while True:   # ends because each finding is tried once
         try:
             wf = load_workflow(path, result.after)
         except WorkflowError:

@@ -5,6 +5,7 @@ import difflib
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -21,6 +22,15 @@ from pare.workflow import load_workflow, parse_yaml
 from .helpers import CI_YML, CLEAN_YML, RELEASE_YML
 
 P = ".github/workflows/ci.yml"
+
+
+def expression(text, github):
+    """What GitHub makes of the few expressions Pare writes, given the `github` context as {"github.ref": ...}."""
+    def value(m):
+        code = m[1].replace("&&", " and ").replace("||", " or ").replace("!startsWith", " not startsWith")
+        code = re.sub(r"github\.[a-z_.]+", lambda name: f"github.get({name[0]!r})", code)
+        return str(eval(code, {"github": github, "startsWith": str.startswith}))
+    return re.sub(r"\$\{\{(.*?)\}\}", value, text)
 
 
 class Ed25519(unittest.TestCase):
@@ -570,6 +580,110 @@ class Fixing(unittest.TestCase):
         self.assertEqual(conc["group"], "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}")
         self.assertEqual(conc["cancel-in-progress"], "${{ github.event_name == 'pull_request' }}")
 
+    def concurrency(self, on, *events, job=""):
+        """(group, cancels) for each run the events start. An event is (name, ref, pull request number)."""
+        src = f"on: [{on}]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n{job}"
+        conc = parse_yaml(fix_workflow(P, src, self.ctx(), only={"superseded-runs"}).after)["concurrency"]
+        return [(expression(conc["group"], g), expression(conc["cancel-in-progress"], g) == "True")
+                for i, (name, ref, number) in enumerate(events)
+                for g in [{"github.workflow": "CI", "github.run_id": 900 + i, "github.event_name": name,
+                           "github.ref": ref, "github.event.pull_request.number": number}]]
+
+    def test_events_that_do_not_replace_each_other_never_share_a_group(self):
+        merge, branch, queue = "refs/pull/7/merge", "refs/heads/x", "refs/heads/gh-readonly-queue/main/pr-7-abc"
+        for on, one, two in (
+            # A review would hold itself behind the pull request's build, or cancel it.
+            ("pull_request, pull_request_review", ("pull_request", merge, 7), ("pull_request_review", merge, 7)),
+            ("push, pull_request, pull_request_review", ("pull_request", merge, 7), ("pull_request_review", merge, 7)),
+            ("push, pull_request, pull_request_review_comment",
+             ("pull_request", merge, 7), ("pull_request_review_comment", merge, 7)),
+            # Each of these pairs starts together, for the same commit.
+            ("pull_request, pull_request_target",
+             ("pull_request", merge, 7), ("pull_request_target", "refs/heads/main", 7)),
+            ("push, pull_request, pull_request_target",
+             ("pull_request", merge, 7), ("pull_request_target", "refs/heads/main", 7)),
+            ("push, pull_request, create", ("push", branch, None), ("create", branch, None)),
+            ("push, pull_request, merge_group", ("push", queue, None), ("merge_group", queue, None)),
+        ):
+            with self.subTest(on=on, two=two[0]):
+                (first, cancels), (second, _) = self.concurrency(on, one, two)
+                self.assertNotEqual(first, second)
+                self.assertTrue(cancels)
+                again = self.concurrency(on, one, one)                   # a newer commit still replaces the older run
+                self.assertEqual(again[0], again[1])
+                if two[0] != "pull_request_target":
+                    (a, cancel_a), (b, _) = self.concurrency(on, two, two)
+                    self.assertNotEqual(a, b)
+                    self.assertFalse(cancel_a)
+
+    def test_workflow_group_differs_from_a_group_a_job_already_has(self):
+        # A job that waits for the group its own workflow run holds is a deadlock: GitHub cancels the run.
+        for group, event in (("${{ github.workflow }}-${{ github.ref }}", ("push", "refs/heads/x", None)),
+                             ("${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}",
+                              ("pull_request", "refs/pull/7/merge", 7))):
+            with self.subTest(group=group):
+                (ours, cancels), = self.concurrency("push, pull_request", event, job=f"    concurrency:\n      group: {group}\n")
+                name, ref, number = event
+                self.assertNotEqual(ours, expression(group, {"github.workflow": "CI", "github.ref": ref,
+                                                             "github.event.pull_request.number": number}))
+                self.assertTrue(cancels)
+
+    def test_comments_stay_with_the_line_they_describe(self):
+        step = ("on: pull_request\nconcurrency: {group: x, cancel-in-progress: true}\njobs:\n  a:\n    runs-on:\n"
+                "      - ubuntu-latest\n    # everything it does\n    steps:\n      - uses: actions/checkout@v4\n"
+                "      - uses: actions/setup-node@v4\n        with:\n          # LTS\n          node-version: 20\n"
+                "      - run: npm ci\n")
+        push = "on:\n  push:\n    # only code\n    paths: ['src/**']\n  pull_request:\njobs: {}\n"
+        off = "on:\n  pull_request:\n  # schedule:\n  #   - cron: '0 3 * * *'\njobs:\n  a:\n    runs-on: u\n    timeout-minutes: 5\n"
+        for src, rules, pairs in (
+            (step, {"uncached-dependencies", "missing-timeout"},
+             [("          # LTS", "          node-version: 20"), ("    # everything it does", "    steps:")]),
+            (push, {"duplicate-runs"}, [("    # only code", "    paths: ['src/**']")]),
+            (off, {"superseded-runs"}, [("  pull_request:", "  # schedule:")]),
+        ):
+            res = fix_workflow(P, src, self.ctx(), True, rules)
+            self.assertEqual({a.finding.rule for a in res.applied}, rules)
+            lines = res.after.splitlines()
+            for line, following in pairs:
+                with self.subTest(line=line):
+                    self.assertEqual(lines[lines.index(line) + 1], following)
+
+    def test_settings_that_come_only_from_a_merge_key_do_not_crash(self):
+        src = ("on: pull_request\nx: &node {node-version: 20}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n"
+               "    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n"
+               "          <<: *node\n      - run: npm ci\n")
+        res = fix_workflow(P, src, self.ctx(), only={"uncached-dependencies"})
+        self.assertEqual(parse_yaml(res.after)["jobs"]["a"]["steps"][1]["with"], {"cache": "npm", "node-version": 20})
+        anchored = src.replace("        with:\n          <<: *node\n", "        with: &w\n          node-version: 20\n")
+        res = fix_workflow(P, anchored, self.ctx(), only={"uncached-dependencies"})
+        self.assertEqual(parse_yaml(res.after)["jobs"]["a"]["steps"][1]["with"], {"cache": "npm", "node-version": 20})
+
+    def test_every_job_of_a_long_workflow_is_fixed(self):
+        job = ("    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@v4\n"
+               "      - uses: actions/setup-node@v4\n      - run: npm ci\n")
+        res = fix_workflow(P, "on: pull_request\njobs:\n" + "".join(f"  j{i}:\n{job}" for i in range(45)), self.ctx())
+        self.assertEqual(res.after.count("cache: npm"), 45)
+
+    def test_preview_of_a_long_workflow_shows_only_what_changed(self):
+        job = ("    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@v4\n"
+               "      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n      - run: npm ci\n")
+        src = "on: pull_request\njobs:\n" + "".join(f"  j{i}:\n{job}" for i in range(30))
+        lines = fix_workflow(P, src, self.ctx()).diff().splitlines()[2:]
+        self.assertEqual([l for l in lines if l.startswith("-")], [])
+        self.assertEqual(sum(l.startswith("+") for l in lines), 30 + 4)   # a cache for each job, one concurrency block
+        end = fix_workflow(P, "on: pull_request\njobs:\n  a:\n    steps: []\n    runs-on: ubuntu-latest", self.ctx(), True)
+        self.assertTrue(end.diff().endswith("-    runs-on: ubuntu-latest\n\\ No newline at end of file\n"
+                                            "+    runs-on: ubuntu-latest\n+    timeout-minutes: 60\n"
+                                            "\\ No newline at end of file\n"))
+
+    def test_a_step_reused_through_an_anchor_gets_one_retention_line(self):
+        job = "    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n"
+        src = (f"on: pull_request\njobs:\n  a:\n{job}      - &up\n        uses: actions/upload-artifact@v7\n"
+               f"  b:\n{job}      - *up\n")
+        res = fix_workflow(P, src, self.ctx(), True, {"artifact-retention"})
+        self.assertEqual(res.after.count("retention-days"), 1)
+        self.assertEqual(parse_yaml(res.after)["jobs"]["b"]["steps"][0]["with"], {"retention-days": 7})
+
     def test_reusable_workflows_are_left_for_review(self):
         res = fix_workflow(P, "on:\n  pull_request:\n  workflow_call:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n",
                            self.ctx(), only={"superseded-runs"})
@@ -730,6 +844,15 @@ class Guarding(unittest.TestCase):
         self.assertEqual(guard(self.root, "main").new, [])
         self.git("mv", ".github/workflows/tést.yml", ".github/workflows/bâtir.yml")
         self.assertEqual((guard(self.root, "main").new, guard(self.root, "main").fixed), ([], []))
+
+    def test_a_base_workflow_that_is_not_utf8_does_not_crash(self):
+        Path(self.root, ".github", "workflows", "old.yml").write_bytes(b"name: caf\xe9\non: push\njobs: {}\n")
+        self.write("ci.yml", CI_YML)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ci")
+        self.assertEqual(guard(self.root, "main").new, [])
+        between = guard(self.root, "main", "main")
+        self.assertEqual((between.new, len(between.unread)), ([], 1))
 
     def test_a_file_name_that_is_not_utf8_does_not_crash(self):
         try:

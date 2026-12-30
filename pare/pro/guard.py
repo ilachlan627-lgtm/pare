@@ -41,7 +41,7 @@ def workflows_at(root: str, ref: str) -> tuple[list[Workflow], list[str]]:
         if path.endswith((".yml", ".yaml")):
             try:
                 out.append(load_workflow(path, _git(root, "show", f"{ref}:{path}")))
-            except WorkflowError as exc:
+            except (WorkflowError, UnicodeError) as exc:   # UnicodeError: the file is not UTF-8
                 errors.append(f"{path}: {exc}")
     return out, errors
 
